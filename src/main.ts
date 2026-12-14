@@ -1,3 +1,4 @@
+import { lite } from "./preferences";
 import { opening, setupOpening, audioContext } from "./opening";
 import { portraits } from "./portrait";
 import { cinema } from "./cinema";
@@ -6,7 +7,7 @@ import { lens } from "./lens";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = lite || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Tashkent",
   timeStyle: "medium",
@@ -164,7 +165,7 @@ home.ontouchend = (e) => {
   start = undefined;
 };
 window.addEventListener("keydown", (e) => {
-  if (opening.open) return;
+  if (document.querySelector("dialog[open]")) return;
   if (
     menu.open ||
     scrollY > innerHeight / 2 ||
@@ -239,7 +240,47 @@ if (!reduced) {
 
 let audio: AudioContext | undefined;
 const sound = $("#sound");
-sound.setAttribute("aria-label", "Ambient sound");
+sound.setAttribute("aria-label", "Ambient sound and navigation tones");
+
+// A short pluck for each link, in the same key as the opening.
+const notes = [330, 370, 440, 494, 554, 659, 740, 831, 880];
+let lastPluck = -Infinity;
+function bindPluck(target: HTMLElement, hz: number) {
+  target.addEventListener("pointerenter", (event) => {
+    if (
+      event.pointerType === "touch" ||
+      event.buttons ||
+      !audio ||
+      audio.state !== "running" ||
+      sound.getAttribute("aria-pressed") !== "true"
+    )
+      return;
+    const t = audio.currentTime;
+    if (t - lastPluck < 0.055) return;
+    lastPluck = t;
+    const tone = audio.createOscillator();
+    const envelope = audio.createGain();
+    tone.frequency
+      .setValueAtTime(hz * 1.12, t)
+      .exponentialRampToValueAtTime(hz, t + 0.022);
+    envelope.gain
+      .setValueAtTime(0, t)
+      .linearRampToValueAtTime(0.045, t + 0.005)
+      .exponentialRampToValueAtTime(0.0001, t + 0.16);
+    tone.connect(envelope).connect(audio.destination);
+    tone.start(t);
+    tone.stop(t + 0.17);
+  });
+}
+menu.querySelectorAll<HTMLAnchorElement>("nav a").forEach((link, i) => {
+  const hz = notes[i % notes.length];
+  bindPluck(link, hz);
+  const shortcut = shortcuts.find((a) => a.href === link.href);
+  if (shortcut) bindPluck(shortcut, hz);
+});
+bindPluck(menuButton, 247);
+bindPluck($("#close"), 220);
+
 function chime(i: number) {
   if (!audio || audio.state !== "running") return;
   const o = audio.createOscillator(),
@@ -277,6 +318,15 @@ sound.onclick = async () => {
   } else await audio.suspend();
 };
 setupOpening(sound, reduced);
+$("#copy-phone").onclick = async () => {
+  const number = $('a[href^="tel:"]').textContent!;
+  try {
+    await navigator.clipboard.writeText(number);
+    $("#copy-status").textContent = "Phone number copied";
+  } catch {
+    $("#copy-status").textContent = number;
+  }
+};
 const images = plates.map((p) => p.querySelector("img")!);
 lens(reduced, chime);
 if (!reduced)

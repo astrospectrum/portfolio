@@ -33,7 +33,7 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
   const key = "portfolio-sound";
   new MutationObserver(() => {
     try {
-      sessionStorage.setItem(
+      localStorage.setItem(
         key,
         sound.getAttribute("aria-pressed") === "true" ? "on" : "off",
       );
@@ -42,7 +42,7 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
   if (!opening.open) {
     let restore = opening.returnValue === "on";
     try {
-      restore ||= sessionStorage.getItem(key) === "on";
+      restore ||= localStorage.getItem(key) === "on";
     } catch {}
     if (restore && window.AudioContext) {
       sound.click();
@@ -68,7 +68,7 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
   };
   if (document.readyState === "complete") ready();
   else window.addEventListener("load", ready, { once: true });
-  sea(opening, reduced);
+  sea(opening, reduced || document.documentElement.classList.contains("lite"));
   opening.querySelector("form")!.onsubmit = (e) => {
     e.preventDefault();
     if (opening.returnValue) return;
@@ -83,9 +83,7 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
       return;
     }
     const ease = "cubic-bezier(.65,0,.2,1)";
-    for (const el of opening.querySelectorAll(
-      ".listen,.film-header",
-    )) {
+    for (const el of opening.querySelectorAll(".listen,.film-header")) {
       el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(1.08)" }], {
         duration: 360,
         fill: "forwards",

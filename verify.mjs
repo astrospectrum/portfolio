@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -6,11 +7,10 @@ try {
   const errors = [];
   p.on("pageerror", (error) => errors.push(error));
   await p.goto(process.env.SITE_URL || "http://127.0.0.1:5174/");
-  await p.click("#opening [value=off]");
   await p.waitForSelector("#opening", { state: "hidden" });
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(1600);
-  await p.screenshot({ path: "/tmp/normal.png" });
+  await p.screenshot({ path: tmpdir()+"/normal.png" });
   await p.click(".controls .next");
   await p.waitForTimeout(1200);
   assert.equal(await p.textContent("#count"), "02");

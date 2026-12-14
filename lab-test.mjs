@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
@@ -30,17 +31,16 @@ try {
     };
   });
   await page.goto((process.env.SITE_URL || "http://localhost:5174") + "/lab");
-  await page.click("#opening [value=off]");
   await page.waitForSelector("#opening", { state: "hidden" });
   await page.waitForTimeout(1600);
   console.log(await page.title(), await page.locator("#message").innerText());
-  await page.screenshot({ path: "/tmp/lab0.png" });
+  await page.screenshot({ path: tmpdir()+"/lab0.png" });
   assert.equal(await page.locator("#message").innerText(), "");
   await page.click("#run");
   for (let i = 1; i < 8; i++) {
     await page.locator(".rail button").nth(i).click();
     await page.waitForTimeout(1700);
-    await page.screenshot({ path: "/tmp/lab" + i + ".png" });
+    await page.screenshot({ path: tmpdir()+"/lab" + i + ".png" });
     console.log(i, await page.title());
   }
   await page.click("#camera");
@@ -49,19 +49,19 @@ try {
     null,
     { timeout: 8000 },
   );
-  await page.screenshot({ path: "/tmp/labcamera.png" });
+  await page.screenshot({ path: tmpdir()+"/labcamera.png" });
   console.log(await page.locator("#camera").textContent());
   await page.click("#index");
   await page.waitForTimeout(700);
-  await page.screenshot({ path: "/tmp/labindex.png" });
+  await page.screenshot({ path: tmpdir()+"/labindex.png" });
   await page.locator("#choices button").first().click();
   assert.equal(await page.evaluate(() => window.testTrack.readyState), "ended");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(1400);
-  await page.screenshot({ path: "/tmp/labmobile.png" });
+  await page.screenshot({ path: tmpdir()+"/labmobile.png" });
   await page.click("#tune");
   await page.waitForTimeout(500);
-  await page.screenshot({ path: "/tmp/labpanel.png" });
+  await page.screenshot({ path: tmpdir()+"/labpanel.png" });
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

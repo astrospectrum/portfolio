@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
@@ -33,7 +34,7 @@ try {
     if (width !== 320)
       await p.waitForSelector(".negative canvas", { state: "visible" });
     await p.waitForTimeout(1100);
-    await p.screenshot({ path: "/tmp/lens-" + width + ".png" });
+    await p.screenshot({ path: tmpdir()+"/lens-" + width + ".png" });
     assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
     await p.click(".expand-photo");
     await p.waitForSelector(".full-photo[open]");
@@ -80,7 +81,7 @@ try {
         .scrollIntoView({ behavior: "instant", block: "center" }),
     );
     await p.waitForTimeout(500);
-    await p.screenshot({ path: "/tmp/about-after-gallery-" + width + ".png" });
+    await p.screenshot({ path: tmpdir()+"/about-after-gallery-" + width + ".png" });
     await p.close();
     console.log(width, "passed");
   }

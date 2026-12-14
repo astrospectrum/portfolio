@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -19,6 +20,8 @@ try {
     };
   });
   await p.goto(site);
+  assert(!(await p.isVisible("#opening")));
+  await p.click(".hero-links a[href='/?intro']");
   await p.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
     [1280, 800],
@@ -28,7 +31,7 @@ try {
   ]) {
     await p.setViewportSize({ width, height });
     await p.waitForTimeout(180);
-    await p.screenshot({ path: "/tmp/intro-" + width + ".png" });
+    await p.screenshot({ path: tmpdir()+"/intro-" + width + ".png" });
     for (const button of await p.locator("#opening button").all()) {
       const r = await button.boundingBox();
       assert(
@@ -44,7 +47,7 @@ try {
   assert(await p.evaluate(() => !window.testAudio));
   await p.setViewportSize({ width: 390, height: 844 });
   await p.goto(site + "/lab?intro");
-  await p.screenshot({ path: "/tmp/intro-lab.png" });
+  await p.screenshot({ path: tmpdir()+"/intro-lab.png" });
   await p.click("#opening [value=on]");
   await p.waitForSelector("#opening", { state: "hidden" });
   await p.waitForFunction(() => window.testAudio?.state === "running");
@@ -53,13 +56,13 @@ try {
   assert.equal(await p.getAttribute("#sound", "aria-pressed"), "true");
   await p.click("#sound");
   await p.waitForFunction(
-    () => sessionStorage.getItem("portfolio-sound") === "off",
+    () => localStorage.getItem("portfolio-sound") === "off",
   );
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.goto(site + "/?intro");
   await p.keyboard.press("Escape");
   await p.waitForSelector("#opening", { state: "hidden" });
-  await p.evaluate(() => sessionStorage.clear());
+  await p.evaluate(() => localStorage.clear());
   await p.goto(site + "/lab#solar-atlas");
   assert(!(await p.isVisible("#opening")));
   // Hold back the application module to simulate a tap on a slow connection.

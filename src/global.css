@@ -1,0 +1,64 @@
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ff6428;
+  outline-offset: 3px;
+}
+.lite-toggle {
+  font-size: 14px;
+  min-height: 40px;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.lite-toggle[aria-pressed="true"] {
+  color: #ff8a59;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: outgoing 0.16s ease-in both;
+  }
+  ::view-transition-new(root) {
+    animation: incoming 0.24s ease-out both;
+  }
+  @keyframes outgoing {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes incoming {
+    from {
+      opacity: 0;
+    }
+  }
+  html.loading:before {
+    content: "";
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: 3px;
+    transform-origin: left;
+    background: #ff591f;
+    animation: loading-bar 2.4s ease-out forwards;
+    z-index: 9999;
+    pointer-events: none;
+  }
+  @keyframes loading-bar {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 0.93 1;
+    }
+  }
+}
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

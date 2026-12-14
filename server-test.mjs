@@ -9,12 +9,27 @@ async function check(base) {
     ["/", "Between Code"],
     ["/lab","The Lab"],
     ["/shelf", "The Shelf"],
+    ["/now","Now"],
+    ["/map","Photo map"],
     ["/projects", "Projects"],
     ["/credentials", "Credentials"],
   ]) {
     const page = await fetch(base + path);
     assert.equal(page.status, 200);
-    assert((await page.text()).includes(title));
+    const html = await page.text();
+    assert(html.includes(title));
+    const preview = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+    assert(preview, "Missing social preview on " + path);
+    const image = await fetch(base + new URL(preview).pathname);
+    assert.equal(image.status, 200);
+    assert.match(image.headers.get("content-type"), /^image\//);
+    if (path === "/") {
+      const resume = html.match(/href="([^"]+\.pdf)" download/)?.[1];
+      assert(resume, "Missing résumé download");
+      const pdf = await fetch(base + resume);
+      assert.equal(pdf.status, 200);
+      assert.equal(Buffer.from(await pdf.arrayBuffer()).toString("ascii", 0, 5), "%PDF-");
+    }
   }
   const api = base + "/api/shelf";
   assert.deepEqual(await (await fetch(api)).json(), details);

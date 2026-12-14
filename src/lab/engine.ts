@@ -1,3 +1,4 @@
+import { lite } from "../preferences";
 import bloom from "./bloom.frag?raw";
 import { fluid, orbits } from "./physics";
 import { program } from "../webgl";
@@ -179,7 +180,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
     ih = 0;
   let fresh = true,
     transition = 1,
-    quality = 1,
+    quality = lite ? 0.65 : 1,
     slow = 0;
   function resize() {
     const dpr =

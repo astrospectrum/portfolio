@@ -28,8 +28,9 @@
 <button id="menu" aria-haspopup="dialog" aria-controls="navigation" aria-expanded="false">Menu <span class="bars"></span></button></div>
 </header>
 <dialog id="navigation" aria-label="Navigation"><button id="close">Close ×</button><nav>
-<a href="#home">Index</a><a href="#light">Photography</a><a href="#about">About</a><a href="/projects">Projects</a><a href="/credentials">Credentials</a><a href="/lab">The Lab</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
-</nav></dialog>
+<a href="#home">Index</a><a href="#light">Photography</a><a href="#about">About</a><a href="/projects">Projects</a><a href="/now">Now</a><a href="/credentials">Credentials</a><a href="/lab">The Lab</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
+</nav>
+<button data-lite class="lite-toggle" aria-pressed="false">Lite mode</button></dialog>
 <main>
 <section id="home" aria-label="Introduction">
 <div class="landscape">
@@ -40,6 +41,7 @@
 <div class="intro">
 <h1><span>Between</span><span>Code &amp; Light</span></h1>
 <p>Software engineer &amp; photographer<br>based in Tashkent, Uzbekistan.</p>
+<div class="hero-links"><a href="/projects">View projects ↗</a><a href="/?intro">Play intro</a></div>
 </div>
 <div class="rail micro">
 <a href="#light"><span class="circle"><svg class="down"><use href="#arrow"/></svg></span>Scroll to explore</a>
@@ -53,7 +55,7 @@
       <div class="negative"><canvas aria-hidden="true" hidden></canvas></div>
       <div class="lens-heading">
         <h2 id="lens-heading">Photography</h2>
-        <a href="https://astrospectrum.uz/photos" target="_blank" rel="noopener">Explore AstroSpectrum ↗</a>
+        <a href="https://astrospectrum.uz/photos" target="_blank" rel="noopener">Explore AstroSpectrum ↗</a> <a class="map-link" href="/map">Photo map ↗</a>
       </div>
       <button class="expand-photo circle" aria-label="View full photograph" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
@@ -72,6 +74,8 @@
   </div>
   <dialog class="full-photo" aria-label="Full photograph">
     <img alt="">
+    <button class="photo-info" aria-expanded="false" aria-controls="photo-data">Photo info</button>
+    <div id="photo-data" hidden></div>
     <button class="circle" aria-label="Close photograph">×</button>
   </dialog>
 </section>
@@ -93,20 +97,22 @@
   </figcaption>
 </figure>
 <div class="split"><div><p>I'm Sardor, a software engineer from Tashkent, Uzbekistan.</p>
-<p>I work at Unicon Soft and build AstroSpectrum. Most of my work is in backend development.</p>
+<p>I’m an intern at Unicon Soft. I also build AstroSpectrum, where I work on the backend for photo submissions and the gallery.</p>
 <p>Outside of work, I enjoy photography, games, movies and anime.</p>
 <p class="language">English · IELTS Academic 6.5</p>
 <div class="experience">
   <h3>Experience</h3>
-  <div class="row">Unicon Soft <small>Software development</small></div>
+  <div class="row">Unicon Soft <small>Intern · Present</small></div>
+<p class="internship">I work through tasks the team assigns me and study the topics they recommend.</p>
   <a class="row project-link" href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum <small>Creator ↗</small></a>
 </div>
+<a class="shelf-link" href="/now">Now <small>What I’m up to ↗</small></a>
 <a class="shelf-link" href="/projects">Projects <small>Selected work ↗</small></a>
 <a class="shelf-link" href="/credentials">Credentials <small>Courses &amp; badges ↗</small></a>
 <a class="shelf-link" href="/lab">The Lab <small>Explore eight experiments ↗</small></a>
 <a class="shelf-link" href="/shelf">The Shelf <small>What I watch &amp; play ↗</small></a>
+<a class="shelf-link" href="/Sardor-Sunatullayev.pdf" download>Résumé <small>Download PDF ↓</small></a>
 </div></div></div>
-
 </section>
 </main>
 <footer class="chapter" id="contact">
@@ -114,10 +120,15 @@
 <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener" aria-label="Let’s talk on Telegram"><h2>Let’s talk <svg><use href="#arrow"/></svg></h2></a>
 <div class="contact-links">
   <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener"><span class="micro">Telegram</span>@astro_spectrum ↗</a>
+  <a href="https://www.instagram.com/astro_spectrum/" target="_blank" rel="noopener"><span class="micro">Instagram</span>@astro_spectrum ↗</a>
+  <a href="https://github.com/astrospectrum" target="_blank" rel="noopener"><span class="micro">GitHub</span>astrospectrum ↗</a>
+  <div class="phone-contact">
   <a href="tel:+998990991112"><span class="micro">Phone</span>+998-99-099-11-12</a>
+  <button id="copy-phone">Copy phone number</button>
+  </div>
   <a href="https://www.linkedin.com/in/astrospectrum/" target="_blank" rel="noopener"><span class="micro">LinkedIn</span>Sardor Sunatullayev ↗</a>
 </div>
-<a class="micro top" href="#home">Back to top ↑</a>
+<span role="status" id="copy-status"></span><a class="micro top" href="#home">Back to top ↑</a>
 </footer>
 <!-- opening -->
 <script type="module" src="/src/main.ts"></script>

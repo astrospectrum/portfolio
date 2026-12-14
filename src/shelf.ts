@@ -1,5 +1,12 @@
+import {
+  matches,
+  record,
+  progressName,
+  setProgress,
+  published,
+} from "./tracker";
 import { posters } from "./posters";
-import { collection } from "./collection";
+import { collection, watchlist, watching } from "./collection";
 const items = Object.entries(collection).flatMap(([category, entries]) =>
   entries.map(([title, rating, note]) => ({ category, title, rating, note })),
 );
@@ -10,9 +17,111 @@ const previews = posters(list);
 const filters = document.querySelector("#filters")!;
 const reset = document.querySelector<HTMLButtonElement>("#reset")!;
 let selected = "All";
+const publicLists = ["watching", "watchlist", "favorites", "masterpiece"];
+const initialList = location.hash.slice(1);
+let activeList = publicLists.includes(initialList) ? initialList : "all";
+let savedFilter = "all";
+const mine = document.querySelector<HTMLElement>("#private-lists")!;
+const savedTabs = mine.querySelectorAll("button");
+for (const tab of savedTabs)
+  tab.onclick = () => {
+    savedFilter = tab.value;
+    selected = "All";
+    search.value = "";
+    render(true);
+  };
+function inList(item: (typeof items)[number], filter: string) {
+  if (filter === "mine") return matches(item.title, savedFilter);
+  if (filter === "masterpiece") return item.rating === 10;
+  if (filter === "favorites") return (item.rating ?? 0) >= 9.7;
+  if (filter === "watching") return watching.includes(item.title);
+  if (filter === "watchlist") return watchlist.includes(item.title);
+  return true;
+}
+const tabs = document.querySelectorAll<HTMLButtonElement>(".lists button");
+const pick = document.querySelector<HTMLButtonElement>("#pick")!;
+const empty = document.querySelector<HTMLElement>("#empty-list")!;
+pick.onclick = previews.pick;
+for (const tab of tabs)
+  tab.onclick = () => {
+    activeList = tab.value;
+    history.replaceState(
+      null,
+      "",
+      location.pathname +
+        location.search +
+        (publicLists.includes(activeList)
+          ? "#" + activeList
+          : ""),
+    );
+    selected = "All";
+    search.value = "";
+    savedFilter = "all";
+    order.value = "high";
+    render(true);
+  };
+empty.querySelector("button")!.onclick = () => tabs[0].click();
+function updateTabs() {
+  mine.hidden = activeList !== "mine";
+  for (const tab of savedTabs)
+    tab.setAttribute("aria-pressed", String(tab.value === savedFilter));
+  for (const tab of tabs) {
+    tab.setAttribute("aria-pressed", String(tab.value === activeList));
+    if (tab.value === "all") continue;
+    const count = items.filter((x) =>
+      tab.value === "mine" ? matches(x.title, "all") : inList(x, tab.value),
+    ).length;
+    tab.querySelector(".count")?.remove();
+    tab.append(span(String(count), "count"));
+  }
+}
+document.querySelector("#viewer")!.addEventListener("close", () => {
+  updateTabs();
+  if (activeList === "mine") {
+    const previous = document.activeElement?.closest("li")?.dataset.poster;
+    render();
+    if (previous) {
+      const row = Array.from(list.children).find(
+        (r) => (r as HTMLElement).dataset.poster === previous,
+      );
+      const focus =
+        row?.querySelector<HTMLButtonElement>(".title") ??
+        document.querySelector<HTMLButtonElement>(".lists [aria-pressed=true]");
+      focus?.focus({ preventScroll: true });
+    }
+  } else
+    for (const row of list.querySelectorAll<HTMLElement>("li")) syncRow(row);
+});
+function syncRow(row: HTMLElement) {
+  const title = row.dataset.poster!;
+  const status = record(title).status;
+  const save = row.querySelector<HTMLButtonElement>(".bookmark");
+  if (save) {
+    save.setAttribute("aria-pressed", String(!!status));
+    save.setAttribute(
+      "aria-label",
+      status
+        ? "Remove " + title + " from " + progressName(title)
+        : "Add " + title + " to watchlist",
+    );
+    save.title = save.getAttribute("aria-label")!;
+  }
+  row.querySelector(".saved-state")?.remove();
+  const state = [
+    activeList === "mine" ? progressName(title) : published(title),
+    record(title).favorite ? "♥" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  if (state) row.querySelector(".title")!.append(span(state, "saved-state"));
+}
 const views = document.querySelectorAll<HTMLButtonElement>(".views button");
 const tools = document.querySelector<HTMLElement>(".tools")!;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = {
+  matches:
+    document.documentElement.classList.contains("lite") ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches,
+};
 function applyLayout(layout: string) {
   list.dataset.view = layout;
   views.forEach((button) =>
@@ -74,11 +183,21 @@ for (const name of ["All", ...Object.keys(collection)]) {
 }
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 function render(animate = false) {
-  for (const b of filters.querySelectorAll("button"))
+  updateTabs();
+  for (const b of filters.querySelectorAll("button")) {
     b.setAttribute("aria-pressed", String(b.value === selected));
+    b.querySelector("span")!.textContent = String(
+      items.filter(
+        (item) =>
+          inList(item, activeList) &&
+          (b.value === "All" || b.value === item.category),
+      ).length,
+    );
+  }
   const q = normalize(search.value);
   const data = items.filter(
     (x) =>
+      inList(x, activeList) &&
       (selected === "All" || selected === x.category) &&
       normalize(x.title + " " + (x.note ?? "")).includes(q),
   );
@@ -92,10 +211,17 @@ function render(animate = false) {
         : sign * (a.rating - b.rating),
     );
   }
+  const noSaved =
+    activeList !== "all" && !items.some((x) => inList(x, activeList));
+  empty.hidden = !noSaved;
+  if (noSaved)
+    empty.querySelector("p")!.textContent =
+      "Open a title to add it to your watchlist, mark it as currently watching or save a favorite.";
+  pick.disabled = !data.length;
   document.querySelector("#matches")!.textContent = data.length
     ? data.length + (data.length === 1 ? " title" : " titles")
     : "No matches";
-  reset.hidden = !!data.length;
+  reset.hidden = !!data.length || noSaved;
   previews.update(data);
   list.replaceChildren(
     ...data.map(({ title, rating, category, note }, i) => {
@@ -119,6 +245,23 @@ function render(animate = false) {
         span(category, "type micro"),
         score,
       );
+      if (list.dataset.view === "grid") {
+        const save = document.createElement("button");
+        save.className = "bookmark";
+        save.innerHTML =
+          '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+        save.onclick = (e) => {
+          e.stopPropagation();
+          setProgress(title, record(title).status ? undefined : "watchlist");
+          if (activeList === "mine") render();
+          else {
+            syncRow(row);
+            updateTabs();
+          }
+        };
+        row.append(save);
+      }
+      syncRow(row);
       if (animate && !reduced.matches && i < 12) {
         row.classList.add("enter-row");
         row.style.animationDelay = i * 14 + "ms";

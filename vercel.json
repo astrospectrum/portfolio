@@ -5,6 +5,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/now", "destination": "/now/index.html" },
+    { "source": "/map", "destination": "/map/index.html" },
     { "source": "/projects", "destination": "/projects/index.html" },
     { "source": "/credentials", "destination": "/credentials/index.html" },
     { "source": "/lab", "destination": "/lab/index.html" },

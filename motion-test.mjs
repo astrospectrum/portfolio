@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 const browser = await chromium.launch({
   channel: "chrome",
@@ -12,7 +13,6 @@ try {
     if (m.type() === "warning" || m.type() === "error") console.log(m.text());
   });
   await page.goto(process.env.SITE_URL || "http://localhost:5174/");
-  await page.click("#opening [value=off]");
   await page.waitForSelector("#opening", { state: "hidden" });
   await page.waitForSelector("#cinema", { timeout: 6000 });
   await page.waitForTimeout(1500);
@@ -39,7 +39,7 @@ try {
       [selector, offset],
     );
     await page.waitForTimeout(420);
-    await page.screenshot({ path: "/tmp/motion" + i + ".png" });
+    await page.screenshot({ path: tmpdir()+"/motion" + i + ".png" });
   }
 } finally {
   await browser.close();

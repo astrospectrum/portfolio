@@ -1,3 +1,4 @@
+import { lite } from "../preferences";
 import { orbits } from "./physics";
 import { opening, setupOpening } from "../opening";
 import { createEngine, state as s } from "./engine";
@@ -318,7 +319,7 @@ function choose(n: number, initial = false) {
   if (!initial && s.scene === id) return;
   stopCamera();
   s.scene = id;
-  engine?.change(!reduced && !initial);
+  engine?.change(!reduced && !lite && !initial);
   s.knobs = presets[id];
   reset();
   controls();
@@ -339,7 +340,7 @@ function choose(n: number, initial = false) {
   });
   camera.hidden = id !== 7;
   planet.hidden = id !== 6;
-  if (!reduced) {
+  if (!reduced && !lite) {
     gsap.fromTo(
       ".intro > *",
       { y: 18, opacity: 0 },
@@ -501,6 +502,7 @@ let previous = performance.now();
 function loop(now: number) {
   requestAnimationFrame(loop);
   const elapsed = (now - previous) / 1000;
+  if (lite && elapsed < 0.031) return;
   previous = now;
   if (
     (opening.open && !opening.returnValue) ||

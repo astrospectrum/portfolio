@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -15,13 +16,13 @@ try {
     await p.waitForTimeout(1000);
   }
   assert.equal(await p.locator("ol").getAttribute("data-view"), "grid");
-  assert.equal(await p.locator(".tile-art img").count(), 113);
+  assert.equal(await p.locator(".tile-art img").count(), 127);
   for (const width of [1366, 1024, 390, 320]) {
     await p.setViewportSize({ width, height: 844 });
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await p.waitForTimeout(300);
     assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
-    await p.screenshot({ path: "/tmp/grid" + width + ".png" });
+    await p.screenshot({ path: tmpdir()+"/grid" + width + ".png" });
   }
   await p.reload();
   await p.waitForSelector("ol[data-view=grid]");

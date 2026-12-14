@@ -123,12 +123,14 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
     img.decoding = "async";
     img.loading = "lazy";
     img.fetchPriority = "low";
-    img.src = photo.src;
+    img.dataset.src = photo.src;
     img.style.objectPosition = photo.focus.map((v) => v * 100 + "%").join(" ");
     holder.insertBefore(img, canvas);
     const button = document.createElement("button");
     button.setAttribute("aria-label", "Show " + photo.title);
-    const thumb = img.cloneNode() as HTMLImageElement;
+    const thumb = new Image();
+    thumb.style.objectPosition = img.style.objectPosition;
+    thumb.src = photo.src.replace("/lens/", "/thumbs/");
     thumb.alt = "";
     button.append(thumb);
     button.onclick = () => go(i);
@@ -138,16 +140,59 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
   const full = document.querySelector<HTMLDialogElement>(".full-photo")!;
   const print = full.querySelector("img")!;
   stage.querySelector<HTMLButtonElement>(".expand-photo")!.onclick = () => {
-    print.src = photos[active].src;
     print.alt = photos[active].alt;
+    const photo = photos[active];
+    const data = full.querySelector<HTMLElement>("#photo-data")!;
+    data.hidden = true;
+    data.innerHTML =
+      '<strong></strong><span>Renessans oromgohi · Yusufxona, Uzbekistan</span><span class="dimensions"></span><a href="/map#' +
+      active +
+      '">View on map ↗</a>';
+    data.querySelector("strong")!.textContent = photo.title;
+    print.onload = () => {
+      data.querySelector(".dimensions")!.textContent =
+        print.naturalWidth + " × " + print.naturalHeight + " px · WebP";
+    };
+    const info = full.querySelector<HTMLButtonElement>(".photo-info")!;
+    info.setAttribute("aria-expanded", "false");
+    info.onclick = () => {
+      data.hidden = !data.hidden;
+      info.setAttribute("aria-expanded", String(!data.hidden));
+    };
+    print.src = photo.src;
     full.showModal();
   };
-  full.onclick = () => full.close();
+  let closing = false;
+  function closePhoto() {
+    if (reduced) return full.close();
+    if (closing) return;
+    closing = true;
+    full.animate(
+      { opacity: [1, 0], scale: [1, 0.985] },
+      { duration: 190, easing: "ease-in" },
+    ).onfinish = () => {
+      closing = false;
+      full.close();
+    };
+  }
+  full.oncancel = (e) => {
+    e.preventDefault();
+    closePhoto();
+  };
+  full.onclick = (e) => {
+    if (
+      e.target === print ||
+      e.target === full ||
+      (e.target as Element).closest(".circle")
+    )
+      closePhoto();
+  };
   function show(index: number, direction: number) {
     if (active === index) return;
     const initial = active < 0;
     active = index;
     const photo = photos[index];
+    if (!images[index].hasAttribute("src")) images[index].src = photo.src;
     images.forEach((image, i) => {
       image.classList.toggle("active", i === index);
       image.setAttribute("aria-hidden", String(i !== index));
@@ -246,6 +291,7 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
       try {
         await Promise.all(
           images.map((image) => {
+            if (!image.hasAttribute("src")) image.src = image.dataset.src!;
             image.loading = "eager";
             return image.decode();
           }),
@@ -257,7 +303,8 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
         console.warn("Using photo crossfade", error);
       }
     },
-    { rootMargin: "80% 0px" },
+    // Adjacent edges count as intersecting. Wait until the gallery enters view.
+    { rootMargin: "0px 0px -1px 0px" },
   );
   near.observe(track);
   stage.onpointermove = (e) => {

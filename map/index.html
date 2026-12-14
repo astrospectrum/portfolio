@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Photo map — Sardor Sunatullayev</title>
+    <meta
+      name="description"
+      content="Five photographs from Renessans oromgohi in Yusufxona, Uzbekistan."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/work.css" />
+  </head>
+  <body class="work">
+    <header>
+      <a class="brand" href="/"
+        ><img src="/mark.svg" alt="" />Sardor Sunatullayev</a
+      ><a href="/#about">← Portfolio</a>
+    </header>
+    <main>
+      <h1>Photo map</h1>
+      <section class="location">
+        <div>
+          <h2>Renessans oromgohi</h2>
+          <p>Yusufxona, Uzbekistan · 5 photographs</p>
+          <iframe
+            title="Interactive map of the Renessans camp area"
+            loading="lazy"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=69.973%2C41.574%2C70.116%2C41.656&amp;layer=mapnik&amp;marker=41.615%2C70.044"
+          ></iframe
+          ><small
+            >Approximate location for all five photos ·
+            <a
+              href="https://www.openstreetmap.org/?mlat=41.615&amp;mlon=70.044#map=14/41.615/70.044"
+              >OpenStreetMap ↗</a
+            ></small
+          >
+        </div>
+        <div>
+          <a id="original" href="/#light"><img alt="" /></a>
+          <div
+            class="map-images"
+            role="group"
+            aria-label="Select photograph"
+          ></div>
+          <p id="map-caption" aria-live="polite"></p>
+        </div>
+      </section>
+      <div class="next">
+        <a href="/#light">← Photography</a><a href="/now">Now →</a>
+      </div>
+    </main>
+    <script type="module" src="/src/map.ts"></script>
+  </body>
+</html>

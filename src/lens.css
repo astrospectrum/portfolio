@@ -247,6 +247,7 @@
   color: var(--paper);
 }
 .expand-photo {
+  z-index: 1;
   top: max(98px, 14svh);
 }
 dialog.full-photo {
@@ -299,4 +300,37 @@ dialog.full-photo {
   .proofs button {
     width: clamp(34px, 7vw, 50px);
   }
+}
+
+.lens-heading .map-link {
+  margin-left: 20px;
+}
+.full-photo .photo-info {
+  top: max(20px, env(safe-area-inset-top));
+  right: auto;
+  left: var(--pad);
+  padding: 0 18px;
+  border: 1px solid #fff7;
+  border-radius: 30px;
+  font-size: 15px;
+}
+#photo-data:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  position: absolute;
+  top: 84px;
+  left: var(--pad);
+  width: min(90%, 350px);
+  background: #111e;
+  padding: 24px;
+  cursor: auto;
+  color: white;
+}
+#photo-data strong {
+  font-weight: 520;
+  font-size: 26px;
+}
+#photo-data a {
+  color: #ff9b74;
+  min-height: 40px;
 }

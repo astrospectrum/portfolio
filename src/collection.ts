@@ -48,6 +48,13 @@ export const collection: Record<string, Entry[]> = {
     ["Kingsman", 8.3],
   ],
   Cartoons: [
+    ["Flow"],
+    ["The Iron Giant"],
+    ["The Prince of Egypt"],
+    ["Memoir of a Snail"],
+    ["Anomalisa"],
+    ["Fantastic Mr. Fox"],
+
     ["Big Hero 6", 9.9],
     ["Cloudy with a Chance of Meatballs", 8.2],
     ["Cars 2", 9.7],
@@ -82,6 +89,15 @@ export const collection: Record<string, Entry[]> = {
     ["The Nightmare Before Christmas", 9.1],
   ],
   Anime: [
+    ["Clannad"],
+    ["Code Geass"],
+    ["Attack on Titan"],
+    ["Paprika"],
+    ["Ghost in the Shell"],
+    ["Perfect Blue"],
+    ["Look Back"],
+    ["Charlotte"],
+
     ["I Want to Eat Your Pancreas", 4],
     ["A Silent Voice", 9],
     ["The Quintessential Quintuplets", 1],
@@ -125,5 +141,24 @@ export const collection: Record<string, Entry[]> = {
     ["Minecraft"],
     ["Among Us"],
     ["Resident Evil Requiem"],
+    ["Wuthering Waves", undefined, "WuWa"],
   ],
 };
+
+export const watching: string[] = ["Clannad", "Code Geass", "Attack on Titan"];
+export const watchlist: string[] = [
+  "Paprika",
+  "Flow",
+  "The Iron Giant",
+  "The Prince of Egypt",
+  "Ghost in the Shell",
+  "Memoir of a Snail",
+  "Anomalisa",
+  "Perfect Blue",
+  "Look Back",
+  "Fantastic Mr. Fox",
+  "Charlotte",
+];
+
+// Optional public reviews, keyed by the exact title. Private notes stay in the browser.
+export const reviews: Record<string, string> = {};

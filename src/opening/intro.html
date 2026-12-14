@@ -38,14 +38,7 @@
 <script>
   (() => {
     const opening = document.getElementById("opening");
-    let seen = false;
-    try {
-      seen = !!sessionStorage.getItem("portfolio-sound");
-    } catch {}
-    if (
-      (!seen && !location.hash) ||
-      new URLSearchParams(location.search).has("intro")
-    ) {
+    if (new URLSearchParams(location.search).has("intro")) {
       opening.showModal();
       // A tap can beat the module download. Unlock audio inside that gesture.
       opening.addEventListener("submit", (event) => {
@@ -60,7 +53,7 @@
       });
       opening.addEventListener("close", () => {
         try {
-          sessionStorage.setItem(
+          localStorage.setItem(
             "portfolio-sound",
             opening.returnValue || "off",
           );

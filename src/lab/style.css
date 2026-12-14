@@ -805,3 +805,5 @@ input {
     bottom: 64px;
   }
 }
+
+#panel .lite-toggle {margin-bottom:12px; min-height:38px}

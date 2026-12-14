@@ -1,3 +1,4 @@
+import { editTitle } from "./tracker";
 // A static build can still display details if the server is unreachable.
 async function loadDetails(): Promise<typeof import("./details.json")> {
   try {
@@ -25,7 +26,11 @@ const source = (title: string, kind = "posters") =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") +
   ".webp";
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = {
+  matches:
+    document.documentElement.classList.contains("lite") ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches,
+};
 export function posters(list: HTMLOListElement) {
   const floating = document.querySelector<HTMLElement>(".floating-art")!;
   const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
@@ -237,13 +242,15 @@ export function posters(list: HTMLOListElement) {
       scenery.replaceChildren();
     }
     viewer.scrollTop = 0;
+    editTitle(item.title);
     reveal(full, item.title, direction);
     backdrop(item.title, direction);
     updateMetadata(item);
     viewer.querySelector(".position")!.textContent =
       String(index + 1).padStart(2, "0") + " / " + entries.length;
     const rating = viewer.querySelector(".personal strong")!;
-    rating.textContent = item.rating == null ? "Unrated" : String(item.rating);
+    rating.parentElement!.hidden = item.rating == null;
+    rating.textContent = item.rating == null ? "" : String(item.rating);
     if (item.rating != null) {
       const outOf = document.createElement("small");
       outOf.textContent = " / 10";
@@ -277,12 +284,13 @@ export function posters(list: HTMLOListElement) {
   prev.onclick = () => display(index - 1, -1);
   next.onclick = () => display(index + 1);
   viewer.onkeydown = (e) => {
+    if (e.target instanceof HTMLTextAreaElement) return;
     if (e.key === "ArrowLeft") prev.click();
     if (e.key === "ArrowRight") next.click();
   };
   let start: Touch | undefined;
   viewer.ontouchstart = (e) => {
-    start = e.touches[0];
+    start = e.target instanceof HTMLTextAreaElement ? undefined : e.touches[0];
   };
   viewer.ontouchend = (e) => {
     if (!start) return;
@@ -298,11 +306,28 @@ export function posters(list: HTMLOListElement) {
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") hide();
   });
+  const reroll = viewer.querySelector<HTMLButtonElement>("#reroll")!;
+  let lastPick = "";
+  function pick() {
+    if (!entries.length) return;
+    const exclude = viewer.open ? entries[index].title : lastPick;
+    const choices = entries
+      .map((_, i) => i)
+      .filter((i) => entries.length === 1 || entries[i].title !== exclude);
+    const i = choices[Math.floor(Math.random() * choices.length)];
+    lastPick = entries[i].title;
+    hide();
+    display(i);
+    if (!viewer.open) viewer.showModal();
+  }
+  reroll.onclick = pick;
   return {
+    pick,
     update(data: Item[]) {
       nearby.disconnect();
       hide();
       entries = data;
+      reroll.disabled = data.length < 2;
     },
     attach(row: HTMLLIElement, button: HTMLButtonElement, i: number) {
       row.dataset.poster = entries[i].title;

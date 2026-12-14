@@ -115,6 +115,7 @@ Artwork belongs to its respective rights holders. These are the sources for the 
 - [Minecraft](https://images.igdb.com/igdb/image/upload/t_cover_big/co49x5.jpg)
 - [Among Us](https://cdn.cloudflare.steamstatic.com/steam/apps/945360/library_600x900.jpg)
 - [Resident Evil Requiem](https://upload.wikimedia.org/wikipedia/en/1/15/Resident_Evil_Requiem_Cover_Art.jpg)
+- [Wuthering Waves](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3513350/075494dcac9d43280880c549c9c0c783020ae7e1/library_capsule.jpg)
 
 ## Detail view
 
@@ -233,3 +234,21 @@ Screen metadata from Cinemeta with original release years adjusted where appropr
 - [Minecraft](https://i.ytimg.com/vi/MmB9b5njVbA/maxresdefault.jpg)
 - [Among Us](https://cdn.cloudflare.steamstatic.com/steam/apps/945360/library_hero.jpg)
 - [Resident Evil Requiem](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3764200/0731e32e73a1311c20a71199f4e4fd78ee9e9411/capsule_616x353.jpg)
+- [Wuthering Waves](https://cdn.cloudflare.steamstatic.com/steam/apps/3513350/library_hero.jpg) · [Official trailer](https://www.youtube.com/watch?v=R8htow_6tRc)
+
+## Watchlist and currently watching
+
+- [Clannad](https://images.metahub.space/poster/medium/tt1118804/img) · [backdrop](https://images.metahub.space/background/medium/tt1118804/img) · [metadata](https://v3-cinemeta.strem.io/meta/series/tt1118804.json)
+- [Code Geass](https://images.metahub.space/poster/medium/tt0994314/img) · [backdrop](https://images.metahub.space/background/medium/tt0994314/img) · [metadata](https://v3-cinemeta.strem.io/meta/series/tt0994314.json)
+- [Attack on Titan](https://images.metahub.space/poster/medium/tt2560140/img) · [backdrop](https://images.metahub.space/background/medium/tt2560140/img) · [metadata](https://v3-cinemeta.strem.io/meta/series/tt2560140.json)
+- [Paprika](https://images.metahub.space/poster/medium/tt0851578/img) · [backdrop](https://images.metahub.space/background/medium/tt0851578/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt0851578.json)
+- [Flow](https://images.metahub.space/poster/medium/tt4772188/img) · [backdrop](https://images.metahub.space/background/medium/tt4772188/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt4772188.json)
+- [The Iron Giant](https://images.metahub.space/poster/medium/tt0129167/img) · [backdrop](https://images.metahub.space/background/medium/tt0129167/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt0129167.json)
+- [The Prince of Egypt](https://images.metahub.space/poster/medium/tt0120794/img) · [backdrop](https://images.metahub.space/background/medium/tt0120794/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt0120794.json)
+- [Ghost in the Shell](https://images.metahub.space/poster/medium/tt0113568/img) · [backdrop](https://images.metahub.space/background/medium/tt0113568/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt0113568.json)
+- [Memoir of a Snail](https://images.metahub.space/poster/medium/tt23770030/img) · [backdrop](https://images.metahub.space/background/medium/tt23770030/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt23770030.json)
+- [Anomalisa](https://images.metahub.space/poster/medium/tt2401878/img) · [backdrop](https://images.metahub.space/background/medium/tt2401878/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt2401878.json)
+- [Perfect Blue](https://images.metahub.space/poster/medium/tt0156887/img) · [backdrop](https://images.metahub.space/background/medium/tt0156887/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt0156887.json)
+- [Look Back](https://images.metahub.space/poster/medium/tt31711040/img) · [backdrop](https://images.metahub.space/background/medium/tt31711040/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt31711040.json)
+- [Fantastic Mr. Fox](https://images.metahub.space/poster/medium/tt0432283/img) · [backdrop](https://images.metahub.space/background/medium/tt0432283/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt0432283.json)
+- [Charlotte](https://images.metahub.space/poster/medium/tt4574736/img) · [backdrop](https://images.metahub.space/background/medium/tt4574736/img) · [metadata](https://v3-cinemeta.strem.io/meta/series/tt4574736.json)
