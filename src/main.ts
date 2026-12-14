@@ -162,7 +162,6 @@ if (!reduced) {
       );
       title.style.translate = (p - 1) * 9 + "vw 0";
       title.style.opacity = String(p);
-      title.querySelector("em")!.style.translate = (1 - p) * 18 + "vw 0";
       const label = chapter.querySelector<HTMLElement>(".label")!;
       label.style.clipPath =
         "inset(0 " + (1 - ease((h - bounds.top) / (h * 0.46))) * 100 + "% 0 0)";

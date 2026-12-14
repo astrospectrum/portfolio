@@ -143,12 +143,6 @@ html:has(#opening[open]) {
 #film-title span {
   white-space: nowrap;
 }
-#film-title em {
-  font:
-    italic 1.075em/0.9 "Instrument Serif",
-    serif;
-  letter-spacing: -0.04em;
-}
 .listen {
   position: absolute;
   top: 78%;

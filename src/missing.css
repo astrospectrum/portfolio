@@ -1,0 +1,54 @@
+.missing {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding: 8svh 7vw;
+  isolation: isolate;
+}
+.missing > img,
+.missing::before {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 75% center;
+  z-index: -2;
+}
+.missing::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(100deg, #090909eb, #09090988 48%, #09090922);
+}
+.missing h1 {
+  font-size: min(42vw, 36svh);
+  margin-block: 0.15em 0.06em;
+}
+.missing p {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 56px);
+}
+.missing nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2em;
+  margin-top: 6svh;
+}
+.missing nav a {
+  min-height: 48px;
+  border-bottom: 1px solid var(--orange);
+  transition: translate 0.25s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .missing > img {
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    to {
+      scale: 1.09;
+    }
+  }
+  .missing nav a:hover {
+    translate: 0 -4px;
+  }
+}

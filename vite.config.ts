@@ -10,7 +10,23 @@ const appRoutes: Connect.NextHandleFunction = (req, res, next) => {
   next();
 };
 
+function missingPage(preview: boolean): Connect.NextHandleFunction {
+  return (req, res, next) => {
+    if (
+      /^\/(?:(?:lab\/|shelf\/)?index\.html|404\.html)?$/.test(
+        req.url?.split("?")[0] ?? "",
+      ) ||
+      !["GET", "HEAD"].includes(req.method ?? "") ||
+      !req.headers.accept?.includes("text/html")
+    )
+      return next();
+    res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(readFileSync(preview ? "dist/404.html" : "404.html"));
+  };
+}
+
 export default defineConfig({
+  appType: "mpa",
   plugins: [
     {
       name: "app-routes",
@@ -25,9 +41,11 @@ export default defineConfig({
       },
       configureServer(server) {
         server.middlewares.use(appRoutes);
+        return () => server.middlewares.use(missingPage(false));
       },
       configurePreviewServer(server) {
         server.middlewares.use(appRoutes);
+        return () => server.middlewares.use(missingPage(true));
       },
     },
   ],
@@ -35,6 +53,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         home: "index.html",
+        missing: "404.html",
         shelf: "shelf/index.html",
         lab: "lab/index.html",
       },

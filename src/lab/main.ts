@@ -311,8 +311,7 @@ function choose(n: number, initial = false) {
   controls();
   if (!initial) history.replaceState(null, "", "#" + slug(id));
   const [title, hint] = scenes[id];
-  const [first, last] = title.split(" ");
-  $("h1").innerHTML = first + " <em>" + last + "</em>";
+  $("h1").textContent = title;
   $("#hint").textContent = engine
     ? hint
     : "Still preview · Live experiments require WebGL 2.";

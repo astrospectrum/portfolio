@@ -57,8 +57,10 @@ try {
     await p.waitForTimeout(1800);
     assert.match(await p.textContent("figcaption span"), /03/);
     await p.screenshot({ path: "/tmp/lake" + width + ".png" });
-    const toggle = p.locator(".portrait-color");
-    await toggle.click();
+    assert.equal(await p.locator(".portrait-color").count(), 0);
+    await p.locator(".portrait-frame").hover();
+    await p.waitForTimeout(450);
+    assert.equal(await canvas.isVisible(), false);
     for (const n of [4, 5, 1]) {
       await p.click('[aria-label="Next portrait"]');
       await p.waitForFunction(
@@ -78,15 +80,6 @@ try {
           .locator(".portraits")
           .screenshot({ path: "/tmp/photo" + n + "-" + width + ".png" });
     }
-    await toggle.click();
-    await p.waitForTimeout(750);
-    assert.equal(await toggle.getAttribute("aria-pressed"), "false");
-    assert.match(
-      await p
-        .locator(".portrait-frame img:not([hidden])")
-        .evaluate((el) => getComputedStyle(el).filter),
-      /grayscale/,
-    );
     assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
     assert.deepEqual(errors, []);
     await p.close();

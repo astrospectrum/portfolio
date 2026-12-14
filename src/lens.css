@@ -177,9 +177,6 @@
   display: block;
   text-wrap: balance;
 }
-.manifesto em {
-  color: #cf3a00;
-}
 .manifesto a {
   min-height: 46px;
   border-bottom: 1px solid;

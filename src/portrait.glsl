@@ -1,10 +1,8 @@
 precision highp float;
 uniform sampler2D photo;
 uniform vec2 crop;
-uniform float focusX, colorMix;
+uniform float focusX;
 uniform float progress;
-uniform float aspect;
-uniform vec3 pointer;
 uniform float direction;
 uniform float clock;
 uniform vec2 grid;
@@ -16,17 +14,13 @@ float noise(vec2 uv){
   return fract((v.x+v.y)*v.z);
 }
 vec3 portrait(vec2 uv){
-  vec3 rgb=texture(photo,vec2(focusX,.5)*(1.-crop)+uv*crop).rgb;
-  float luma=dot(rgb,vec3(.2126,.7152,.0722));
-  vec3 mono=vec3(1.045,1.016,.96)*clamp((luma-.5)*1.08+.5,.0,1.);
-  return mix(mono,rgb,colorMix);
+  return texture(photo,vec2(focusX,.5)*(1.-crop)+uv*crop).rgb;
 }
 // A light front advances across the negative. Both passes use its signed distance.
 float front(vec2 uv){
   float x=direction>0.?uv.x:1.-uv.x;
   float edge=.55*uv.y+.45*x+.04*sin(uv.y*12.+x*4.)+.021*cos(x*20.);
-  float lens=length((uv-pointer.xy)*vec2(aspect,1.));
-  return min(mix(-.25,1.32,progress)-edge,.32-pointer.z*.43*(1.-smoothstep(.0,.18,lens)));
+  return mix(-.25,1.32,progress)-edge;
 }
 #ifdef PARTICLES
 out vec4 tint;

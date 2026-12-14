@@ -30,9 +30,14 @@
           <span class="sun"></span> Off duty <span class="line"></span>
           <span id="total"></span>
         </div>
-        <h1>The <em>Shelf</em></h1>
+        <h1>The Shelf</h1>
         <p>What I watch, what I play, and how I rate it.</p>
-        <div class="discs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <iframe
+          class="soundtrack"
+          title="Sweden by C418 on Bandcamp"
+          src="https://bandcamp.com/EmbeddedPlayer/track=890894942/size=small/bgcol=f3ebe2/linkcol=b33500/transparent=true/"
+          allow="autoplay"
+        ></iframe>
       </section>
       <section aria-label="Collection">
         <div class="tools">
@@ -64,7 +69,7 @@
                 value="list"
                 aria-label="List view"
                 title="List view"
-                aria-pressed="true"
+                aria-pressed="false"
               >
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path
@@ -76,7 +81,7 @@
                 value="grid"
                 aria-label="Poster grid view"
                 title="Poster grid view"
-                aria-pressed="false"
+                aria-pressed="true"
               >
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z" />
@@ -89,7 +94,7 @@
           <span>#</span><span role="status" id="matches"></span
           ><span class="type">Category</span><span>My rating</span>
         </div>
-        <ol></ol>
+        <ol data-view="grid"></ol>
         <div class="floating-art" aria-hidden="true"></div>
         <dialog id="viewer" aria-labelledby="caption">
           <div class="scenery" aria-hidden="true"></div>

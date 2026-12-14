@@ -39,8 +39,6 @@ function renderer(canvas: HTMLCanvasElement) {
     photo: HTMLImageElement,
     progress: number,
     direction: number,
-    colorMix: number,
-    pointer: { x: number; y: number; power: number },
   ) => {
     if (photo !== current) {
       gl.texImage2D(
@@ -75,11 +73,8 @@ function renderer(canvas: HTMLCanvasElement) {
       pass.use();
       gl.uniform2f(pass.u("crop"), Math.min(1, ratio), Math.min(1, 1 / ratio));
       gl.uniform1f(pass.u("focusX"), Number(photo.dataset.focus ?? 0.5));
-      gl.uniform1f(pass.u("colorMix"), colorMix);
-      gl.uniform1f(pass.u("aspect"), w / h);
       gl.uniform1f(pass.u("progress"), progress);
       gl.uniform1f(pass.u("direction"), direction);
-      gl.uniform3f(pass.u("pointer"), pointer.x, pointer.y, pointer.power);
       if (pass === image) gl.drawArrays(gl.TRIANGLES, 0, 3);
       else {
         gl.uniform2f(pass.u("grid"), cols, rows);
@@ -99,26 +94,12 @@ export function portraits(reduced: boolean) {
   const photos = Array.from(area.querySelectorAll("img"));
   const canvas = area.querySelector("canvas")!;
   const label = gallery.querySelector("figcaption span")!;
-  const pointer = { x: 0.5, y: 0.5, power: 0 };
   const state = { progress: 0 };
-  const color = { mix: 0 };
   for (const photo of photos) {
     if (photo.dataset.focus)
       photo.style.objectPosition =
         Number(photo.dataset.focus) * 100 + "% center";
   }
-  const toggle = gallery.querySelector<HTMLButtonElement>(".portrait-color")!;
-  toggle.onclick = () => {
-    const original = area.classList.toggle("original");
-    toggle.setAttribute("aria-pressed", String(original));
-    gsap.to(color, {
-      mix: Number(original),
-      duration: reduced ? 0 : 0.65,
-      ease: "power1.inOut",
-      overwrite: true,
-      onUpdate: paint,
-    });
-  };
   let draw: ReturnType<typeof renderer>,
     index = 0,
     wanted = 0,
@@ -126,11 +107,11 @@ export function portraits(reduced: boolean) {
     visible = false;
   function paint() {
     if (!draw || !visible) return;
-    if (state.progress === 1 && pointer.power === 0) {
+    if (state.progress === 1) {
       canvas.hidden = true;
       return;
     }
-    draw(photos[index], state.progress, direction, color.mix, pointer);
+    draw(photos[index], state.progress, direction);
     canvas.hidden = false;
   }
   function develop(duration: number) {
@@ -242,23 +223,4 @@ export function portraits(reduced: boolean) {
     observer.disconnect();
   });
   new ResizeObserver(paint).observe(area);
-  area.onpointermove = (e) => {
-    if (!draw || e.pointerType === "touch") return;
-    const box = area.getBoundingClientRect();
-    gsap.to(pointer, {
-      x: (e.clientX - box.x) / box.width,
-      y: (e.clientY - box.y) / box.height,
-      power: 1,
-      duration: 0.34,
-      overwrite: true,
-      onUpdate: paint,
-    });
-  };
-  area.onpointerleave = () =>
-    gsap.to(pointer, {
-      power: 0,
-      duration: 0.52,
-      overwrite: true,
-      onUpdate: paint,
-    });
 }

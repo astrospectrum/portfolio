@@ -19,9 +19,9 @@ function applyLayout(layout: string) {
     button.setAttribute("aria-pressed", String(button.value === layout)),
   );
 }
-let initial = "list";
+let initial = "grid";
 try {
-  if (localStorage.getItem("shelf-layout") === "grid") initial = "grid";
+  if (localStorage.getItem("shelf-layout") === "list") initial = "list";
 } catch {}
 applyLayout(initial);
 for (const button of views) {
@@ -139,9 +139,3 @@ reset.onclick = () => {
 };
 window.addEventListener("pageshow", render);
 render();
-const discs = document.querySelector<HTMLElement>(".discs")!;
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  window.addEventListener("pointermove", (e) => {
-    discs.style.rotate = (e.clientX / innerWidth - 0.5) * 10 + "deg";
-  });
-}

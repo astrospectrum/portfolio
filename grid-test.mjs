@@ -14,7 +14,7 @@ try {
     await p.waitForSelector("ol[data-view=" + view + "]");
     await p.waitForTimeout(1000);
   }
-  await toggle("grid");
+  assert.equal(await p.locator("ol").getAttribute("data-view"), "grid");
   assert.equal(await p.locator(".tile-art img").count(), 113);
   for (const width of [1366, 1024, 390, 320]) {
     await p.setViewportSize({ width, height: 844 });

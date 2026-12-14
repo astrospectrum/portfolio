@@ -6,6 +6,8 @@
   position: relative;
   top: 0;
   left: 0;
+  translate: none;
+  width: 100%;
   padding: 4svh var(--pad);
 }
 #shelf header a:hover,
@@ -29,77 +31,25 @@
   margin: 0;
   font-weight: 440;
 }
-.discs {
-  position: absolute;
-  right: 3%;
-  top: 9%;
-  width: 30%;
-  height: 80%;
-  transition: rotate 1s ease-out;
-  transform: rotate(-12deg);
+@media (min-width: 1060px) {
+  .cover .soundtrack {
+    position: absolute;
+    bottom: 6vw;
+    right: 0;
+  }
 }
-.discs:after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 6%;
-  width: 90%;
-  height: 22%;
-  background: #37261855;
-  border-radius: 50%;
-  filter: blur(1.7vw);
-  z-index: -1;
+@media (prefers-reduced-motion: no-preference) {
+  .cover > * { animation: enter .6s ease-out backwards; }
+  .cover h1 { animation-delay: .06s; }
+  .cover p { animation-delay: .12s; }
+  .cover .soundtrack { animation-delay: .18s; }
 }
-.discs i {
-  position: absolute;
-  top: calc(54% - var(--n) * 17%);
-  width: 100%;
-  height: 44%;
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      ellipse closest-side,
-      var(--paper) 4%,
-      #111 4.5% 6%,
-      var(--orange) 6.5% 30%,
-      transparent 31%
-    ),
-    repeating-radial-gradient(
-      ellipse closest-side,
-      #0000 0 1px,
-      #0006 1.5px 2px
-    ),
-    conic-gradient(
-      from 45deg,
-      #151515,
-      #373737,
-      #101010,
-      #76736f,
-      #111,
-      #333,
-      #131313,
-      #656360,
-      #151515
-    );
-  box-shadow:
-    0 0.42vw #0d0d0c,
-    0 1vw 1.1vw #0004;
-  transition: translate 0.75s cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-.discs i:nth-child(1) {
-  --n: 0;
-}
-.discs i:nth-child(2) {
-  --n: 1;
-}
-.discs i:nth-child(3) {
-  --n: 2;
-}
-.discs i:nth-child(4) {
-  --n: 3;
-}
-.discs:hover i {
-  translate: calc((var(--n) - 1.5) * 4%) calc((1.5 - var(--n)) * 18%);
+.soundtrack {
+  display: block;
+  width: min(100%, 360px);
+  height: 42px;
+  margin-top: 20px;
+  border: 0;
 }
 .tools,
 .fields,
@@ -238,10 +188,6 @@
   .cover {
     padding: 8vw 0;
   }
-  .discs {
-    height: 66%;
-    top: 12%;
-  }
 }
 @media (max-width: 680px) {
   #shelf main {
@@ -259,12 +205,6 @@
   }
   .cover p {
     font-size: 15px;
-  }
-  .discs {
-    width: 31%;
-    height: 41%;
-    top: 28%;
-    right: 0;
   }
   .tools {
     gap: 4px;
