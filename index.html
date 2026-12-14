@@ -14,12 +14,20 @@
 <symbol id="logo" viewBox="0 0 44 38"><path fill="currentColor" d="M14 1h30l-7 10H7zm-8 12h21l10 12H16zm1 14h30l-7 10H0z"/></symbol>
 </defs></svg>
 <header>
-<a href="#home" class="brand"><svg><use href="#logo"/></svg>Sardor Sunatullayev</a>
+<a href="#home" class="brand" aria-label="Sardor Sunatullayev — Home">
+  <svg aria-hidden="true"><use href="#logo"/></svg>
+  <svg class="progress-ring" aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="1"/></svg>
+  <span>Sardor Sunatullayev</span>
+</a>
+<div class="shortcuts" role="navigation" aria-label="Sections">
+  <a href="#work">Work</a><a href="#light">Light studies</a><a href="#about">About</a><a href="#contact">Contact</a>
+</div>
+<span class="current-section" aria-hidden="true"></span>
 <div class="clock micro"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18M3 5h14M3 15h14"/></svg>Tashkent, UZ <time></time></div>
 <div class="actions"><button id="sound" aria-pressed="false"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>Sound <b>off</b></span></button>
-<button id="menu" aria-haspopup="dialog">Menu <span class="bars"></span></button></div>
+<button id="menu" aria-haspopup="dialog" aria-controls="navigation" aria-expanded="false">Menu <span class="bars"></span></button></div>
 </header>
-<dialog aria-label="Navigation"><button id="close">Close ×</button><nav>
+<dialog id="navigation" aria-label="Navigation"><button id="close">Close ×</button><nav>
 <a href="#home">Index</a><a href="#work">Selected work</a><a href="#light">Light studies</a><a href="#about">About</a><a href="/lab">The Lab</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
 </nav></dialog>
 <main>

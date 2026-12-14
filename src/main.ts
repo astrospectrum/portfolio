@@ -17,8 +17,51 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-const menu = $<HTMLDialogElement>("dialog");
-$("#menu").onclick = () => {
+const menu = $<HTMLDialogElement>("#navigation");
+const menuButton = $("#menu");
+const header = $("header");
+const chapters = Array.from(document.querySelectorAll<HTMLElement>(".chapter"));
+const shortcuts = Array.from(
+  header.querySelectorAll<HTMLAnchorElement>(".shortcuts a"),
+);
+const sectionName = $(".current-section");
+const links = document.querySelectorAll<HTMLAnchorElement>(
+  'header a, #navigation a[href^="#"]',
+);
+let current = "";
+function updateNavigation() {
+  const distance = document.documentElement.scrollHeight - innerHeight;
+  const progress = Math.max(0, Math.min(1, scrollY / Math.max(1, distance)));
+  header.classList.toggle(
+    "compact",
+    scrollY > Math.min(100, innerHeight * 0.12),
+  );
+  header.style.setProperty("--remaining", String(1 - progress));
+  let id = "home";
+  for (const chapter of chapters) {
+    if (chapter.getBoundingClientRect().top <= innerHeight * 0.38)
+      id = chapter.id;
+  }
+  if (distance > 0 && scrollY >= distance - 2) id = "contact";
+  if (current === id) return;
+  current = id;
+  const hash = "#" + id;
+  sectionName.textContent =
+    shortcuts.find((a) => a.hash === hash)?.textContent ?? "Index";
+  for (const a of links) {
+    if (a.hash === hash) a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  }
+}
+updateNavigation();
+window.addEventListener("scroll", updateNavigation, { passive: true });
+window.addEventListener("resize", updateNavigation);
+new ResizeObserver(updateNavigation).observe(document.body);
+menu.addEventListener("close", () =>
+  menuButton.setAttribute("aria-expanded", "false"),
+);
+menuButton.onclick = () => {
+  menuButton.setAttribute("aria-expanded", "true");
   menu.showModal();
   if (!reduced)
     gsap.fromTo(
@@ -100,9 +143,7 @@ if (!reduced) {
       move((0.5 - e.clientX / innerWidth) * 1.8);
   };
   // Link typography and the camera to the same native scroll position.
-  const chapters = Array.from(
-    document.querySelectorAll<HTMLElement>(".chapter"),
-  );
+
   const poster = $(".poster");
   const ease = (x: number) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
   function compose() {
