@@ -58,33 +58,62 @@ function draw() {
         ? "No messages waiting for review."
         : "No published messages.";
 }
+function signIn(configured: boolean, expired = false) {
+  clear();
+  gate.hidden = false;
+  gate.querySelector("a")!.hidden = !configured;
+  const retry = new URLSearchParams(location.search).get("retry");
+  const messages = new Map([
+    ["expired", "The sign-in request expired. Start again in this tab."],
+    ["configuration", "Google couldn’t confirm this site’s sign-in settings."],
+    ["google", "Google sign-in couldn’t finish. Start again with Google."],
+    [
+      "verification",
+      "The server couldn’t verify Google’s response. Try again shortly.",
+    ],
+    [
+      "database",
+      "The review database couldn’t save the sign-in. Try again shortly.",
+    ],
+  ]);
+  notice.textContent = !configured
+    ? "Sign-in is unavailable until the server is configured."
+    : location.hash === "#signed-in"
+      ? "The browser didn’t keep the sign-in. Allow cookies for this site and try again."
+      : expired
+        ? "Your session expired. Sign in again."
+        : retry
+          ? (messages.get(retry) ??
+            "Unable to complete sign-in. Please try again.")
+          : "";
+}
 async function refresh(action = "", id = "") {
   if (busy) return;
   busy = true;
   queue.inert = true;
   notice.textContent = action ? "Saving…" : "Checking sign-in…";
   try {
+    if (!data && !action) {
+      const check = await fetch("/api/admin?session=1", { cache: "no-store" });
+      if (!check.ok) throw Error();
+      const { authenticated, configured } = await check.json();
+      if (!authenticated) return signIn(configured);
+      if (location.hash === "#signed-in" || location.search)
+        history.replaceState(null, "", location.pathname);
+    }
     if (action) {
       const response = await fetch(
         "/api/admin?" + new URLSearchParams({ action, id }),
         { method: "POST", headers: { "X-Portfolio-Action": "moderate" } },
       );
-      if (!response.ok && response.status !== 401 && response.status !== 404)
-        throw Error();
+      if (response.status === 401)
+        return signIn((await response.json()).configured, true);
+      if (response.ok && action === "logout") return signIn(true);
+      if (!response.ok && response.status !== 404) throw Error();
     }
     const response = await fetch("/api/admin", { cache: "no-store" });
-    if (response.status === 401) {
-      clear();
-      gate.hidden = false;
-      const { configured } = await response.json();
-      gate.querySelector("a")!.hidden = !configured;
-      notice.textContent = !configured
-        ? "Sign-in is unavailable until the server is configured."
-        : location.search.includes("retry")
-          ? "Unable to complete sign-in. Please try again."
-          : "";
-      return;
-    }
+    if (response.status === 401)
+      return signIn((await response.json()).configured, true);
     if (!response.ok) throw Error();
     data = await response.json();
     gate.hidden = true;

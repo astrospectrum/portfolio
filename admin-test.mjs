@@ -1,8 +1,47 @@
 import { PGlite } from "@electric-sql/pglite";
-import { createStore } from "./scripts/database.js";
+import admin from "./api/admin.js";
+import { connection, createStore, databaseReason } from "./scripts/database.js";
 import { verifiedAccount, isAllowed } from "./scripts/google.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+// No external services or production credentials are used in this test.
+process.env.DATABASE_URL =
+  " DATABASE_URL = 'postgresql://db.example.test/guestbook' ";
+process.env.GOOGLE_CLIENT_SECRET = "test-only";
+process.env.ADMIN_ORIGIN = "https://portfolio.example.test";
+assert.equal(connection(), "postgresql://db.example.test/guestbook");
+assert.equal(databaseReason({ code: "42501" }), "42501");
+assert.equal(databaseReason(new Error("sensitive details")), "unavailable");
+async function signedOut(path) {
+  const result = {};
+  await admin(
+    {
+      method: "GET",
+      headers: { host: "portfolio.example.test" },
+      url: "/api/admin" + path,
+    },
+    {
+      setHeader() {},
+      writeHead(status, headers) {
+        result.status = status;
+        result.location = headers.Location;
+      },
+      end(body) {
+        if (body) result.body = JSON.parse(body);
+      },
+    },
+  );
+  return result;
+}
+const status = await signedOut("?session=1");
+assert.equal(status.status, 200);
+assert.deepEqual(status.body, { authenticated: false, configured: true });
+assert.equal((await signedOut("")).status, 401);
+assert.equal(
+  (await signedOut("?code=expired")).location,
+  "/admin?retry=expired",
+);
+
 const db = new PGlite();
 try {
   const store = createStore(
@@ -46,6 +85,11 @@ try {
     ),
     undefined,
   );
+  const existing = createStore(async (text, args) => {
+    assert.doesNotMatch(text, /CREATE TABLE/);
+    return (await db.query(text, args)).rows;
+  });
+  assert.deepEqual(await existing.list("public"), []);
   const token = randomUUID();
   await store.start(token, account);
   assert.equal(await store.account(token), account);

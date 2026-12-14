@@ -10,9 +10,10 @@ export const isAllowed = (account) => allowed.has(account);
 export const random = () => randomBytes(32).toString("base64url");
 const keys = createRemoteJWKSet(
   new URL("https://www.googleapis.com/oauth2/v3/certs"),
+  { timeoutDuration: 10000 },
 );
 const getClientId = () =>
-  process.env.GOOGLE_CLIENT_ID ||
+  process.env.GOOGLE_CLIENT_ID?.trim() ||
   "210623201179-2pr01htndhrms3nq4u1sd3aebqcmqenr.apps.googleusercontent.com";
 export function authorization(callback, state, nonce, verifier) {
   const clientId = getClientId();
@@ -47,15 +48,28 @@ export async function googleAccount(callback, code, nonce, verifier) {
     body: new URLSearchParams({
       code,
       client_id: clientId,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET,
+      client_secret: process.env.GOOGLE_CLIENT_SECRET?.trim(),
       redirect_uri: callback,
       grant_type: "authorization_code",
       code_verifier: verifier,
     }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!response.ok) return;
-  const { id_token } = await response.json();
+  const result = await response.json();
+  if (!response.ok || !result.id_token) {
+    // Never forward a provider response, authorization code or token to logs.
+    const reason = [
+      "invalid_client",
+      "invalid_grant",
+      "redirect_uri_mismatch",
+    ].includes(result.error)
+      ? result.error
+      : "exchange";
+    throw Object.assign(new Error("Google authorization failed"), {
+      code: reason,
+    });
+  }
+  const { id_token } = result;
   const { payload } = await jwtVerify(id_token, keys, {
     algorithms: ["RS256"],
     issuer: ["accounts.google.com", "https://accounts.google.com"],

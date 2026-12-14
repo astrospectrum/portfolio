@@ -124,7 +124,7 @@ export async function reveal(name: string, tone: Tone) {
     const t = Math.max(0, (now - start) / 1000);
     if (t >= duration) return stop();
     if (!calm) frame = requestAnimationFrame(tick);
-    if (t - last < 1 / 65) return;
+    if (name !== "ryuk" && t - last < 1 / 65) return;
     last = t;
     const w = innerWidth,
       h = innerHeight,

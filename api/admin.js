@@ -1,4 +1,4 @@
-import { connection, database } from "../scripts/database.js";
+import { connection, database, databaseReason } from "../scripts/database.js";
 import {
   authorization,
   googleAccount,
@@ -6,20 +6,51 @@ import {
   random,
 } from "../scripts/google.js";
 
+// Only report known, non-sensitive categories. Provider and database errors
+// may contain the entire request, including credentials.
+function loginFailure(stage, error) {
+  const code = error?.code;
+  const known = [
+    "invalid_client",
+    "invalid_grant",
+    "redirect_uri_mismatch",
+    "ERR_JWKS_TIMEOUT",
+    "ERR_JOSE_GENERIC",
+    "ERR_JWT_CLAIM_VALIDATION_FAILED",
+    "ERR_JWKS_NO_MATCHING_KEY",
+    "ERR_JWT_EXPIRED",
+    "ERR_JWS_SIGNATURE_VERIFICATION_FAILED",
+    "ETIMEDOUT",
+  ];
+  const reason =
+    stage === "database"
+      ? databaseReason(error)
+      : known.includes(code)
+        ? code
+        : error?.name === "TimeoutError"
+          ? "timeout"
+          : "unknown";
+  console.error("Admin sign-in failed", { stage, reason });
+  if (stage === "database") return "database";
+  if (reason === "invalid_client" || reason === "redirect_uri_mismatch")
+    return "configuration";
+  if (reason.startsWith("ERR_J")) return "verification";
+  return "google";
+}
+
 export default async function admin(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("Referrer-Policy", "no-referrer");
   res.setHeader("X-Robots-Tag", "noindex");
   const cookies = [];
   function redirect(path) {
-    res.writeHead(303, { Location: path, "Set-Cookie": cookies });
+    if (cookies.length) res.setHeader("Set-Cookie", cookies);
+    res.writeHead(303, { Location: path });
     res.end();
   }
   function json(status, data = {}) {
-    res.writeHead(status, {
-      "Content-Type": "application/json",
-      "Set-Cookie": cookies,
-    });
+    if (cookies.length) res.setHeader("Set-Cookie", cookies);
+    res.writeHead(status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(data));
   }
   try {
@@ -28,8 +59,9 @@ export default async function admin(req, res) {
       /^(localhost|127\.0\.0\.1):\d+$/.test(req.headers.host);
     const origin = local
       ? "http://" + req.headers.host
-      : new URL(process.env.ADMIN_ORIGIN || "https://www.astrospectrum.art")
-          .origin;
+      : new URL(
+          process.env.ADMIN_ORIGIN?.trim() || "https://www.astrospectrum.art",
+        ).origin;
     const callback = origin + "/api/admin";
     if (
       !local &&
@@ -57,11 +89,16 @@ export default async function admin(req, res) {
     }
     const token = get("session");
     const validToken = /^[A-Za-z0-9_-]{43}$/.test(token || "");
-    const configured = !!(connection() && process.env.GOOGLE_CLIENT_SECRET);
+    const configured = !!(
+      connection() && process.env.GOOGLE_CLIENT_SECRET?.trim()
+    );
+    const authenticated = async () =>
+      configured && validToken && isAllowed(await database().account(token));
     if (req.method === "GET") {
       if (params.has("code") || params.has("error")) {
         const [state, nonce, verifier] = (get("login") || "").split(".");
         set("login", "", 0);
+        if (params.has("error")) return redirect("/admin");
         if (
           !configured ||
           !state ||
@@ -70,7 +107,8 @@ export default async function admin(req, res) {
           state !== params.get("state") ||
           !params.get("code")
         )
-          return redirect("/admin");
+          return redirect("/admin?retry=expired");
+        let stage = "google";
         try {
           const account = await googleAccount(
             callback,
@@ -79,13 +117,14 @@ export default async function admin(req, res) {
             verifier,
           );
           if (!isAllowed(account)) return redirect("/admin");
+          stage = "database";
           const session = random();
           await database().start(session, account);
           set("session", session, 28800);
-          return redirect("/admin");
-        } catch {
-          return redirect("/admin?retry=1");
+        } catch (error) {
+          return redirect("/admin?retry=" + loginFailure(stage, error));
         }
+        return redirect("/admin#signed-in");
       }
       if (params.get("login") === "1") {
         if (!configured) return redirect("/admin");
@@ -95,12 +134,11 @@ export default async function admin(req, res) {
         set("login", [state, nonce, verifier].join("."), 600);
         return redirect(authorization(callback, state, nonce, verifier));
       }
-      if (
-        !configured ||
-        !validToken ||
-        !isAllowed(await database().account(token))
-      )
-        return json(401, { configured });
+      // Opening the sign-in page is a normal signed-out state. The queue
+      // itself still requires a verified session, as does every action.
+      if (params.get("session") === "1")
+        return json(200, { configured, authenticated: await authenticated() });
+      if (!(await authenticated())) return json(401, { configured });
       const pending = await database().list("pending");
       const published = await database().list("public");
       return json(200, { pending, published });
@@ -111,12 +149,7 @@ export default async function admin(req, res) {
       req.headers["x-portfolio-action"] !== "moderate"
     )
       return json(403);
-    if (
-      !configured ||
-      !validToken ||
-      !isAllowed(await database().account(token))
-    )
-      return json(401, { configured });
+    if (!(await authenticated())) return json(401, { configured });
     const action = params.get("action");
     if (action === "logout") {
       await database().logout(token);
@@ -130,7 +163,8 @@ export default async function admin(req, res) {
     )
       return json(400);
     return json((await database().moderate(action, id)) ? 200 : 404);
-  } catch {
+  } catch (error) {
+    console.error("Admin request failed", { reason: databaseReason(error) });
     return json(503);
   }
 }

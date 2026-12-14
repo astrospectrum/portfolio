@@ -1,3 +1,4 @@
+import { night, mix, smooth } from "./night";
 import { appleRadius, visitor } from "./visitor";
 type Brush = CanvasRenderingContext2D;
 type Draw = (
@@ -112,6 +113,7 @@ function makeFruit() {
 export function apple(c: Brush, tone: Tone, sprite: HTMLImageElement): Draw {
   const fruit = makeFruit();
   const collect = visitor(c, fruit, tone, sprite);
+  const backdrop = night(c);
   let hit = -1;
   return (t, w, h) => {
     const scale = min(0.69, w / 1290, h / 1860);
@@ -119,10 +121,24 @@ export function apple(c: Brush, tone: Tone, sprite: HTMLImageElement): Draw {
       ground = h - 103 * scale,
       floor = ground - 0.89 * r;
     const rest = w * 0.5 - 360 * scale;
+    // Track the apple from the floor into a close-up, then pull back
+    // to keep the full portal in view as the visitor recedes.
+    const close = smooth((t - 4.16) / 1.16) - smooth((t - 7.29) / 0.84);
+    const foreground = backdrop(t, w, h, close);
     if (t >= 1.65) {
-      c.translate(rest, ground);
-      c.scale(scale, scale);
+      const portrait = min(1.55, w / 810, h / 940);
+      const view = mix(scale, portrait, close);
+      const anchor = mix(
+        ground,
+        h * 0.48 + 1190 * (t < 6 ? view : portrait),
+        close,
+      );
+      c.save();
+      c.translate(w / 2 - 360 * view, anchor);
+      c.scale(view, view);
       collect(t);
+      c.restore();
+      foreground();
       return;
     }
     const g = (2 * (floor + r * 2)) / (0.94 * 0.94);
@@ -143,6 +159,20 @@ export function apple(c: Brush, tone: Tone, sprite: HTMLImageElement): Draw {
       }
     }
     const x = rest + r * 2.6 * (1 - t / 1.65) ** 2;
+    const impact = t - 0.94;
+    if (impact >= 0 && impact < 0.52) {
+      const u = impact / 0.52;
+      c.save();
+      c.translate(rest + 0.48 * r, ground);
+      c.scale(1, 0.145);
+      c.globalAlpha = (1 - u) ** 2;
+      c.strokeStyle = "#fe795a";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, 0, r * (1 + 2.9 * (1 - (1 - u) ** 3)), 0, tau);
+      c.stroke();
+      c.restore();
+    }
     const height = max(0, (floor - y) / h);
     c.save();
     c.translate(x, floor + 0.89 * r);
@@ -159,19 +189,25 @@ export function apple(c: Brush, tone: Tone, sprite: HTMLImageElement): Draw {
         c.save();
         c.globalAlpha = 1 - p / life;
         c.translate(
-          x + cos(a) * p * r * 4,
+          rest + 0.48 * r + cos(a) * p * r * 4,
           floor + 0.8 * r - r * p * (life - p) * 9 * random(i + 4),
         );
         c.rotate(a + p * 4);
         c.fillStyle = i % 2 ? "#b0041f" : "#f55734";
-        c.fillRect(-2, -1, 4 + random(i) * 5, 2);
+        c.beginPath();
+        c.ellipse(0, 0, r * (0.04 + 0.055 * random(i)), r * 0.027, 0, 0, tau);
+        c.fill();
         c.restore();
       }
     c.translate(x, y);
     const spin =
       t < 0.94
         ? 1.8 - 2 * t
-        : -0.08 - 0.48 * sin(8 * (t - 0.94)) * exp(-4 * (t - 0.94));
+        : -0.08 -
+          0.48 *
+            sin(8 * impact) *
+            exp(-4 * impact) *
+            (1 - smooth((t - 1.48) / 0.17));
     c.rotate(spin);
     const squash = dt < 0 ? 0 : (0.06 * exp(-dt * 36)) / (1 + bounces);
     c.scale(1 + squash, 1 - squash);

@@ -1,3 +1,4 @@
+import { databaseReason } from "../scripts/database.js";
 import { list, submit } from "../scripts/guest-store.js";
 export default async function guestbook(req, res) {
   res.setHeader("Content-Type", "application/json");
@@ -52,7 +53,8 @@ export default async function guestbook(req, res) {
         : req.socket?.remoteAddress) || "local";
     if (!(await submit(name, message, String(address)))) return reply(429, {});
     return reply(202, { pending: true });
-  } catch {
+  } catch (error) {
+    console.error("Guestbook unavailable", { reason: databaseReason(error) });
     return reply(503, {});
   }
 }

@@ -3,14 +3,53 @@ import { randomUUID, createHash } from "node:crypto";
 
 export const digest = (value) =>
   createHash("sha256").update(value).digest("hex");
-export const connection = () =>
-  process.env.DATABASE_URL || process.env.POSTGRES_URL;
+export function connection() {
+  const value =
+    process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim();
+  // Vercel can receive a pasted .env assignment or a quoted connection string.
+  return value
+    ?.replace(/^(DATABASE_URL|POSTGRES_URL)\s*=\s*/, "")
+    .replace(/^(['"])(.*)\1$/, "$2")
+    .trim();
+}
+
+const databaseCodes = new Set([
+  "missing_url",
+  "invalid_url",
+  "42501",
+  "28P01",
+  "42P01",
+  "42703",
+  "3D000",
+  "53300",
+  "23505",
+  "08006",
+  "ETIMEDOUT",
+  "ENOTFOUND",
+  "ECONNRESET",
+  "ECONNREFUSED",
+]);
+export function databaseReason(error) {
+  const code = error?.code ?? error?.sourceError?.cause?.code;
+  return databaseCodes.has(code) ? code : "unavailable";
+}
 let store;
 export function database() {
   const url = connection();
-  if (!url) throw Error("Missing Neon connection");
+  if (!url)
+    throw Object.assign(new Error("Missing Neon connection"), {
+      code: "missing_url",
+    });
   if (!store) {
-    const sql = neon(url);
+    let sql;
+    try {
+      if (url.includes("`")) throw new Error();
+      sql = neon(url);
+    } catch {
+      throw Object.assign(new Error("Invalid Neon connection"), {
+        code: "invalid_url",
+      });
+    }
     store = createStore((text, values) => sql.query(text, values));
   }
   return store;
@@ -37,12 +76,19 @@ export function createStore(query) {
     );
   }
   async function run(text, values = []) {
-    ready ??= init().catch((err) => {
-      ready = undefined;
-      throw err;
-    });
-    await ready;
-    return query(text, values);
+    // Existing installations only need data permissions. Skip three
+    // CREATE TABLE statements on each cold start unless a table is missing.
+    if (ready) await ready;
+    try {
+      return await query(text, values);
+    } catch (error) {
+      if (error.code !== "42P01") throw error;
+      ready ??= init().finally(() => {
+        ready = undefined;
+      });
+      await ready;
+      return query(text, values);
+    }
   }
   return {
     list(state) {

@@ -1,11 +1,7 @@
 type Brush = CanvasRenderingContext2D;
 const { PI, sin, cos, exp, min, max } = Math;
-const smooth = (x: number) => {
-  const u = min(1, max(0, x));
-  return u * u * (3 - 2 * u);
-};
+import { halo, mix, portal, smooth } from "./night";
 export const appleRadius = 92;
-const mix = (a: number, b: number, u: number) => a + (b - a) * u;
 
 // Each bite cuts a scalloped edge through the peel, leaving a sliver of flesh.
 function bitten(fruit: HTMLCanvasElement, count: number) {
@@ -15,11 +11,17 @@ function bitten(fruit: HTMLCanvasElement, count: number) {
   ctx.drawImage(fruit, 0, 0);
   for (let bite = 0; bite < count; bite++) {
     const cut = new Path2D();
-    const x = bite === 0 ? 314 : 131;
-    for (let i = -1; i <= 1; i++) {
-      cut.moveTo(x + 56 * i + 80, 164 - 16 * i * i);
-      cut.arc(x + 56 * i, 164 - 16 * i * i, 80, 0, PI * 2);
+    const side = bite === 0 ? 1 : -1;
+    // Leave one continuous piece in the palm, even when the fruit turns.
+    cut.moveTo(220 + side * 210, 20);
+    cut.lineTo(220 + side * 210, 218);
+    for (let i = 0; i < 4; i++) {
+      const x = 220 + side * (178 - i * 53);
+      const y = 228 + 26 * sin(i * 0.95) - 10 * i + 36 * bite;
+      cut.quadraticCurveTo(x, y + 42, x - side * 30, y);
     }
+    cut.lineTo(220 - side * 40, 20);
+    cut.closePath();
     ctx.globalCompositeOperation = "source-atop";
     ctx.lineWidth = 42;
     ctx.strokeStyle = "#ffda89";
@@ -30,13 +32,56 @@ function bitten(fruit: HTMLCanvasElement, count: number) {
     ctx.globalCompositeOperation = "destination-out";
     ctx.fill(cut);
   }
-  ctx.clearRect(0, 0, 440, 99);
+  ctx.clearRect(0, 0, 440, 100);
   return result;
 }
 
 // Rig coordinates refer to the original 979 × 1600 illustration. Rasterize
 // each cutout once so the frame loop only transforms textured joints.
 function rig(source: HTMLImageElement) {
+  // Mask the white sticker backing between individual spikes. Keep the
+  // painted highlights on the face, collar, belt and wrist jewellery.
+  const ink = document.createElement("canvas");
+  ink.width = source.naturalWidth;
+  ink.height = source.naturalHeight;
+  const mask = ink.getContext("2d", { willReadFrequently: true })!;
+  mask.drawImage(source, 0, 0);
+  const frame = mask.getImageData(0, 0, ink.width, ink.height);
+  const rgba = frame.data;
+  for (let y = 0; y < ink.height; y++) {
+    for (let x = 0; x < ink.width; x++) {
+      const i = (y * ink.width + x) * 4;
+      if (!rgba[i + 3] || rgba[i] < 134) continue;
+      if (
+        (y > 200 && y < 253 && x > 398 && x < 524) ||
+        (y >= 253 &&
+          y < 445 &&
+          x > 310 &&
+          x < 650 &&
+          (y < 365 || (x > 339 && x < 601)) &&
+          (y < 401 || (x > 389 && x < 546))) ||
+        (y > 596 && y < 810 && x > 368 && x < 682 && (x < 621 || y > 647)) ||
+        (y > 889 && y < 963 && x > 157 && x < 232) ||
+        (y > 1093 && y < 1130 && ((x > 174 && x < 216) || (x > 810 && x < 856)))
+      )
+        continue;
+      const light = min(rgba[i], rgba[i + 1], rgba[i + 2]);
+      rgba[i + 3] *= 1 - smooth((light - 133) / 102);
+    }
+  }
+  mask.putImageData(frame, 0, 0);
+  // A thin rim light follows the actual silhouette as the shoulders move.
+  const light = document.createElement("canvas");
+  light.width = ink.width;
+  light.height = ink.height;
+  const edge = light.getContext("2d")!;
+  edge.fillStyle = "#fe6d61";
+  edge.fillRect(0, 0, light.width, light.height);
+  edge.globalCompositeOperation = "destination-out";
+  edge.drawImage(ink, 2, 3);
+  mask.globalCompositeOperation = "source-atop";
+  mask.globalAlpha = 0.48;
+  mask.drawImage(light, 0, 0);
   function cut(x: number, y: number, w: number, h: number, outline: string) {
     const piece = document.createElement("canvas");
     piece.width = w;
@@ -44,16 +89,30 @@ function rig(source: HTMLImageElement) {
     const ctx = piece.getContext("2d")!;
     ctx.translate(-x, -y);
     ctx.clip(new Path2D(outline));
-    ctx.drawImage(source, 0, 0);
+    ctx.drawImage(ink, 0, 0);
     return (c: Brush) => c.drawImage(piece, x, y);
   }
   return {
     body: cut(
       210,
       150,
-      769,
+      573,
       1450,
-      "M240 330 L380 233 L405 320 L454 389 L527 330 L550 225 L600 198 L710 148 L978 150 L978 1600 L211 1600 L302 1213 L282 1122 L301 1061 L288 1001 L270 962 L247 947 L247 901 L218 806 L218 685 L331 421 Z",
+      "M240 330 L380 233 L405 320 L454 389 L527 330 L550 225 L603 200 L756 287 L722 393 L648 471 L584 509 L583 569 L666 694 L760 844 L782 1600 L211 1600 L302 1213 L282 1122 L301 1061 L288 1001 L270 962 L247 947 L247 901 L218 806 L218 685 L331 421 Z",
+    ),
+    rightMantle: cut(
+      560,
+      140,
+      419,
+      352,
+      "M562 229 L663 141 H979 V492 L813 468 L765 384 L698 391 L616 325 L605 290Z",
+    ),
+    rightArm: cut(
+      670,
+      316,
+      260,
+      926,
+      "M677 344 L793 317 L832 466 L929 548 V1239 H739 L742 1093 L778 970 L782 663 L760 566 L704 432Z",
     ),
     mantle: cut(
       0,
@@ -67,7 +126,7 @@ function rig(source: HTMLImageElement) {
       0,
       325,
       465,
-      "M322 0 H642 V178 L586 219 L556 286 L534 335 L504 385 L465 390 L417 351 L378 305 L355 214 L318 150 Z",
+      "M322 0 H642 V178 L586 219 L556 286 L534 335 L495 379 L448 379 L417 351 L378 305 L355 214 L318 150 Z",
     ),
     chin: cut(
       408,
@@ -122,57 +181,6 @@ export function visitor(
     [8.65, 82.41],
   ];
   let nextCue = 0;
-  function halo(x: number, y: number, r: number, color: string) {
-    const gradient = c.createRadialGradient(x, y, 0, x, y, r);
-    gradient.addColorStop(0, color);
-    gradient.addColorStop(1, "transparent");
-    c.fillStyle = gradient;
-    c.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-  function portal(t: number, openness: number, front: boolean) {
-    if (openness < 0.001) return;
-    c.save();
-    c.translate(500, -29);
-    c.scale(openness, 0.115 * openness);
-    c.globalAlpha = openness;
-    if (!front) {
-      halo(0, 0, 710, "#07010afc");
-      const well = c.createRadialGradient(0, 0, 0, 0, 0, 487);
-      well.addColorStop(0, "#000");
-      well.addColorStop(0.84, "#0b0914");
-      well.addColorStop(0.96, "#59172d");
-      well.addColorStop(1, "#10081700");
-      c.fillStyle = well;
-      c.beginPath();
-      c.arc(0, 0, 487, 0, 2 * PI);
-      c.fill();
-    }
-    for (let i = 0; i < 29; i++) {
-      const angle =
-        (((i * 2.41 + t * (i % 2 ? 2 : -1.6)) % (PI * 2)) + PI * 2) % (PI * 2);
-      if (sin(angle) > 0 !== front) continue;
-      const r = 470 + 26 * sin(i * 1.2 + t * 3) + 42 * cos(i * 73);
-      c.beginPath();
-      c.arc(0, 0, r, angle - 0.2, angle + 0.2);
-      c.strokeStyle = i % 4 ? "#ff302d9c" : "#ffd3a6f2";
-      c.lineWidth = 4 + (i % 7);
-      c.stroke();
-    }
-    c.restore();
-    c.save();
-    c.globalAlpha = openness;
-    for (let i = 0; i < 64; i++) {
-      const u = (i * 0.713 + t * (0.5 + 0.24 * sin(i))) % 1;
-      const x =
-        500 + openness * (450 * cos(i * 2.37) + 57 * sin(i + t * 3) * u);
-      if ((i % 3 === 0) !== front) continue;
-      const y = -25 - u * u * (200 + 178 * sin(i + 2));
-      c.globalAlpha = openness * sin(u * PI);
-      c.fillStyle = i % 3 ? "#cb2039" : "#ffa36b";
-      c.fillRect(x, y, 2 + (i % 4), 5 + (i % 9));
-    }
-    c.restore();
-  }
   function limb(
     draw: (ctx: Brush) => void,
     x: number,
@@ -232,11 +240,14 @@ export function visitor(
     limb(parts.upper, sx, sy, ex, ey, 256, 390, -103, 211);
     limb(parts.lower, ex, ey, wx, wy, 153, 601, 44, 308);
     joint(wx, wy, 32);
-    return () => {
+    return (grip: number) => {
       c.save();
       c.translate(wx, wy);
       c.rotate(angle);
       c.translate(-200, -923);
+      c.beginPath();
+      c.rect(120, 850, 200, 390 - 150 * grip);
+      c.clip();
       parts.hand(c);
       c.restore();
     };
@@ -256,6 +267,18 @@ export function visitor(
     c.drawImage(stages[bite], -1.35, -1.52, 2.7, 2.7);
     c.restore();
   }
+  const palm = new Path2D(
+    "M-44 -57 Q-64 -29 -53 23 Q-45 66 -13 85 L33 68 Q52 45 44 -20 L16 -40Z",
+  );
+  const palmShade = new Path2D(
+    "M-38 -44 Q-56 -25 -39 30 L-17 60 Q-25 16 -12 2 L-17 25 Q-3 6 -2 -34 L-10 -50Z",
+  );
+  const claw = new Path2D(
+    "M-21 -31 Q-36 -7 -16 13 L9 28 Q28 33 47 15 L21 17 L1 2 L-4 -24 Z",
+  );
+  const knuckle = new Path2D(
+    "M-21 -26 L-12 -22 L-12 -5 L9 22 L-17 9 Q-28 -4 -21 -26Z",
+  );
   return (t: number) => {
     const ease = (a: number, b: number) => smooth((t - a) / (b - a));
     const peak = (at: number, w: number) => exp(-(((t - at) / w) ** 2));
@@ -263,59 +286,80 @@ export function visitor(
       if (t - cues[nextCue][0] < 0.14) tone(cues[nextCue][1]);
       nextCue++;
     }
-    const rise = ease(1.99, 3.27),
-      sink = ease(7.78, 9.05);
+    const rise = ease(1.94, 3.29),
+      sink = ease(7.84, 9.1);
     const presence = rise - sink;
-    const gate = ease(1.65, 2.28) - ease(8.81, 9.51);
-    const lean = ease(3.28, 4.06) - ease(4.29, 5.1);
-    const grab = ease(3.34, 4.08),
-      lift = ease(4.24, 5.13),
-      release = ease(6.82, 7.72);
-    const swallow = ease(6.57, 6.78);
+    const gate = ease(1.65, 2.36) - ease(8.86, 9.54);
+    const lean = ease(3.22, 4.08) - ease(4.33, 5.14);
+    const grab = ease(3.34, 4.02),
+      lift = ease(4.27, 5.13);
+    const grip = ease(4.01, 4.24) - ease(6.8, 7.32);
+    const release = ease(6.9, 7.78);
+    const swallow = ease(6.58, 6.76);
     const chomp = bites.reduce((n, b) => n + peak(b, 0.116), 0);
     const jaw = bites.reduce(
       (n, b) =>
         n +
-        ease(b - 0.25, b - 0.03) * (1 - ease(b, b + 0.105)) +
-        0.34 * peak(b + 0.22, 0.092),
+        ease(b - 0.23, b - 0.04) * (1 - ease(b - 0.016, b + 0.07)) +
+        0.38 * peak(b + 0.2, 0.078),
       0,
     );
     const bite = bites.filter((b) => t >= b).length;
+    const recoil = bites.reduce((n, b) => n + peak(b + 0.09, 0.084), 0);
+    const look = peak(7.46, 0.23);
+    const burst = peak(2.69, 0.44) - peak(8.51, 0.38);
     const turn =
-      0.19 * lean -
-      0.063 * peak(5.07, 0.28) +
-      0.022 * sin(4 * t) -
-      0.084 * peak(7.59, 0.23);
-    const breath = sin(t * 4) * 11;
-    const dip = breath + 10 * chomp + 22 * peak(7.12, 0.22);
-    const altitude = 1370 * presence + 232 * lift - 260 * lean + dip;
-    // The contact point stays in world space until the wrist closes on it.
+      -0.15 * lean -
+      0.08 * peak(4.92, 0.27) +
+      0.023 * sin(t * 4) +
+      0.06 * burst +
+      0.083 * peak(7.72, 0.34);
+    const dip =
+      11 * sin(t * 3.6) - 9 * chomp + 13 * recoil + 29 * peak(7.1, 0.18);
+    const altitude =
+      presence *
+      (1372 +
+        232 * lift -
+        260 * lean +
+        dip +
+        68 * peak(3.18, 0.23) +
+        53 * peak(7.92, 0.23));
+    const depth = 0.53 + 0.47 * presence;
     c.translate(-restX, 0);
+    const world = c.getTransform();
+    portal(c, t, gate, false);
     c.save();
     c.translate(restX, 0);
     c.scale(1, 0.13);
-    c.globalAlpha = 1 - lift;
-    halo(0, 0, 125, "#100315be");
+    c.globalAlpha *= 1 - lift;
+    halo(c, 0, 0, 125, "#100315be");
     c.restore();
-    portal(t, gate, false);
     c.save();
+    // The near lip hides the feet while the body rises and recedes.
     c.beginPath();
-    c.rect(-1600, -2600, 4100, 2600);
+    c.rect(-1600, -2600, 4100, 2600 - 27 * gate);
+    if (gate > 0) c.ellipse(490, -27, 457 * gate, 52 * gate, 0, 0, PI * 2);
     c.clip();
-    c.translate(490 - 38 * lean, 620 - altitude);
+    c.translate(490 - 50 * lean + 72 * burst, 620 * depth - altitude);
+    c.scale(depth, depth);
     c.rotate(turn);
     c.translate(-490, -620);
+    // Convert the stationary apple back to the moving skeleton's coordinates.
     const ground = new DOMPoint(restX, restY).matrixTransform(
-      new DOMMatrix()
-        .translate(490, 620)
-        .rotate((-turn * 180) / PI)
-        .translate(-490 + 38 * lean, altitude - 620),
+      c.getTransform().inverse().multiply(world),
     );
-    c.globalAlpha = ease(1.99, 2.4) - ease(8.72, 9.05);
+    c.globalAlpha *= ease(1.96, 2.39) - ease(8.73, 9.11);
+    // The free arm drifts behind the shoulders and balances the reach.
     c.save();
-    c.translate(494, 690);
-    c.scale(1, 1.42);
-    halo(0, 0, 850, "#140716aa");
+    c.translate(731, 381);
+    c.rotate(
+      0.036 * sin(t * 3.5) -
+        0.17 * lean +
+        0.16 * burst -
+        0.09 * peak(4.83, 0.33),
+    );
+    c.translate(-731, -381);
+    parts.rightArm(c);
     c.restore();
     // Fill the part of the thigh obscured by the fingers in the source.
     c.fillStyle = "#080813";
@@ -330,74 +374,123 @@ export function visitor(
         "M269 862 Q232 935 239 999 L287 1109 Q258 1004 272 990 L254 943Z",
       ),
     );
+    // A small overlap keeps the collar closed while the head turns.
+    joint(464, 310, 113);
     parts.body(c);
     const hold = grab - release;
-    const contact = mix(chomp, 1, ease(6.48, 6.7));
-    const targetX = mix(360, 464, contact);
-    const targetY = mix(524, 429, contact) - 37 * swallow;
-    const ax = mix(ground.x, targetX, lift) - 98 * sin(PI * lift);
-    const ay = mix(ground.y, targetY, lift) - 22 * sin(PI * lift);
-    const palmX = mix(
-      199 + 43 * (1 - presence) + 18 * sin(t * 4),
-      ax - 32 * lift,
-      hold,
-    );
+    const contact = mix(chomp, 1, ease(6.51, 6.72));
+    const targetX = mix(332 + 35 * sin((t - 5.09) * 4.7), 464, contact);
+    const targetY = mix(535 + 35 * recoil, 428, contact) - 38 * swallow;
+    const arc = sin(PI * lift);
+    const ax = mix(ground.x, targetX, lift) - 108 * arc;
+    const ay = mix(ground.y, targetY, lift) - 26 * arc;
+    const palmX = mix(195 + 18 * sin(t * 4) - 42 * burst, ax - 43 * lift, hold);
     const palmY = mix(
-      1093 + 10 * sin(t * 4),
-      ay + lift * (46 + 48 * swallow),
+      1093 + 13 * sin(t * 4),
+      ay + lift * (46 + 54 * swallow),
       hold,
     );
     const wristAngle =
-      0.11 * (1 - hold) - 1.98 * (lift - release) - 0.08 * chomp;
+      0.11 * (1 - hold) - 2.01 * (lift - release) - 0.08 * chomp + 0.19 * arc;
     const hand = arm(palmX, palmY, wristAngle);
-    c.save();
-    c.translate(333, 318);
-    c.rotate(0.038 * sin(t * 4.7) - 0.075 * lean + 0.07 * sink);
-    c.translate(-333, -318);
-    parts.mantle(c);
-    c.restore();
 
-    // The jaw pivots under the upper row of teeth, independent of the head tilt.
+    for (const side of [-1, 1]) {
+      const x = side < 0 ? 333 : 638;
+      c.save();
+      c.translate(x, 317);
+      c.rotate(
+        side *
+          (0.04 * sin(t * 4.7 + side * 0.4) +
+            0.09 * lean +
+            0.18 * burst -
+            0.055 * recoil),
+      );
+      c.translate(-x, -317);
+      (side < 0 ? parts.mantle : parts.rightMantle)(c);
+      c.restore();
+    }
+    // Tilt toward the apple, then meet the viewer's eye before leaving.
     c.save();
-    c.translate(470, 390 + 12 * chomp + 9 * lean);
-    c.rotate(-0.15 * lean + 0.07 * sin(t * 3) + 0.14 * peak(7.29, 0.22));
+    c.translate(470 - 6 * chomp, 390 + 14 * chomp + 10 * lean - 9 * recoil);
+    c.rotate(
+      0.12 * lean +
+        0.052 * sin(t * 3) -
+        0.07 * chomp +
+        0.19 * peak(7.21, 0.23) -
+        0.056 * look,
+    );
     c.translate(-470, -390);
-    joint(465, 345, 79);
+    joint(465, 363, 44);
+    c.fillStyle = "#210918";
+    c.beginPath();
+    c.ellipse(468, 380 + 19 * jaw, 39, 16 + 24 * jaw, 0, 0, 2 * PI);
+    c.fill();
     c.save();
-    c.translate(466, 367);
-    c.scale(1, 1 + 1.03 * jaw);
-    c.translate(-466, -367);
+    c.translate(0, 31 * jaw);
     parts.chin(c);
     c.restore();
     parts.head(c);
     c.globalCompositeOperation = "lighter";
     for (const eye of [431, 504]) {
-      halo(eye, 308, 42 + 32 * chomp + 22 * peak(7.47, 0.26), "#ff2600a6");
-      halo(eye - 2 - 5 * lean, 308 + 5 * (1 - lift), 10, "#ffe76c");
+      halo(c, eye, 308, 38 + 29 * chomp + 43 * look, "#ff2600a6");
+      const gaze =
+        (1 - lift) * ease(2.55, 3.29) + lift * (1 - contact) * (1 - swallow);
+      halo(c, eye - 5 * gaze, 308 + 5 * gaze, 11, "#fff599");
+      if (look > 0.01) {
+        c.save();
+        c.translate(eye, 308);
+        c.scale(1, 0.045);
+        c.globalAlpha *= look;
+        halo(c, 0, 0, 127, "#ff411abf");
+        c.restore();
+      }
     }
     c.restore();
 
     const eatScale =
       1 -
-      0.17 * lift -
-      0.11 * ease(5.42, 5.6) -
+      0.16 * lift -
+      0.1 * ease(5.42, 5.6) -
       0.12 * ease(6.1, 6.3) -
-      0.6 * swallow;
+      0.62 * swallow;
     const spin =
-      -0.08 - turn + lift * (0.15 - 0.66 * ease(5.49, 5.99)) + 0.34 * chomp;
+      -0.08 - turn + lift * (-0.24 + 0.94 * ease(5.52, 5.98)) + 0.18 * chomp;
+    hand(grip);
+    if (grip > 0) {
+      c.save();
+      c.translate(palmX, palmY);
+      c.rotate(wristAngle);
+      c.globalAlpha *= grip;
+      c.fillStyle = "#050711";
+      c.fill(palm);
+      c.fillStyle = "#455c72";
+      c.fill(palmShade);
+      c.restore();
+    }
     c.save();
     c.globalAlpha = 1;
-    drawFruit(ax, ay, spin, eatScale, bite);
+    // Cancel the body's perspective until the fingers carry the apple away.
+    drawFruit(ax, ay, spin, eatScale / depth, bite);
     c.restore();
-    hand();
-    if (hold > 0 && bite < 3) {
-      // Curl the claws underneath the fruit as the palm turns up.
+    if (grip > 0) {
       c.save();
-      c.globalAlpha = hold;
-      c.beginPath();
-      c.arc(ax, ay - 21 * lift, 90 * eatScale, 0, 2 * PI);
-      c.clip();
-      drawFruit(ax, ay, spin, eatScale, bite);
+      c.translate(palmX, palmY);
+      c.rotate(wristAngle);
+      c.globalAlpha *= grip;
+      for (let i = 0; i < 3; i++) {
+        c.save();
+        c.translate(-44 + 12 * i, 6 + 22 * i);
+        c.rotate(-0.32 + 0.23 * i + 0.5 * (1 - grip) - 0.24 * swallow);
+        c.scale(1 - i * 0.1, 1);
+        c.fillStyle = "#060812";
+        c.fill(claw);
+        c.strokeStyle = "#30465c";
+        c.lineWidth = 2;
+        c.stroke(claw);
+        c.fillStyle = "#425974";
+        c.fill(knuckle);
+        c.restore();
+      }
       c.restore();
     }
     for (const at of bites) {
@@ -413,12 +506,14 @@ export function visitor(
         c.rotate(i + age * 20);
         c.globalAlpha = 1 - age / 0.42;
         c.fillStyle = i % 3 ? "#ffe394" : "#ec2d21";
-        c.fillRect(-3, -2, 6 + (i % 5), 5);
+        c.beginPath();
+        c.ellipse(0, 0, 3 + (i % 4), 2 + (i % 2), 0, 0, 2 * PI);
+        c.fill();
         c.restore();
       }
       c.restore();
     }
     c.restore();
-    portal(t, gate, true);
+    portal(c, t, gate, true);
   };
 }
