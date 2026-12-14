@@ -72,7 +72,7 @@ export const collection: Record<string, Entry[]> = {
     ["Spider-Man: Into the Spider-Verse", 8],
     ["Spider-Man: Across the Spider-Verse", 8],
     ["Rango", 9],
-    ["Meet the Robinsons", 9.5],
+    ["Meet the Robinsons", 9.8],
     ["Toy Story 5", 8],
     ["All Dogs Go to Heaven", 9.6],
     ["The Boy, the Mole, the Fox and the Horse", 9.5],
