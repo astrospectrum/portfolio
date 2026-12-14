@@ -1,22 +1,77 @@
-# Between Code & Light
+<h1 align="center">Sardor Sunatullayev</h1>
 
-I'm Sardor Sunatullayev, a software engineer and photographer from Tashkent, Uzbekistan. I work at Unicon Soft and build [AstroSpectrum](https://astrospectrum.uz/). Most of my work is in backend development. This is where I share my photographs, experiment with browser graphics, and keep track of what I watch and play.
+<p align="center">
+  Software engineer &amp; photographer in Tashkent, Uzbekistan
+</p>
 
-![The portfolio homepage with a beam of orange light cutting through a mountain ridge](docs/portfolio.jpg)
+<p align="center">
+  <a href="https://www.astrospectrum.art/"><strong>Visit portfolio ↗</strong></a> &nbsp; · &nbsp;
+  <a href="https://www.astrospectrum.art/#light">Photography</a> &nbsp; · &nbsp;
+  <a href="https://www.astrospectrum.art/lab">The Lab</a> &nbsp; · &nbsp;
+  <a href="https://www.astrospectrum.art/shelf">The Shelf</a>
+</p>
 
-## A few places to start
+<p align="center">
+  <a href="https://www.astrospectrum.art/"><img src="docs/portfolio.jpg" width="100%" alt="Between Code &amp; Light — an orange beam cuts through a mountain ridge"></a>
+</p>
 
-### Photography · `/#light`
+I work on backend systems at Unicon Soft and build [AstroSpectrum](https://astrospectrum.uz/). You can browse my photographs, play with eight graphics experiments, and compare my movie ratings with yours.
 
-Scroll through the gallery or pick a thumbnail. The expand button shows the full photograph, including the parts cropped out on a phone. More of my work is on [AstroSpectrum](https://astrospectrum.uz/photos).
+## Photography
 
-### The Lab · `/lab`
+<p align="center">
+  <a href="https://www.astrospectrum.art/#light"><img src="public/lens/blue-hour.webp" width="49%" alt="The Blue Tower — a water tower and a poplar in a mountain valley"></a>
+  <a href="https://www.astrospectrum.art/#light"><img src="public/lens/silhouette.webp" width="49%" alt="Afterglow — the same tower silhouetted against the sky"></a>
+</p>
 
-There are eight experiments. Try dragging slowly in **Liquid Light** to paint a ribbon, then flick across it to stir the ink. In **Resonant Matter**, turn on sound and drag to change the chord. In **Solar Atlas**, tap a planet to inspect it. You can share a scene by copying its URL, like `/lab#solar-atlas`.
+<p align="center"><em>The Blue Tower &nbsp; / &nbsp; Afterglow</em></p>
 
-### The Shelf · `/shelf`
+I photographed the same water tower twice. Look for the blue paint on the left and the silhouette on the right. [Browse the gallery ↗](https://www.astrospectrum.art/#light)
 
-I keep my ratings for films, TV shows, cartoons and anime here, along with my favorite games. Search by title, filter by category, or switch from posters to a list. The player at the top streams [Sweden by C418](https://c418.bandcamp.com/track/sweden) from Bandcamp.
+## The Lab
+
+Pick a scene to open it in your browser. Try flicking the ink in **Liquid Light** or turning on sound in **Resonant Matter** and dragging to bend the chord.
+
+<p align="center">
+  <a href="https://www.astrospectrum.art/lab#event-horizon"><img src="public/lab/0.webp" width="23%" alt="Event Horizon"></a>
+  <a href="https://www.astrospectrum.art/lab#spiral-drift"><img src="public/lab/1.webp" width="23%" alt="Spiral Drift"></a>
+  <a href="https://www.astrospectrum.art/lab#resonant-matter"><img src="public/lab/2.webp" width="23%" alt="Resonant Matter"></a>
+  <a href="https://www.astrospectrum.art/lab#gravity-well"><img src="public/lab/3.webp" width="23%" alt="Gravity Well"></a>
+  <br>
+  <a href="https://www.astrospectrum.art/lab#contour-range"><img src="public/lab/4.webp" width="23%" alt="Contour Range"></a>
+  <a href="https://www.astrospectrum.art/lab#liquid-light"><img src="public/lab/5.webp" width="23%" alt="Liquid Light"></a>
+  <a href="https://www.astrospectrum.art/lab#solar-atlas"><img src="public/lab/6.webp" width="23%" alt="Solar Atlas"></a>
+  <a href="https://www.astrospectrum.art/lab#ascii-mirror"><img src="public/lab/7.webp" width="23%" alt="ASCII Mirror"></a>
+</p>
+
+<details>
+<summary><strong>Keyboard controls, image export and camera access</strong></summary>
+
+| Key | Action |
+| --- | --- |
+| `←` / `→` | Previous or next experiment |
+| `1`–`8` | Jump to an experiment |
+| `Space` | Pause or resume |
+| `F` | Hide or show the interface |
+| `Esc` | Leave focus mode |
+
+The Controls panel can export a PNG without the interface. Live scenes use WebGL 2. Browsers without it show still previews, and reduced-motion settings start scenes paused. **ASCII Mirror** works with a sculpture by default. Its optional camera mode requires permission and HTTPS or localhost. Frames stay in the browser.
+
+</details>
+
+## The Shelf
+
+<p align="center">
+  <a href="https://www.astrospectrum.art/shelf"><img src="public/posters/death-note.webp" width="18%" alt="Death Note"></a>
+  <a href="https://www.astrospectrum.art/shelf"><img src="public/posters/tenet.webp" width="18%" alt="Tenet"></a>
+  <a href="https://www.astrospectrum.art/shelf"><img src="public/posters/big-hero-6.webp" width="18%" alt="Big Hero 6"></a>
+  <a href="https://www.astrospectrum.art/shelf"><img src="public/posters/inception.webp" width="18%" alt="Inception"></a>
+  <a href="https://www.astrospectrum.art/shelf"><img src="public/posters/your-name.webp" width="18%" alt="Your Name"></a>
+</p>
+
+*Death Note* gets my only 10. *Tenet* and *Big Hero 6* both come close at 9.9. [Browse my ratings and favorite games ↗](https://www.astrospectrum.art/shelf)
+
+The music player streams [Sweden by C418](https://c418.bandcamp.com/track/sweden) from Bandcamp. [Artwork credits](POSTERS.md)
 
 ## Run locally
 
@@ -31,19 +86,8 @@ npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 
 Open [the portfolio](http://127.0.0.1:5174/), [the Lab](http://127.0.0.1:5174/lab) or [the Shelf](http://127.0.0.1:5174/shelf). To replay the sunset and sound prompt during the same session, open [/?intro](http://127.0.0.1:5174/?intro).
 
-### Lab controls
-
-| Key | Action |
-| --- | --- |
-| `←` / `→` | Previous or next experiment |
-| `1`–`8` | Jump to an experiment |
-| `Space` | Pause or resume |
-| `F` | Hide or show the interface |
-| `Esc` | Leave focus mode |
-
-The Controls panel can export a PNG without the interface. Live scenes use WebGL 2. Browsers without it show still previews, and reduced-motion settings start scenes paused. **ASCII Mirror** works with a sculpture by default. Its optional camera mode requires permission and HTTPS or localhost. Frames stay in the browser.
-
-## How the site works
+<details>
+<summary><strong>Architecture and content guide</strong></summary>
 
 [Vite](vite.config.ts) builds separate HTML pages for the portfolio, Lab, Shelf and [404 page](404.html). TypeScript handles interaction, GSAP drives transitions, and the WebGL shaders render the landscapes and experiments.
 
@@ -63,7 +107,10 @@ For a **photograph**, set `focus` to a pair of coordinates measured from the top
 
 For a **Shelf entry**, use the exact same title in the collection and details file. For example, `Death Note` maps to `death-note.webp` in [posters](public/posters/) and [backdrops](public/backdrops/). Record artwork credits in [POSTERS.md](POSTERS.md).
 
-## Verify and deploy
+</details>
+
+<details>
+<summary><strong>Testing and deployment</strong></summary>
 
 With the dev server running on port 5174, run these checks in a second terminal. The browser tests use Playwright with Google Chrome installed.
 
@@ -91,6 +138,12 @@ node server-test.mjs
 
 Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and maps `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf API as a Node.js function.
 
+</details>
+
 ---
 
-[AstroSpectrum](https://astrospectrum.uz/) · [Telegram](https://t.me/astro_spectrum) · [LinkedIn](https://www.linkedin.com/in/astrospectrum/)
+<p align="center">
+  <a href="https://astrospectrum.uz/photos">More photos</a> &nbsp; · &nbsp;
+  <a href="https://t.me/astro_spectrum">Telegram</a> &nbsp; · &nbsp;
+  <a href="https://www.linkedin.com/in/astrospectrum/">LinkedIn</a>
+</p>
