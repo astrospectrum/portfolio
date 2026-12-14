@@ -3,14 +3,14 @@ const key = "portfolio-sound";
 const menu = document.querySelector("#navigation");
 const menuSearch = menu?.querySelector("[data-search]");
 if (menuSearch && !/Mac|iPhone|iPad/.test(navigator.platform))
-  menuSearch.textContent = "Search site · Ctrl K";
+  menuSearch.textContent = "Search site · /";
 const trigger = document.createElement("button");
 trigger.type = "button";
 trigger.dataset.search = "";
 trigger.innerHTML =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>';
 trigger.setAttribute("aria-label", "Search site");
-trigger.title = "Search site (Ctrl or ⌘ K)";
+trigger.title = "Search site (/)";
 if (!document.querySelector("[data-search]"))
   document.querySelector("header")?.append(trigger);
 let audio: AudioContext | undefined;
@@ -41,6 +41,7 @@ function note(hz = 440) {
 const palette = document.createElement("dialog");
 palette.id = "site-search";
 palette.setAttribute("aria-label", "Search the site");
+let openedBySlash = false;
 let input: HTMLInputElement;
 let results: HTMLElement;
 let mute: HTMLButtonElement;
@@ -114,7 +115,8 @@ function draw() {
     results.textContent = "No matches. Try a project, film or photograph.";
   results.scrollTop = 0;
 }
-async function openSearch() {
+async function openSearch(fromSlash = false) {
+  openedBySlash = fromSlash;
   if (!palette.isConnected) {
     palette.innerHTML =
       '<div><input autofocus type="search" placeholder="Search pages, photos and titles" aria-label="Search site"><button aria-label="Close search">×</button></div><section aria-label="Results"></section><footer><button type="button"></button><span>↑ ↓ Navigate · Enter Open</span></footer>';
@@ -138,7 +140,8 @@ async function openSearch() {
       if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
       if (e.key === "Enter" && e.target === input) {
         e.preventDefault();
-        if (input.value.trim().toLowerCase() === "/admin")
+        const command = input.value.trim().toLowerCase();
+        if (command === "/admin" || (openedBySlash && command === "admin"))
           location.assign("/admin");
         else results.querySelector("a")?.click();
       }
@@ -164,13 +167,33 @@ async function openSearch() {
   records = links;
   draw();
 }
+window.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.isComposing || e.defaultPrevented || e.altKey) return;
+    const shortcut =
+      (e.ctrlKey || e.metaKey) &&
+      !e.shiftKey &&
+      (e.code === "KeyK" || e.key.toLowerCase() === "k");
+    const slash =
+      e.key === "/" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !palette.open &&
+      !(
+        e.target instanceof Element &&
+        e.target.closest("textarea,input,select,[contenteditable]")
+      );
+    if (!shortcut && !slash) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!e.repeat) palette.open ? palette.close() : void openSearch(slash);
+  },
+  { capture: true },
+);
+
 let code = "";
 window.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-    e.preventDefault();
-    palette.open ? palette.close() : openSearch();
-    return;
-  }
   if (
     e.target instanceof Element &&
     e.target.closest("textarea,input,select,[contenteditable]")

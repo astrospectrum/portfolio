@@ -80,6 +80,17 @@ try {
       await p.keyboard.press("Escape");
     }
   }
+  await p.goto(base + "/");
+  await p.keyboard.press("/");
+  assert.equal(await p.inputValue("#site-search input"), "");
+  await p.keyboard.type("admin");
+  await p.keyboard.press("Enter");
+  await p.waitForURL(base + "/admin");
+  await p.goto(base + "/guestbook");
+  await p.focus("#sign textarea");
+  await p.keyboard.press("/");
+  assert.equal(await p.inputValue("#sign textarea"), "/");
+  assert.equal(await p.locator("#site-search[open]").count(), 0);
   await p.goto(base + "/uses");
   await p.keyboard.press("Control+k");
   await p.fill("#site-search input", "death note");

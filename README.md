@@ -110,7 +110,7 @@ For a **photograph**, set `focus` to a pair of coordinates measured from the top
 
 The [Now page](now/index.html) and public Shelf use the same `watching` list. Edit `watching`, `watchlist` and `reviews` in [collection.ts](src/collection.ts). Visitors’ lists and reviews are stored in their own browser. The public Favorites filter shows ratings of 9.7 and above. Masterpiece only includes titles rated exactly 10/10.
 
-Press **Ctrl K** or **⌘ K** to find pages, articles, photos, experiments and titles. The search panel also controls the site’s sounds. Type `orbit` or `light` outside a text field to find two shortcuts.
+Press **/** outside a text field, or use **Ctrl K** or **⌘ K**, to find pages, articles, photos, experiments and titles. The search panel also controls the site’s sounds. Type `orbit` or `light` outside a text field to find two shortcuts.
 
 The [gallery](photography/index.html), [journal](journal/index.html), [equipment](uses/index.html), [contact card](contact/index.html) and [archive](archive/index.html) are separate pages. Update the [vCard](public/Sardor-Sunatullayev.vcf) when contact details change.
 
