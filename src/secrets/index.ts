@@ -85,6 +85,9 @@ export async function reveal(name: string, tone: Tone) {
   );
   const sprite = new Image();
   if (name === "ryuk") {
+    // The moon fills the viewport. A tap dismisses it without activating
+    // links hidden underneath the scene.
+    canvas.onclick = stop;
     sprite.src = ryukUrl;
     try {
       await sprite.decode();

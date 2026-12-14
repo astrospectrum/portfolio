@@ -119,7 +119,7 @@ export function night(c: Brush) {
     const dark = smooth((t - 0.26) / 1.68) - smooth((t - 8.92) / 0.7);
     const rise = smooth((t - 1.54) / 1.86) - smooth((t - 7.86) / 1.46);
     c.save();
-    c.globalAlpha *= dark * 0.974;
+    c.globalAlpha *= dark;
     c.fillStyle = "#090912";
     c.fillRect(0, 0, w, h);
     c.restore();
