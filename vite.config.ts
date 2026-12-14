@@ -1,22 +1,81 @@
+import admin from "./api/admin.js";
+import guestbook from "./api/guestbook.js";
+import {
+  bySlug,
+  generatePages,
+  titlePage,
+  titleImage,
+} from "./scripts/title-pages.ts";
 import { readFileSync } from "node:fs";
 import shelf from "./api/shelf.js";
-import { defineConfig, type Connect } from "vite";
+import { defineConfig, loadEnv, type Connect } from "vite";
 
-const appRoutes: Connect.NextHandleFunction = (req, res, next) => {
-  if (req.url?.split("?")[0] === "/api/shelf") {
-    return shelf(req, res);
-  }
-  req.url = req.url?.replace(
-    /^\/(shelf|lab|projects|credentials|now|map)\/?(?=\?|$)/,
-    "/$1/index.html",
-  );
-  next();
-};
+function serverEnv(mode: string) {
+  const env = loadEnv(mode, process.cwd(), [
+    "DATABASE_URL",
+    "POSTGRES_URL",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "ADMIN_ORIGIN",
+  ]);
+  for (const key of [
+    "DATABASE_URL",
+    "POSTGRES_URL",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "ADMIN_ORIGIN",
+  ])
+    if (env[key]) process.env[key] ??= env[key];
+}
+const appRoutes =
+  (preview: boolean): Connect.NextHandleFunction =>
+  (req, res, next) => {
+    if (req.url?.split("?")[0] === "/api/admin") return admin(req, res);
+    if (req.url?.split("?")[0] === "/api/guestbook") {
+      process.env.PORTFOLIO_LOCAL = "1";
+      return guestbook(req, res);
+    }
+    if (req.url?.split("?")[0] === "/api/shelf") {
+      return shelf(req, res);
+    }
+    const image = req.url?.match(
+      /^\/share\/titles\/([a-z0-9-]+)\.jpg(?:\?|$)/,
+    )?.[1];
+    if (!preview && image && bySlug.has(image)) {
+      titleImage(image)
+        .then((data) => {
+          res.setHeader("Content-Type", "image/jpeg");
+          res.end(data);
+        })
+        .catch(next);
+      return;
+    }
+    const title = req.url?.match(/^\/shelf\/([a-z0-9-]+)\/?(?:\?|$)/)?.[1];
+    if (title && bySlug.has(title)) {
+      req.url = req.url!.replace(
+        /^\/shelf\/[a-z0-9-]+\/?/,
+        preview ? "/shelf/" + title + "/index.html" : "/shelf/index.html",
+      );
+      return next();
+    }
+    req.url = req.url?.replace(
+      /^\/(admin|photography|journal|archive|uses|guestbook|contact|stats|shelf|lab|projects|credentials|now|map)\/?(?=\?|$)/,
+      "/$1/index.html",
+    );
+    next();
+  };
 
-function missingPage(preview: boolean): Connect.NextHandleFunction {
+function missingPage(
+  preview: boolean,
+  transform?: (html: string) => Promise<string>,
+): Connect.NextHandleFunction {
   return (req, res, next) => {
     if (
-      /^\/(?:(?:(?:lab|shelf|projects|credentials|now|map)\/)?index\.html|404\.html)?$/.test(
+      bySlug.has(
+        req.url?.match(/^\/shelf\/([a-z0-9-]+)\/index\.html(?:\?|$)/)?.[1] ??
+          "",
+      ) ||
+      /^\/(?:(?:(?:admin|photography|journal|archive|uses|guestbook|contact|stats|lab|shelf|projects|credentials|now|map)\/)?index\.html|404\.html)?$/.test(
         req.url?.split("?")[0] ?? "",
       ) ||
       !["GET", "HEAD"].includes(req.method ?? "") ||
@@ -24,7 +83,12 @@ function missingPage(preview: boolean): Connect.NextHandleFunction {
     )
       return next();
     res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
-    res.end(readFileSync(preview ? "dist/404.html" : "404.html"));
+    const html = readFileSync(preview ? "dist/404.html" : "404.html", "utf8");
+    if (transform)
+      transform(html)
+        .then((page) => res.end(page))
+        .catch(() => res.end(html));
+    else res.end(html);
   };
 }
 
@@ -33,6 +97,7 @@ export default defineConfig({
   plugins: [
     {
       name: "app-routes",
+      writeBundle: generatePages,
       transformIndexHtml: {
         order: "pre",
         handler(html, context) {
@@ -46,6 +111,20 @@ export default defineConfig({
             .filter((part) => part !== "index.html")
             .join("/");
           const site = "https://www.astrospectrum.art/";
+          const share =
+            (
+              {
+                photography: "map",
+                stats: "shelf",
+                contact: "home",
+                uses: "projects",
+                journal: "map",
+                guestbook: "home",
+                archive: "home",
+              } as Record<string, string>
+            )[slug] ||
+            slug ||
+            "home";
           if (description && title)
             html = html.replace(
               "</head>",
@@ -55,7 +134,7 @@ export default defineConfig({
             <meta property="og:type" content="website">
             <meta property="og:url" content="${site + slug}">
             <meta property="og:description" content="${description}">
-            <meta property="og:image" content="${site}share/${slug || "home"}.jpg">
+            <meta property="og:image" content="${site}share/${share}.jpg">
             <meta property="og:image:width" content="1200">
             <meta property="og:image:height" content="630">
             <meta name="twitter:card" content="summary_large_image">
@@ -63,7 +142,8 @@ export default defineConfig({
             );
           html = html.replace(
             "</head>",
-            `<link rel="stylesheet" href="/src/global.css">
+            `<script type="module" src="/src/site.ts"></script>
+            <link rel="stylesheet" href="/src/global.css">
           <script>
             const root=document.documentElement;
             try{root.classList.toggle("lite",localStorage.getItem("portfolio-lite")==="on")}catch{}
@@ -78,6 +158,8 @@ export default defineConfig({
             addEventListener("pageshow",()=>root.classList.remove("loading"));
           </script></head>`,
           );
+          const id = context.originalUrl?.match(/^\/shelf\/([a-z0-9-]+)/)?.[1];
+          if (id && bySlug.has(id)) return titlePage(html, id);
           if (!html.includes("<!-- opening -->")) return html;
           return html.replace("<!-- opening -->", () =>
             readFileSync("src/opening/intro.html", "utf8"),
@@ -85,11 +167,18 @@ export default defineConfig({
         },
       },
       configureServer(server) {
-        server.middlewares.use(appRoutes);
-        return () => server.middlewares.use(missingPage(false));
+        serverEnv(server.config.mode);
+        server.middlewares.use(appRoutes(false));
+        return () =>
+          server.middlewares.use(
+            missingPage(false, (html) =>
+              server.transformIndexHtml("/404.html", html),
+            ),
+          );
       },
       configurePreviewServer(server) {
-        server.middlewares.use(appRoutes);
+        serverEnv(server.config.mode);
+        server.middlewares.use(appRoutes(true));
         return () => server.middlewares.use(missingPage(true));
       },
     },
@@ -97,6 +186,14 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: {
+        admin: "admin/index.html",
+        photography: "photography/index.html",
+        journal: "journal/index.html",
+        archive: "archive/index.html",
+        uses: "uses/index.html",
+        guestbook: "guestbook/index.html",
+        contact: "contact/index.html",
+        stats: "stats/index.html",
         now: "now/index.html",
         map: "map/index.html",
         home: "index.html",

@@ -1,0 +1,184 @@
+const nativeSound = document.querySelector<HTMLButtonElement>("#sound");
+const key = "portfolio-sound";
+const menu = document.querySelector("#navigation");
+const menuSearch = menu?.querySelector("[data-search]");
+if (menuSearch && !/Mac|iPhone|iPad/.test(navigator.platform))
+  menuSearch.textContent = "Search site · Ctrl K";
+const trigger = document.createElement("button");
+trigger.type = "button";
+trigger.dataset.search = "";
+trigger.innerHTML =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>';
+trigger.setAttribute("aria-label", "Search site");
+trigger.title = "Search site (Ctrl or ⌘ K)";
+if (!document.querySelector("[data-search]"))
+  document.querySelector("header")?.append(trigger);
+let audio: AudioContext | undefined;
+let enabled = false;
+try {
+  enabled = localStorage.getItem(key) === "on";
+} catch {}
+let last = -100;
+function note(hz = 440) {
+  if (!enabled || !window.AudioContext || performance.now() - last < 70) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") void audio.resume();
+    const t = audio.currentTime,
+      osc = audio.createOscillator(),
+      env = audio.createGain();
+    osc.frequency.value = hz;
+    env.gain
+      .setValueAtTime(0, t)
+      .linearRampToValueAtTime(0.025, t + 0.005)
+      .exponentialRampToValueAtTime(0.0001, t + 0.14);
+    osc.connect(env).connect(audio.destination);
+    osc.start();
+    osc.stop(t + 0.15);
+    last = performance.now();
+  } catch {}
+}
+const palette = document.createElement("dialog");
+palette.id = "site-search";
+palette.setAttribute("aria-label", "Search the site");
+let input: HTMLInputElement;
+let results: HTMLElement;
+let mute: HTMLButtonElement;
+let records: string[][] = [];
+function sync() {
+  if (nativeSound)
+    enabled = nativeSound.getAttribute("aria-pressed") === "true";
+  if (mute) mute.textContent = enabled ? "Sound on" : "Sound off";
+}
+if (nativeSound)
+  new MutationObserver(sync).observe(nativeSound, {
+    attributeFilter: ["aria-pressed"],
+  });
+function apply(value: boolean) {
+  enabled = value;
+  if (
+    nativeSound &&
+    (nativeSound.getAttribute("aria-pressed") === "true") !== value
+  )
+    nativeSound.click();
+  sync();
+}
+window.addEventListener("storage", (e) => {
+  if (e.key === key) apply(e.newValue === "on");
+});
+window.addEventListener("pageshow", () => {
+  if (!document.querySelector("#opening[open]"))
+    try {
+      apply(localStorage.getItem(key) === "on");
+    } catch {}
+});
+document.addEventListener("click", (e) => {
+  if (!(e.target instanceof Element)) return;
+  if (e.target.closest("[data-search]")) openSearch();
+  if (
+    e.target.closest(
+      ".lists button,#pick,.map-images button,.preview-action,.proof-tile,.next a",
+    )
+  )
+    note(494);
+});
+function draw() {
+  const q = input.value.trim().toLowerCase();
+  const matches = records.filter(([name, , keywords]) =>
+    (name + " " + keywords).toLowerCase().includes(q),
+  );
+  results.replaceChildren();
+  for (const [name, url, kind] of matches.slice(0, q ? 30 : 18)) {
+    const a = document.createElement("a");
+    a.href = url;
+    const small = document.createElement("small");
+    small.textContent = kind;
+    a.append(name, small);
+    a.onclick = () => {
+      if (
+        a.pathname === location.pathname &&
+        a.hash &&
+        a.hash === location.hash
+      )
+        window.dispatchEvent(new Event("hashchange"));
+      palette.close();
+      if (menu instanceof HTMLDialogElement) menu.close();
+      if (a.pathname === location.pathname)
+        document
+          .querySelectorAll<HTMLDialogElement>("#panel[open],#library[open]")
+          .forEach((d) => d.close());
+    };
+    results.append(a);
+  }
+  if (!matches.length)
+    results.textContent = "No matches. Try a project, film or photograph.";
+  results.scrollTop = 0;
+}
+async function openSearch() {
+  if (!palette.isConnected) {
+    palette.innerHTML =
+      '<div><input autofocus type="search" placeholder="Search pages, photos and titles" aria-label="Search site"><button aria-label="Close search">×</button></div><section aria-label="Results"></section><footer><button type="button"></button><span>↑ ↓ Navigate · Enter Open</span></footer>';
+    document.body.append(palette);
+    input = palette.querySelector("input")!;
+    results = palette.querySelector("section")!;
+    mute = palette.querySelector("footer button")!;
+    palette.querySelector("button")!.onclick = () => palette.close();
+    palette.onclick = (e) => {
+      if (e.target === palette) palette.close();
+    };
+    mute.onclick = () => {
+      apply(!enabled);
+      try {
+        localStorage.setItem(key, enabled ? "on" : "off");
+      } catch {}
+      if (!nativeSound) note();
+    };
+    input.oninput = draw;
+    palette.onkeydown = (e) => {
+      if (!e.ctrlKey && !e.metaKey) e.stopPropagation();
+      if (e.key === "Enter" && e.target === input) {
+        e.preventDefault();
+        if (input.value.trim().toLowerCase() === "/admin")
+          location.assign("/admin");
+        else results.querySelector("a")?.click();
+      }
+      if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        const choices = [input, ...results.querySelectorAll("a")];
+        choices[
+          (choices.indexOf(document.activeElement as HTMLInputElement) +
+            (e.key === "ArrowDown" ? 1 : -1) +
+            choices.length) %
+            choices.length
+        ]?.focus();
+      }
+    };
+  }
+  sync();
+  input.value = "";
+  results.replaceChildren();
+  palette.showModal();
+  input.focus();
+  note(370);
+  const { links } = await import("./search-index");
+  records = links;
+  draw();
+}
+let code = "";
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    palette.open ? palette.close() : openSearch();
+    return;
+  }
+  if (
+    e.target instanceof Element &&
+    e.target.closest("textarea,input,select,[contenteditable]")
+  )
+    return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+  code = (code + e.key.toLowerCase()).slice(-6);
+  if (code.endsWith("orbit")) location.assign("/lab#solar-atlas");
+  if (code.endsWith("light")) location.assign("/?intro");
+});
+export {};

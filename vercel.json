@@ -5,11 +5,80 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/now", "destination": "/now/index.html" },
-    { "source": "/map", "destination": "/map/index.html" },
-    { "source": "/projects", "destination": "/projects/index.html" },
-    { "source": "/credentials", "destination": "/credentials/index.html" },
-    { "source": "/lab", "destination": "/lab/index.html" },
-    { "source": "/shelf", "destination": "/shelf/index.html" }
+    {
+      "source": "/now",
+      "destination": "/now/index.html"
+    },
+    {
+      "source": "/map",
+      "destination": "/map/index.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/projects/index.html"
+    },
+    {
+      "source": "/credentials",
+      "destination": "/credentials/index.html"
+    },
+    {
+      "source": "/lab",
+      "destination": "/lab/index.html"
+    },
+    {
+      "source": "/shelf",
+      "destination": "/shelf/index.html"
+    },
+    {
+      "source": "/photography",
+      "destination": "/photography/index.html"
+    },
+    {
+      "source": "/journal",
+      "destination": "/journal/index.html"
+    },
+    {
+      "source": "/archive",
+      "destination": "/archive/index.html"
+    },
+    {
+      "source": "/uses",
+      "destination": "/uses/index.html"
+    },
+    {
+      "source": "/guestbook",
+      "destination": "/guestbook/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/stats",
+      "destination": "/stats/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
   ]
 }

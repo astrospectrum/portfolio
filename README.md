@@ -110,7 +110,26 @@ For a **photograph**, set `focus` to a pair of coordinates measured from the top
 
 The [Now page](now/index.html) and public Shelf use the same `watching` list. Edit `watching`, `watchlist` and `reviews` in [collection.ts](src/collection.ts). Visitors’ lists and reviews are stored in their own browser. The public Favorites filter shows ratings of 9.7 and above. Masterpiece only includes titles rated exactly 10/10.
 
+Press **Ctrl K** or **⌘ K** to find pages, articles, photos, experiments and titles. The search panel also controls the site’s sounds. Type `orbit` or `light` outside a text field to find two shortcuts.
+
+The [gallery](photography/index.html), [journal](journal/index.html), [equipment](uses/index.html), [contact card](contact/index.html) and [archive](archive/index.html) are separate pages. Update the [vCard](public/Sardor-Sunatullayev.vcf) when contact details change.
+
+[Stats](stats/index.html) groups rated titles by genre and score. A visitor’s match is 100 × (1 − average absolute score difference / 9) across titles both people rated on a 1–10 scale. The visitor’s ratings stay local.
+
+A build produces a separate HTML page and 1200 × 630 share image for each Shelf title, for example `/shelf/death-note`. The [generator](scripts/title-pages.ts) uses the local cover and backdrop.
+
 For a **Shelf entry**, use the exact same title in the collection and details file. For example, `Death Note` maps to `death-note.webp` in [posters](public/posters/) and [backdrops](public/backdrops/). Record artwork credits in [POSTERS.md](POSTERS.md).
+
+</details>
+
+<details>
+<summary><strong>Guestbook moderation</strong></summary>
+
+The [guestbook](guestbook/index.html) queues messages in Neon PostgreSQL until an approved reviewer publishes them. The public API only returns published messages. Google sign-in requires a verified account on the server’s allowlist.
+
+Set `DATABASE_URL` (or `POSTGRES_URL`) and `GOOGLE_CLIENT_SECRET` on the server. The OAuth client ID is preconfigured and can be overridden with `GOOGLE_CLIENT_ID`. The database role must be able to create the three portfolio tables in the public schema on first use. For a different canonical domain, set `ADMIN_ORIGIN` to its HTTPS origin and register that origin’s OAuth callback in Google Cloud. Keep credentials out of Git and browser code.
+
+For local development, use a separate Neon branch and put server variables in an ignored `.env.local` file. Without a database the local public form uses files outside the project, and Google review is disabled. Run `node guestbook-test.mjs` and `node admin-test.mjs` for isolated checks.
 
 </details>
 
@@ -124,6 +143,8 @@ node navigation-test.mjs
 node portrait-test.mjs
 node lens-test.mjs
 node mobile-test.mjs
+node features-test.mjs
+node guestbook-test.mjs
 node shelf-test.mjs
 node grid-test.mjs
 node lab-test.mjs
@@ -136,14 +157,14 @@ npm run build
 npm run preview
 ```
 
-To check the seven main routes and the Shelf API against that preview, set `SITE_URL` to the origin Vite prints, without a trailing slash. The PowerShell example below uses the default preview port.
+To check the main routes and the Shelf API against that preview, set `SITE_URL` to the origin Vite prints, without a trailing slash. The PowerShell example below uses the default preview port.
 
 ```powershell
 $env:SITE_URL = "http://localhost:4173"
 node server-test.mjs
 ```
 
-Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and maps `/now`, `/map`, `/projects`, `/credentials`, `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf API as a Node.js function.
+Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and maps `/now`, `/map`, `/projects`, `/credentials`, `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf and guestbook APIs as Node.js functions.
 
 </details>
 

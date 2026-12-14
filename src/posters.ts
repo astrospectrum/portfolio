@@ -1,3 +1,4 @@
+import { slug } from "./catalog";
 import { editTitle } from "./tracker";
 // A static build can still display details if the server is unreachable.
 async function loadDetails(): Promise<typeof import("./details.json")> {
@@ -234,6 +235,25 @@ export function posters(list: HTMLOListElement) {
     viewer.querySelector(".synopsis")!.textContent = data?.description ?? "";
     play.hidden = !data?.trailer;
   }
+  const share = viewer.querySelector<HTMLButtonElement>("#share-title")!;
+  const listTitle = "The Shelf — Sardor Sunatullayev";
+  let backURL = "/shelf";
+  function restoreShelf() {
+    document.title = listTitle;
+    history.replaceState(null, "", backURL);
+  }
+  viewer.addEventListener("cancel", restoreShelf);
+  viewer.addEventListener("close", () => {
+    if (!viewer.open) restoreShelf();
+  });
+  share.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      share.textContent = "Copied ✓";
+    } catch {
+      window.prompt("Copy this title link", location.href);
+    }
+  };
   function display(i: number, direction = 1) {
     index = (i + entries.length) % entries.length;
     const item = entries[index];
@@ -242,6 +262,11 @@ export function posters(list: HTMLOListElement) {
       scenery.replaceChildren();
     }
     viewer.scrollTop = 0;
+    if (!viewer.open && !location.pathname.split("/")[2])
+      backURL = location.pathname + location.search + location.hash;
+    history.replaceState(null, "", "/shelf/" + slug(item.title));
+    document.title = item.title + " · The Shelf — Sardor Sunatullayev";
+    share.textContent = "Copy link";
     editTitle(item.title);
     reveal(full, item.title, direction);
     backdrop(item.title, direction);
@@ -277,20 +302,31 @@ export function posters(list: HTMLOListElement) {
     for (const step of [-1, 1])
       load(entries[(index + step + entries.length) % entries.length].title);
   }
-  close.onclick = () => viewer.close();
+  close.onclick = () => {
+    restoreShelf();
+    viewer.close();
+  };
   viewer.onclick = (e) => {
-    if (e.target === viewer) viewer.close();
+    if (e.target === viewer) close.click();
   };
   prev.onclick = () => display(index - 1, -1);
   next.onclick = () => display(index + 1);
   viewer.onkeydown = (e) => {
-    if (e.target instanceof HTMLTextAreaElement) return;
+    if (
+      e.target instanceof HTMLTextAreaElement ||
+      e.target instanceof HTMLSelectElement
+    )
+      return;
     if (e.key === "ArrowLeft") prev.click();
     if (e.key === "ArrowRight") next.click();
   };
   let start: Touch | undefined;
   viewer.ontouchstart = (e) => {
-    start = e.target instanceof HTMLTextAreaElement ? undefined : e.touches[0];
+    start =
+      e.target instanceof HTMLTextAreaElement ||
+      e.target instanceof HTMLSelectElement
+        ? undefined
+        : e.touches[0];
   };
   viewer.ontouchend = (e) => {
     if (!start) return;

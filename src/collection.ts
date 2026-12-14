@@ -161,4 +161,8 @@ export const watchlist: string[] = [
 ];
 
 // Optional public reviews, keyed by the exact title. Private notes stay in the browser.
-export const reviews: Record<string, string> = {};
+export const reviews: Record<string, string> = {
+  "Death Note": "The only 10 on my Shelf. I gave it a section of its own.",
+  "Tenet": "At 9.9, this is my highest-rated film in Movies & TV.",
+  "Big Hero 6": "I gave this the same score as Tenet, 9.9 out of 10.",
+};

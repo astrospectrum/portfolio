@@ -34,6 +34,7 @@ try {
   await Promise.all([page.waitForEvent("load"), page.click("[data-lite]")]);
   assert.equal(await page.getAttribute("[data-lite]", "aria-pressed"), "true");
   await page.click(".map-link");
+  await page.click('#gallery-map');
   await page.waitForSelector(".map-images button");
   const photos = page.locator(".map-images button");
   assert.equal(await photos.count(), 5);

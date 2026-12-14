@@ -36,6 +36,7 @@ try {
     await p.waitForTimeout(1100);
     await p.screenshot({ path: tmpdir()+"/lens-" + width + ".png" });
     assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
+    assert.equal(await p.locator(".proofs button").first().getAttribute("aria-current"),"true");
     await p.click(".expand-photo");
     await p.waitForSelector(".full-photo[open]");
     await p.keyboard.press("Escape");

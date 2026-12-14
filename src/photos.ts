@@ -2,6 +2,8 @@
 export const photos = [
   {
     src: "/lens/still-water.webp",
+    width: 1920,
+    height: 1440,
     title: "Still Water",
     note: "A break in the clouds, held for a moment.",
     alt: "A shaft of sunlight reflected on a lake below dark mountains",
@@ -9,6 +11,8 @@ export const photos = [
   },
   {
     src: "/lens/bloom.webp",
+    width: 1440,
+    height: 1920,
     title: "In Bloom",
     note: "One pink flower in a tangle of green.",
     alt: "A pink hibiscus with a deep red center against sunlit leaves",
@@ -16,6 +20,8 @@ export const photos = [
   },
   {
     src: "/lens/long-shadows.webp",
+    width: 1920,
+    height: 1440,
     title: "Long Shadows",
     note: "The sun finds its way through.",
     alt: "Sunbeams through tall trees throw long shadows across the grass",
@@ -23,6 +29,8 @@ export const photos = [
   },
   {
     src: "/lens/blue-hour.webp",
+    width: 1920,
+    height: 1440,
     title: "The Blue Tower",
     note: "A sliver of blue between the peaks.",
     alt: "A blue water tower and a tall poplar in a mountain valley",
@@ -30,6 +38,8 @@ export const photos = [
   },
   {
     src: "/lens/silhouette.webp",
+    width: 1920,
+    height: 1440,
     title: "Afterglow",
     note: "The same tower, down to its outline.",
     alt: "The water tower in silhouette against streaks of light over the mountains",

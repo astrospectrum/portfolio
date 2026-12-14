@@ -14,8 +14,8 @@
   --ink: #11110f;
   --orange: #ff4d0a;
   --pad: 4.15vw;
-  scroll-behavior: smooth;
 }
+:root.user-navigation { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: #0c0c0b;
@@ -820,3 +820,11 @@ header.compact {
 #copy-status{font-size:15px;color:#ff9b74}
 @media(max-height:560px) and (orientation:landscape){#navigation .lite-toggle{left:auto;right:var(--pad)}.hero-links{margin-top:6px}.hero-links a{min-height:32px}}
 @media(max-width:680px){.hero-links a{background:#f3ebe2eb;padding:0 6px}.hero-links{gap:12px}}
+
+.extras{display:flex;gap:0 24px;flex-wrap:wrap;margin-top:20px}
+.extras a,.extras button{min-height:44px;font-size:16px}
+.extras a:hover,.extras button:hover{color:var(--orange)}
+@media(max-width:680px){.contact-links{gap:12px}.extras{gap:0 16px}.extras a,.extras button{font-size:15px}}
+
+.cinematic .extras a{display:inline-flex;align-items:center}
+.cinematic #site-search footer{padding:4px 20px;min-height:52px;flex-direction:row}

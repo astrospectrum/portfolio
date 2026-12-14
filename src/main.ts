@@ -8,6 +8,15 @@ import { lens } from "./lens";
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
 const reduced = lite || matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Direct fragment loads must settle before the pinned gallery starts tracking scroll.
+document.addEventListener(
+  "click",
+  (event) => {
+    if (event.target instanceof Element && event.target.closest('a[href^="#"]'))
+      document.documentElement.classList.add("user-navigation");
+  },
+  true,
+);
 const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Tashkent",
   timeStyle: "medium",
@@ -202,6 +211,8 @@ if (!reduced) {
     const h = innerHeight;
     const exit = Math.min(1, scrollY / home.offsetHeight);
     intro.style.translate = "0 " + exit * 12 + "vh";
+    intro.inert = exit >= 1 / 1.4;
+    rail.inert = exit >= 0.5;
     intro.style.opacity = String(1 - ease(exit * 1.4));
     rail.style.opacity = String(1 - ease(exit * 2));
     for (const chapter of chapters) {

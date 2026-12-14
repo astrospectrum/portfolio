@@ -34,7 +34,7 @@
           allow="autoplay"
         ></iframe>
       </section>
-      <section aria-label="Collection">
+      <a class="stats-link" href="/stats">Shelf stats &amp; taste comparison ↗</a><section aria-label="Collection">
         <div class="library-bar">
           <div class="lists" role="group" aria-label="Sardor’s lists">
             <button value="all" aria-pressed="true">Collection</button>
@@ -135,7 +135,7 @@
         <dialog id="viewer" aria-labelledby="caption">
           <div class="scenery" aria-hidden="true"></div>
           <div class="detail-bar">
-            <button id="reroll">Another pick ↻</button>
+            <button id="share-title">Copy link</button><button id="reroll">Another pick ↻</button>
             <button class="dismiss round" aria-label="Close details" autofocus>
               ×
             </button>
@@ -158,7 +158,7 @@
 
                   <button id="favorite">♥ Favorite</button>
                 </div>
-                <details>
+                <label class="my-score">My rating <select aria-label="My rating" id="my-rating"></select></label><details>
                   <summary>My review</summary>
                   <textarea
                     rows="3"

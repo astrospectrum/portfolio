@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Guestbook review</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/admin.css" />
+  </head>
+  <body class="desk">
+    <main>
+      <div class="mast">
+        <a href="/"><img src="/mark.svg" alt="" />Sardor Sunatullayev</a
+        ><button id="logout" hidden>Sign out ↗</button>
+      </div>
+      <section id="gate" hidden>
+        <small>Guestbook</small>
+        <h1>Sign in</h1>
+        <a class="solid" href="/api/admin?login=1">Continue with Google ↗</a>
+      </section>
+      <section id="queue" hidden>
+        <h1>Guestbook</h1>
+        <div class="switch">
+          <button id="pending">Pending</button
+          ><button id="published">Published</button
+          ><button id="refresh">Refresh ↻</button>
+        </div>
+        <div id="notes"></div>
+      </section>
+      <p id="notice" role="status">Checking sign-in…</p>
+    </main>
+    <script type="module" src="/src/admin.ts"></script>
+  </body>
+</html>

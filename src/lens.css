@@ -4,6 +4,7 @@
   color: var(--paper);
 }
 .lens-track {
+  overflow-anchor: none;
   position: relative;
   background: #10100f;
 }

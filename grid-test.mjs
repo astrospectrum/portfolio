@@ -16,7 +16,7 @@ try {
     await p.waitForTimeout(1000);
   }
   assert.equal(await p.locator("ol").getAttribute("data-view"), "grid");
-  assert.equal(await p.locator(".tile-art img").count(), 127);
+  assert.equal(await p.locator(".tile-art img").count(), 128);
   for (const width of [1366, 1024, 390, 320]) {
     await p.setViewportSize({ width, height: 844 });
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));

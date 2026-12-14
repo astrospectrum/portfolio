@@ -1,6 +1,11 @@
 import { reviews, watchlist, watching } from "./collection";
 type Progress = "watchlist" | "watching";
-type RecordEntry = { status?: Progress; favorite?: boolean; review?: string };
+type RecordEntry = {
+  rating?: number;
+  status?: Progress;
+  favorite?: boolean;
+  review?: string;
+};
 const key = "shelf-personal-v1";
 const records = new Map<string, RecordEntry>();
 const statusNames = { watchlist: "Watchlist", watching: "Currently watching" };
@@ -18,11 +23,12 @@ export function matches(title: string, filter: string) {
   const entry = record(title);
   if (filter === "favorites") return !!entry.favorite;
   return filter === "all"
-    ? !!(entry.favorite || entry.status || entry.review)
+    ? !!(entry.favorite || entry.status || entry.review || entry.rating)
     : entry.status === filter;
 }
 function save(title: string, entry: RecordEntry) {
-  if (entry.favorite || entry.status || entry.review) records.set(title, entry);
+  if (entry.favorite || entry.status || entry.review || entry.rating)
+    records.set(title, entry);
   else records.delete(title);
   try {
     localStorage.setItem(key, JSON.stringify([...records]));
@@ -78,6 +84,18 @@ export function editTitle(title: string) {
     save(title, { ...record(title), favorite: !record(title).favorite });
     sync();
   };
+  const rating = viewer.querySelector<HTMLSelectElement>("#my-rating")!;
+  if (!rating.options.length) {
+    rating.add(new Option("Unrated", ""));
+    for (let n = 10; n >= 1; n -= 0.5)
+      rating.add(new Option(n + " / 10", String(n)));
+  }
+  rating.value = String(record(title).rating ?? "");
+  rating.onchange = () =>
+    save(title, {
+      ...record(title),
+      rating: Number(rating.value) || undefined,
+    });
   note.value = record(title).review ?? "";
   note.oninput = () => save(title, { ...record(title), review: note.value });
   viewer.querySelector("details")!.open = !!note.value;

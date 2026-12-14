@@ -1113,3 +1113,8 @@
   flex-shrink: 0;
 }
 #public-review{max-width:55ch;border-left:3px solid var(--orange);padding-left:16px;margin:0 0 18px;font-size:18px;line-height:1.45}
+.stats-link{min-height:44px;text-decoration:underline;text-underline-offset:5px;margin:0 0 18px}
+.my-score{display:flex;align-items:center;gap:10px;margin-top:8px}
+.my-score select{font:inherit;font-size:16px;padding:6px 10px;min-height:44px;border:1px solid #fff6;background:#191919;color:white;border-radius:8px}
+#share-title{margin-right:auto}
+@media(max-width:540px){.detail-bar{gap:10px;font-size:14px}.lists button{min-height:44px}}

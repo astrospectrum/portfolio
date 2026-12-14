@@ -22,8 +22,8 @@
       <h1>Projects</h1>
       <article>
         <img
-          src="/lens/still-water.webp"
-          alt="Sunlight breaking through the clouds over a mountain lake"
+          src="/previews/photography.webp"
+          alt="Preview of the local photography gallery"
         />
         <div>
           <h2>AstroSpectrum</h2>
@@ -38,12 +38,13 @@
             PostgreSQL. The gallery only shows approved photos.
           </p>
           <small>Next.js · TypeScript · Prisma · PostgreSQL</small>
+          <small>The preview opens the five photographs on this portfolio.</small>
           <a href="https://astrospectrum.uz/photos">Browse the gallery ↗</a>
         </div>
       </article>
       <article>
         <img
-          src="/lab/0.webp"
+          src="/previews/lab.webp"
           loading="lazy"
           alt="The glowing accretion disk in Event Horizon"
         />
@@ -64,13 +65,7 @@
         </div>
       </article>
       <article>
-        <div class="covers" aria-hidden="true">
-          <img loading="lazy" alt="" src="/posters/death-note.webp" /><img
-            loading="lazy"
-            alt=""
-            src="/posters/tenet.webp"
-          /><img loading="lazy" alt="" src="/posters/big-hero-6.webp" />
-        </div>
+        <img loading="lazy" src="/previews/shelf.webp" alt="The Death Note detail page on the Shelf">
         <div>
           <h2>The Shelf</h2>
           <p>
@@ -94,5 +89,7 @@
         ><a href="/#contact">Contact ↗</a>
       </div>
     </main>
+    <dialog id="demo"><div><strong></strong><button aria-label="Close preview">Close ×</button></div><section></section></dialog>
+    <script type="module" src="/src/projects.ts"></script>
   </body>
 </html>

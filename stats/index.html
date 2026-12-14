@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shelf stats — Sardor Sunatullayev</title>
+    <meta
+      name="description"
+      content="Explore Sardor’s ratings, favorite genres and how your ratings compare."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/work.css" />
+  </head>
+  <body class="work">
+    <header>
+      <a class="brand" href="/"
+        ><img src="/mark.svg" alt="" />Sardor Sunatullayev</a
+      ><a href="/#about">← Portfolio</a>
+    </header>
+    <main>
+      <h1>Shelf stats</h1>
+      <a class="ink-button" href="/shelf">← Browse the Shelf</a>
+      <div id="totals"></div>
+      <section class="community">
+        <div>
+          <h2>Taste comparison</h2>
+          <small
+            >Rate titles on the Shelf to compare. Ratings stay in your
+            browser.</small
+          >
+        </div>
+        <div id="taste"></div>
+      </section>
+      <section class="community">
+        <div>
+          <h2>Ratings</h2>
+          <small>Whole-number bands. A 9.7 belongs in the 9 band.</small>
+        </div>
+        <div id="bands"></div>
+      </section>
+      <section class="community">
+        <div>
+          <h2>Favorite genres</h2>
+          <small
+            >Ranked by average score, with at least three rated titles per
+            genre.</small
+          >
+        </div>
+        <div id="genres"></div>
+      </section>
+      <section class="community">
+        <h2>Collection</h2>
+        <div id="categories"></div>
+      </section>
+      <div class="next">
+        <a href="/shelf">Shelf →</a><a href="/#contact">Contact ↗</a>
+      </div>
+    </main>
+    <script type="module" src="/src/stats.ts"></script>
+  </body>
+</html>

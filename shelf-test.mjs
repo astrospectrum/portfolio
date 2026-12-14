@@ -27,7 +27,7 @@ try {
   assert.equal(await p.locator("li").count(), 1);
   await p.fill("input", "nonsense");
   await p.click("#reset");
-  await p.selectOption("select", "low");
+  await p.selectOption(".fields select", "low");
   assert.match(await p.locator("li").first().textContent(), /Quintessential/);
   await p.fill("input", "K-On");
   assert.match(await p.locator("li").first().textContent(), /Season 1 only/);
@@ -67,6 +67,7 @@ try {
   await p.keyboard.press("ArrowLeft");
   assert.equal(await p.textContent("#caption"), pick);
   await p.keyboard.press("Escape");
+  await p.waitForURL("**/shelf#watchlist");
   await p.reload();
   await p.click(".lists [value=mine]");
   await p.click("#private-lists [value=watching]");

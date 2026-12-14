@@ -7,11 +7,9 @@ import {
 } from "./tracker";
 import { posters } from "./posters";
 import { collection, watchlist, watching } from "./collection";
-const items = Object.entries(collection).flatMap(([category, entries]) =>
-  entries.map(([title, rating, note]) => ({ category, title, rating, note })),
-);
+import { catalog as items, slug } from "./catalog";
 const search = document.querySelector("input")!;
-const order = document.querySelector("select")!;
+const order = document.querySelector<HTMLSelectElement>(".fields select")!;
 const list = document.querySelector("ol")!;
 const previews = posters(list);
 const filters = document.querySelector("#filters")!;
@@ -48,11 +46,9 @@ for (const tab of tabs)
     history.replaceState(
       null,
       "",
-      location.pathname +
+      "/shelf" +
         location.search +
-        (publicLists.includes(activeList)
-          ? "#" + activeList
-          : ""),
+        (publicLists.includes(activeList) ? "#" + activeList : ""),
     );
     selected = "All";
     search.value = "";
@@ -110,6 +106,9 @@ function syncRow(row: HTMLElement) {
   const state = [
     activeList === "mine" ? progressName(title) : published(title),
     record(title).favorite ? "♥" : "",
+    activeList === "mine" && record(title).rating
+      ? "You · " + record(title).rating + "/10"
+      : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -287,3 +286,20 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted) render();
 });
 render(true);
+
+window.addEventListener("hashchange", () => {
+  const filter = location.hash.slice(1);
+  if (filter === "shelf") return;
+  const target = Array.from(tabs).find((t) => t.value === (filter || "all"));
+  if (target) {
+    target.click();
+    target.scrollIntoView({ block: "center" });
+  }
+});
+const linked = location.pathname.split("/")[2];
+if (linked) {
+  const row = Array.from(list.children).find(
+    (r) => slug((r as HTMLElement).dataset.poster!) === linked,
+  );
+  (row as HTMLElement)?.click();
+}

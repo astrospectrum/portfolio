@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Photography — Sardor Sunatullayev</title>
+    <meta
+      name="description"
+      content="Five photographs from Renessans oromgohi in Uzbekistan."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/work.css" />
+  </head>
+  <body class="work">
+    <header>
+      <a class="brand" href="/"
+        ><img src="/mark.svg" alt="" />Sardor Sunatullayev</a
+      ><a href="/#about">← Portfolio</a>
+    </header>
+    <main>
+      <h1>Photography</h1>
+      <div class="photo-heading">
+        <p>Renessans oromgohi, Uzbekistan</p>
+        <a id="gallery-map" href="/map">Photo map ↗</a>
+      </div>
+      <section class="proofs-grid" aria-label="Photographs"></section>
+      <dialog id="print" aria-labelledby="print-name">
+        <div>
+          <button aria-label="Previous photo">←</button
+          ><strong id="print-name"></strong
+          ><button aria-label="Next photo">→</button
+          ><button aria-label="Close photograph">×</button>
+        </div>
+        <img alt="" />
+        <div><span></span><a href="/map">Map ↗</a></div>
+      </dialog>
+      <div class="next">
+        <a href="/journal">Journal →</a><a href="/#contact">Contact ↗</a>
+      </div>
+    </main>
+    <script type="module" src="/src/photography.ts"></script>
+  </body>
+</html>

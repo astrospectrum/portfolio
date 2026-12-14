@@ -74,6 +74,7 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
     if (opening.returnValue) return;
     const value = (e.submitter as HTMLButtonElement)?.value || "off";
     opening.returnValue = value;
+    try {localStorage.setItem(key,value==="on"?"on":"off")} catch {}
     if (value === "on" && window.AudioContext) {
       sound.click();
       if (context?.createStereoPanner) overture();
