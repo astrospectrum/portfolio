@@ -31,7 +31,8 @@ function loginFailure(stage, error) {
           ? "timeout"
           : "unknown";
   console.error("Admin sign-in failed", { stage, reason });
-  if (stage === "database") return "database";
+  if (stage === "database")
+    return reason === "invalid_url" ? "database-url" : "database";
   if (reason === "invalid_client" || reason === "redirect_uri_mismatch")
     return "configuration";
   if (reason.startsWith("ERR_J")) return "verification";

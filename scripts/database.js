@@ -6,11 +6,17 @@ export const digest = (value) =>
 export function connection() {
   const value =
     process.env.DATABASE_URL?.trim() || process.env.POSTGRES_URL?.trim();
-  // Vercel can receive a pasted .env assignment or a quoted connection string.
-  return value
-    ?.replace(/^(DATABASE_URL|POSTGRES_URL)\s*=\s*/, "")
-    .replace(/^(['"])(.*)\1$/, "$2")
+  if (!value) return;
+  // Accept a raw URL, a quoted .env assignment or the psql command copied
+  // from Neon. Never interpret the value as a shell command.
+  const url = value
+    .replace(/^(?:DATABASE_URL|POSTGRES_URL)\s*=\s*/, "")
+    .replace(/^psql\s+/, "")
+    .replace(/^(['"`])(.*)\1$/, "$2")
     .trim();
+  // Rich-text editors sometimes enclose just @host/database in backticks.
+  // Match that exact pair only, leaving any encoded credentials intact.
+  return url.replace(/`(@[a-z0-9.-]+\.neon\.tech\/[\w-]+)`(?=\?|$)/i, "$1");
 }
 
 const databaseCodes = new Set([
@@ -43,7 +49,17 @@ export function database() {
   if (!store) {
     let sql;
     try {
-      if (url.includes("`")) throw new Error();
+      // The driver defers some parsing until the first query and can
+      // include the URL in a thrown error. Check the shape up front.
+      const parsed = new URL(url);
+      if (
+        !["postgresql:", "postgres:"].includes(parsed.protocol) ||
+        !parsed.username ||
+        !parsed.hostname ||
+        parsed.pathname.length < 2 ||
+        url.includes("`")
+      )
+        throw new Error();
       sql = neon(url);
     } catch {
       throw Object.assign(new Error("Invalid Neon connection"), {

@@ -72,6 +72,10 @@ function signIn(configured: boolean, expired = false) {
       "The server couldn’t verify Google’s response. Try again shortly.",
     ],
     [
+      "database-url",
+      "The database address is invalid. Check DATABASE_URL in Vercel and redeploy.",
+    ],
+    [
       "database",
       "The review database couldn’t save the sign-in. Try again shortly.",
     ],

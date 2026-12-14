@@ -1,6 +1,12 @@
+import { neon } from "@neondatabase/serverless";
 import { PGlite } from "@electric-sql/pglite";
 import admin from "./api/admin.js";
-import { connection, createStore, databaseReason } from "./scripts/database.js";
+import {
+  connection,
+  createStore,
+  database,
+  databaseReason,
+} from "./scripts/database.js";
 import { verifiedAccount, isAllowed } from "./scripts/google.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -10,6 +16,21 @@ process.env.DATABASE_URL =
 process.env.GOOGLE_CLIENT_SECRET = "test-only";
 process.env.ADMIN_ORIGIN = "https://portfolio.example.test";
 assert.equal(connection(), "postgresql://db.example.test/guestbook");
+process.env.DATABASE_URL = "not-a-connection";
+assert.throws(() => database(), { code: "invalid_url" });
+const example =
+  "postgresql://unit:dummy@ep-local-test-pooler.c-9.us-east-2.aws.neon.tech/guestbook?sslmode=require&channel_binding=require";
+for (const input of [
+  "psql '" + example + "'",
+  "DATABASE_URL=psql '" + example + "'",
+  example.replace("@", "`@").replace("?", "`?"),
+  example,
+]) {
+  process.env.DATABASE_URL = input;
+  assert.equal(connection(), example);
+  assert.doesNotThrow(() => neon(connection()));
+  assert.doesNotThrow(() => database());
+}
 assert.equal(databaseReason({ code: "42501" }), "42501");
 assert.equal(databaseReason(new Error("sensitive details")), "unavailable");
 async function signedOut(path) {
