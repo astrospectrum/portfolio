@@ -7,6 +7,7 @@ import details from "./src/details.json" with { type: "json" };
 async function check(base) {
   for (const [path, title] of [
     ["/", "Between Code"],
+    ["/lab","The Lab"],
     ["/shelf", "The Shelf"],
   ]) {
     const page = await fetch(base + path);

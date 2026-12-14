@@ -507,7 +507,7 @@ nav {
   align-content: center;
   height: 100%;
   padding: var(--pad);
-  font-size: min(9vw, 13svh);
+  font-size: min(9vw, 10.5svh);
   letter-spacing: -0.075em;
 }
 nav a {

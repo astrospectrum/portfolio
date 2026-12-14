@@ -1,0 +1,312 @@
+import { program } from "../webgl";
+import common from "./common.glsl?raw";
+import space from "./space.frag?raw";
+import ink from "./ink.frag?raw";
+import cloud from "./cloud.vert?raw";
+import composite from "./composite.frag?raw";
+
+export const state = {
+  scene: 0,
+  time: 0,
+  drag: [0, 0],
+  mouse: [0.5, 0.5],
+  zoom: 1,
+  down: false,
+  knobs: [0.5, 0.5, 0.5],
+  planet: 0,
+  beat: 0,
+  paused: false,
+  video: document.createElement("video"),
+};
+const quad = `#version 300 es
+out vec2 uv;
+void main(){
+ uv=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
+ gl_Position=vec4(uv*2.-1.,0.,1.);
+}`;
+const head = "#version 300 es\n" + common;
+const count = 15500;
+function gravity() {
+  const data = new Float32Array(count * 2),
+    vel = new Float32Array(data.length),
+    packed = new Float32Array(count * 4);
+  function seed(i: number) {
+    const a = Math.random() * 2 * Math.PI,
+      r = 0.09 + 0.36 * Math.random(),
+      speed = Math.sqrt(0.026 / r);
+    data[i] = Math.cos(a) * r;
+    data[i + 1] = Math.sin(a) * r;
+    vel[i] = -Math.sin(a) * speed;
+    vel[i + 1] = Math.cos(a) * speed;
+  }
+  for (let i = 0; i < data.length; i += 2) seed(i);
+  return (dt: number, w: number, h: number) => {
+    const t = Math.min(1, Math.max(0, (h / w - 0.65) / 0.67));
+    const unit =
+      Math.min(w * (0.58 + 0.36 * t * t * (3 - 2 * t)), h * 0.95) * state.zoom;
+    const mx = ((state.mouse[0] - 0.5) * w) / unit,
+      my = ((state.mouse[1] - 0.55 - 0.045 * t * t * (3 - 2 * t)) * h) / unit;
+    const [strength, friction, pull] = state.knobs;
+    for (let i = 0; i < data.length; i += 2) {
+      const x = data[i],
+        y = data[i + 1],
+        r2 = x * x + y * y + 0.001;
+      const k = (dt * (0.004 + strength * 0.044)) / (r2 * Math.sqrt(r2));
+      const dx = mx - x,
+        dy = my - y,
+        d = dx * dx + dy * dy + 0.005;
+      const f = state.down
+        ? (dt * (0.02 + pull * 0.2)) / (d * Math.sqrt(d))
+        : 0;
+      const drag = 1 - friction * friction * dt * 0.17;
+      data[i] += dt * (vel[i] = (vel[i] - x * k + dx * f) * drag);
+      data[i + 1] += dt * (vel[i + 1] = (vel[i + 1] - y * k + dy * f) * drag);
+      if (r2 > 1.1 || r2 < 0.00108) seed(i);
+      packed[2 * i] = data[i];
+      packed[2 * i + 1] = data[i + 1];
+      packed[2 * i + 2] = vel[i];
+      packed[2 * i + 3] = vel[i + 1];
+    }
+    return packed;
+  };
+}
+export function createEngine(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext("webgl2", {
+    alpha: false,
+    depth: false,
+    antialias: false,
+    preserveDrawingBuffer: true,
+  });
+  if (!gl) throw Error("WebGL 2 unavailable");
+  const gpu = gl;
+  const main = program(gl, quad, head + space);
+  const dye = program(gl, quad, head + ink);
+  const final = program(gl, quad, head + composite);
+  const points = program(
+    gl,
+    head + cloud,
+    `#version 300 es
+ precision highp float;
+ in vec4 tint;out vec4 pixel;
+ void main(){pixel=vec4(tint.rgb,tint.a*(1.-smoothstep(.15,.5,length(gl_PointCoord-.5))));}`,
+  );
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  gl.bufferData(gl.ARRAY_BUFFER, count * 16, gl.DYNAMIC_DRAW);
+  function texture(slot: number) {
+    const tex = gpu.createTexture()!;
+    gpu.activeTexture(gpu.TEXTURE0 + slot);
+    gpu.bindTexture(gpu.TEXTURE_2D, tex);
+    for (const param of [gpu.TEXTURE_MIN_FILTER, gpu.TEXTURE_MAG_FILTER])
+      gpu.texParameteri(gpu.TEXTURE_2D, param, gpu.LINEAR);
+    for (const param of [gpu.TEXTURE_WRAP_S, gpu.TEXTURE_WRAP_T])
+      gpu.texParameteri(gpu.TEXTURE_2D, param, gpu.CLAMP_TO_EDGE);
+    gpu.texImage2D(
+      gpu.TEXTURE_2D,
+      0,
+      gpu.RGBA,
+      1,
+      1,
+      0,
+      gpu.RGBA,
+      gpu.UNSIGNED_BYTE,
+      null,
+    );
+    return tex;
+  }
+  function target() {
+    const tex = texture(0),
+      fbo = gpu.createFramebuffer();
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER, fbo);
+    gpu.framebufferTexture2D(
+      gpu.FRAMEBUFFER,
+      gpu.COLOR_ATTACHMENT0,
+      gpu.TEXTURE_2D,
+      tex,
+      0,
+    );
+    return { tex, fbo };
+  }
+  const image = target(),
+    last = target();
+  let read = target(),
+    write = target();
+  const chars = document.createElement("canvas");
+  chars.width = 12 * 32;
+  chars.height = 48;
+  const ctx = chars.getContext("2d")!;
+  ctx.fillStyle = "white";
+  ctx.font = "bold 44px monospace";
+  ctx.textAlign = "center";
+  [..." .:-=+!ox#%@ "]
+    .slice(0, 12)
+    .forEach((c, i) => ctx.fillText(c, i * 32 + 16, 38));
+  texture(2);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, chars);
+  texture(3);
+  let updateGravity = gravity();
+  let w = 0,
+    h = 0,
+    iw = 0,
+    ih = 0;
+  let fresh = true,
+    transition = 1,
+    previous = [0.5, 0.5],
+    quality = 1,
+    slow = 0;
+  function resize() {
+    const dpr =
+      Math.min(
+        devicePixelRatio,
+        2,
+        Math.sqrt(1950000 / (innerWidth * innerHeight)),
+      ) * quality;
+    const width = Math.round(innerWidth * dpr),
+      height = Math.round(innerHeight * dpr);
+    if (width === w && height === h) return;
+    canvas.width = w = width;
+    canvas.height = h = height;
+    const factor = Math.min(1, 800 / Math.max(w, h));
+    iw = Math.round(w * factor);
+    ih = Math.round(h * factor);
+    gpu.activeTexture(gpu.TEXTURE0);
+    for (const t of [image, last, read, write]) {
+      const small = t === read || t === write;
+      gpu.bindTexture(gpu.TEXTURE_2D, t.tex);
+      gpu.texImage2D(
+        gpu.TEXTURE_2D,
+        0,
+        gpu.RGBA,
+        small ? iw : w,
+        small ? ih : h,
+        0,
+        gpu.RGBA,
+        gpu.UNSIGNED_BYTE,
+        null,
+      );
+    }
+    transition = 1;
+    fresh = true;
+  }
+  function use(p: ReturnType<typeof program>) {
+    p.use();
+    const u = p.u;
+    gpu.uniform2f(u("res"), w, h);
+    gpu.uniform2fv(u("mouse"), state.mouse);
+    gpu.uniform2fv(u("drag"), state.drag);
+    gpu.uniform3fv(u("knobs"), state.knobs);
+    gpu.uniform1f(u("zoom"), state.zoom);
+    gpu.uniform1f(u("time"), state.time);
+    gpu.uniform1f(u("held"), +state.down);
+    gpu.uniform1f(u("beat"), state.beat);
+    gpu.uniform1i(u("scene"), state.scene);
+    gpu.uniform1i(u("planet"), state.planet);
+    gpu.uniform1i(u("field"), 0);
+    return u;
+  }
+  function render(elapsed: number, dt: number) {
+    if (elapsed > 0.042 && elapsed < 0.5 && dt > 0) slow++;
+    else slow = Math.max(0, slow - 1);
+    if (slow > 18 && quality > 0.61 && transition === 1 && state.scene !== 5) {
+      quality *= 0.8;
+      slow = 0;
+    }
+    resize();
+    const n = state.scene;
+    gpu.activeTexture(gpu.TEXTURE0);
+    if (n === 5 && (fresh || dt > 0 || state.down)) {
+      gpu.bindFramebuffer(gpu.FRAMEBUFFER, write.fbo);
+      gpu.viewport(0, 0, iw, ih);
+      gpu.bindTexture(gpu.TEXTURE_2D, read.tex);
+      const u = use(dye);
+      gpu.uniform1f(u("dt"), dt);
+      gpu.uniform1i(u("fresh"), +fresh);
+      gpu.uniform2f(
+        u("motion"),
+        state.mouse[0] - previous[0],
+        state.mouse[1] - previous[1],
+      );
+      gpu.drawArrays(gpu.TRIANGLES, 0, 3);
+      [read, write] = [write, read];
+      fresh = false;
+    }
+    previous = [...state.mouse];
+    gpu.viewport(0, 0, w, h);
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER, image.fbo);
+    gpu.bindTexture(gpu.TEXTURE_2D, read.tex);
+    const u = use(main);
+    const camera =
+      n === 7 && !!state.video.srcObject && state.video.readyState >= 2;
+    if (camera) {
+      gpu.activeTexture(gpu.TEXTURE3);
+      gpu.texImage2D(
+        gpu.TEXTURE_2D,
+        0,
+        gpu.RGBA,
+        gpu.RGBA,
+        gpu.UNSIGNED_BYTE,
+        state.video,
+      );
+    }
+    gpu.uniform1i(u("video"), 3);
+    gpu.uniform1i(u("live"), +camera);
+    gpu.uniform1i(u("alphabet"), 2);
+    gpu.drawArrays(gpu.TRIANGLES, 0, 3);
+    if (n >= 1 && n <= 4) {
+      use(points);
+      if (n === 3) {
+        gpu.enableVertexAttribArray(0);
+        gpu.bufferSubData(gpu.ARRAY_BUFFER, 0, updateGravity(dt, w, h));
+      }
+      gpu.enable(gpu.BLEND);
+      gpu.blendFunc(gpu.SRC_ALPHA, gpu.ONE);
+      gpu.drawArraysInstanced(
+        gpu.POINTS,
+        0,
+        [0, 146000, 1024 * 88, count, 640 * 168][n],
+        n === 3 ? 8 : 1,
+      );
+      gpu.disable(gpu.BLEND);
+      gpu.disableVertexAttribArray(0);
+    }
+    gpu.bindFramebuffer(gpu.FRAMEBUFFER, null);
+    gpu.activeTexture(gpu.TEXTURE1);
+    gpu.bindTexture(gpu.TEXTURE_2D, last.tex);
+    gpu.activeTexture(gpu.TEXTURE0);
+    gpu.bindTexture(gpu.TEXTURE_2D, image.tex);
+    const post = use(final);
+    transition = Math.min(1, transition + elapsed * 1.02);
+    gpu.uniform1i(post("oldFrame"), 1);
+    gpu.uniform1f(
+      post("transition"),
+      transition * transition * (3 - 2 * transition),
+    );
+    gpu.drawArrays(gpu.TRIANGLES, 0, 3);
+    return transition < 1;
+  }
+  return {
+    render,
+    change(animate: boolean) {
+      if (w && animate) {
+        gpu.bindFramebuffer(gpu.READ_FRAMEBUFFER, image.fbo);
+        gpu.bindFramebuffer(gpu.DRAW_FRAMEBUFFER, last.fbo);
+        gpu.blitFramebuffer(
+          0,
+          0,
+          w,
+          h,
+          0,
+          0,
+          w,
+          h,
+          gpu.COLOR_BUFFER_BIT,
+          gpu.NEAREST,
+        );
+        transition = 0;
+      }
+      if (state.scene === 3) updateGravity = gravity();
+      fresh = true;
+    },
+  };
+}

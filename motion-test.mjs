@@ -12,6 +12,8 @@ try {
     if (m.type() === "warning" || m.type() === "error") console.log(m.text());
   });
   await page.goto("http://127.0.0.1:5174/");
+  await page.click("#opening [value=off]");
+  await page.waitForSelector("#opening", { state: "hidden" });
   await page.waitForSelector("#cinema", { timeout: 6000 });
   await page.waitForTimeout(1500);
   for (const [i, selector, offset] of [

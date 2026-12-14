@@ -1,0 +1,82 @@
+<dialog id="opening" aria-labelledby="film-title" aria-describedby="headphones">
+  <div class="film" tabindex="-1" autofocus>
+    <div class="sky" aria-hidden="true">
+      <div class="sunrise"></div>
+      <div class="horizon"></div>
+      <canvas id="sea"></canvas>
+    </div>
+    <div class="film-header">
+      <div class="signature" role="img" aria-label="Sardor Sunatullayev">
+        <svg viewBox="0 0 44 38" aria-hidden="true">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M14 1h30l-7 10H7zm-8 12h21l10 12H16zm1 14h30l-7 10H0z"
+          />
+        </svg>
+      </div>
+      <div class="film-status"><i></i><span>Loading</span></div>
+    </div>
+    <div id="film-title">
+      Between <span>Code <em>&amp; Light</em></span>
+    </div>
+    <div class="listen">
+      <p id="headphones">
+        <svg class="headset" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M4 21v-5a12 12 0 0 1 24 0v5" />
+          <rect x="4" y="16" width="6" height="11" rx="2.5" />
+          <rect x="22" y="16" width="6" height="11" rx="2.5" />
+        </svg>
+        Headphones recommended
+      </p>
+      <form method="dialog">
+        <button value="on">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 10v4m5-8v12m5-16v20m5-16v12m5-8v4" />
+          </svg>
+          Sound on
+        </button>
+        <button value="off">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5" />
+          </svg>
+          Sound off
+        </button>
+      </form>
+    </div>
+  </div>
+</dialog>
+<script>
+  (() => {
+    const opening = document.getElementById("opening");
+    let seen = false;
+    try {
+      seen = !!sessionStorage.getItem("portfolio-sound");
+    } catch {}
+    if (
+      (!seen && !location.hash) ||
+      new URLSearchParams(location.search).has("intro")
+    ) {
+      opening.showModal();
+      // A tap can beat the module download. Unlock audio inside that gesture.
+      opening.addEventListener("submit", (event) => {
+        if (
+          !event.defaultPrevented &&
+          event.submitter?.value === "on" &&
+          window.AudioContext
+        ) {
+          opening.earlyAudio = new AudioContext();
+          opening.earlyAudio.resume();
+        }
+      });
+      opening.addEventListener("close", () => {
+        try {
+          sessionStorage.setItem(
+            "portfolio-sound",
+            opening.returnValue || "off",
+          );
+        } catch {}
+      });
+    }
+  })();
+</script>

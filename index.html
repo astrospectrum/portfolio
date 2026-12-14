@@ -6,6 +6,7 @@
 <meta name="description" content="Software engineer and photographer in Tashkent, Uzbekistan. Explore AstroSpectrum, interactive light studies and the work of Sardor Sunatullayev.">
 <link rel="icon" href="/mark.svg"><link rel="preload" href="/ridge.webp" as="image">
 <link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/opening/intro.css">
 </head>
 <body>
 <svg class="defs" aria-hidden="true"><defs>
@@ -19,7 +20,7 @@
 <button id="menu" aria-haspopup="dialog">Menu <span class="bars"></span></button></div>
 </header>
 <dialog aria-label="Navigation"><button id="close">Close ×</button><nav>
-<a href="#home">Index</a><a href="#work">Selected work</a><a href="#light">Light studies</a><a href="#about">About</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
+<a href="#home">Index</a><a href="#work">Selected work</a><a href="#light">Light studies</a><a href="#about">About</a><a href="/lab">The Lab</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
 </nav></dialog>
 <main>
 <section id="home" aria-label="Introduction">
@@ -58,6 +59,7 @@
 <button class="circle prev" aria-label="Previous study"><svg><use href="#arrow"/></svg></button><button class="circle next" aria-label="Next study"><svg><use href="#arrow"/></svg></button></div>
 <div class="settings micro"><span id="title" aria-live="polite">01 / Fault line</span><label>Dispersion <input aria-label="Particle dispersion" type="range" min="0" max="100" value="22"></label></div>
 <p class="credit">Three AI-generated landscapes, reconstructed in code. Move across the image to scatter the light.</p>
+<a class="shelf-link" href="/lab">The Lab <small>Explore eight experiments ↗</small></a>
 </section>
 <div class="orbit" aria-hidden="true"></div>
 <section id="about" class="chapter">
@@ -97,5 +99,6 @@
 </div>
 <a class="micro top" href="#home">Back to top ↑</a>
 </footer>
+<!-- opening -->
 <script type="module" src="/src/main.ts"></script>
 </body></html>

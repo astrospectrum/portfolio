@@ -90,6 +90,7 @@ export async function cinema(
   });
   document.body.prepend(canvas);
   document.body.classList.add("cinematic");
+  const opening = document.querySelector<HTMLDialogElement>("#opening");
   let previous = 0,
     scale = 1,
     request = 0;
@@ -138,6 +139,7 @@ export async function cinema(
   let lastLayout = "";
   function render(now: number) {
     request = requestAnimationFrame(render);
+    if (opening?.open && !opening.returnValue) return;
     if (now - previous < 15 || get("dialog").hasAttribute("open")) return;
     const time = now * 0.001;
     previous = now;

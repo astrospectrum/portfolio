@@ -6,6 +6,8 @@ try {
   const errors = [];
   p.on("pageerror", (error) => errors.push(error));
   await p.goto(process.env.SITE_URL || "http://127.0.0.1:5174/");
+  await p.click("#opening [value=off]");
+  await p.waitForSelector("#opening", { state: "hidden" });
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(1600);
   await p.screenshot({ path: "/tmp/normal.png" });

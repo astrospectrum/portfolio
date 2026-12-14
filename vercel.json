@@ -4,5 +4,8 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/shelf", "destination": "/shelf/index.html" }]
+  "rewrites": [
+    { "source": "/lab", "destination": "/lab/index.html" },
+    { "source": "/shelf", "destination": "/shelf/index.html" }
+  ]
 }

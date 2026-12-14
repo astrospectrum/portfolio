@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>The Lab — Sardor Sunatullayev</title>
+    <meta
+      name="description"
+      content="Eight interactive experiments in light, motion and sound by Sardor Sunatullayev."
+    />
+    <meta name="theme-color" content="#070708" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/lab/style.css" />
+  <link rel="stylesheet" href="/src/opening/intro.css">
+</head>
+  <body>
+    <svg class="defs" aria-hidden="true">
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="M2 12h19m-8-8 8 8-8 8" />
+        </symbol>
+        <symbol id="cross" viewBox="0 0 24 24">
+          <path d="m5 5 14 14M19 5 5 19" />
+        </symbol>
+        <symbol id="pause" viewBox="0 0 24 24">
+          <path d="M8 5v14M16 5v14" stroke-width="3" />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path d="M6 4v16l14-8Z" fill="currentColor" />
+        </symbol>
+      </defs>
+    </svg>
+    <main>
+      <canvas
+        id="stage"
+        aria-describedby="hint"
+        aria-label="Interactive experiment"
+      ></canvas>
+      <div class="shade"></div>
+      <header>
+        <a class="brand" href="/" aria-label="Back to portfolio"
+          ><svg viewBox="0 0 44 38">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M14 1h30l-7 10H7zm-8 12h21l10 12H16zm1 14h30l-7 10H0z"
+            /></svg
+        ></a>
+        <span class="brandname">The Lab</span>
+        <button id="sound" aria-pressed="false" aria-label="Sound">
+          <span class="wave"><i></i><i></i><i></i><i></i><i></i></span
+          ><span>Sound <b>off</b></span>
+        </button>
+        <button id="index" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" class="grid">
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M1 1h7v7H1zm11 0h7v7h-7zM1 12h7v7H1zm11 0h7v7h-7z"
+            /></svg
+          >Index
+        </button>
+        <a
+          class="exit"
+          href="/"
+          title="Back to portfolio"
+          aria-label="Back to portfolio"
+          ><svg><use href="#cross" /></svg
+        ></a>
+      </header>
+      <button class="arrow prev" aria-label="Previous experiment">
+        <svg><use href="#arrow" /></svg>
+      </button>
+      <button class="arrow next" aria-label="Next experiment">
+        <svg><use href="#arrow" /></svg>
+      </button>
+      <section class="intro" aria-live="polite">
+        <div class="mono number">
+          <i></i>Experiment <span id="count"></span>
+        </div>
+        <h1></h1>
+        <p id="hint"></p>
+      </section>
+      <div class="special">
+        <button id="camera" hidden>Enable camera</button>
+        <select id="planet" hidden aria-label="Explore a planet"></select>
+      </div>
+      <button id="tune" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 7h4m5 0h11M2 17h11m5 0h4" />
+          <circle cx="8.5" cy="7" r="2.5" />
+          <circle cx="15.5" cy="17" r="2.5" /></svg
+        >Controls
+      </button>
+      <footer>
+        <button id="run" aria-label="Pause" title="Pause (Space)">
+          <svg><use href="#pause" /></svg>
+        </button>
+        <div class="rail" aria-label="Experiments" role="group"></div>
+        <button id="capture" title="Save frame" aria-label="Save frame">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h4l2-3h6l2 3h4v13H3z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+        </button>
+        <button
+          id="focus"
+          aria-label="Hide interface"
+          title="Hide interface (F)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+          </svg>
+        </button>
+      </footer>
+      <button id="restore" hidden aria-label="Show interface">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6" />
+        </svg>
+      </button>
+      <div id="message" role="status"></div>
+    </main>
+    <dialog id="library" aria-labelledby="index-title">
+      <div class="dialog-top">
+        <h2 id="index-title">Experiment <em>index</em></h2>
+        <button aria-label="Close index">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </div>
+      <div id="choices"></div>
+    </dialog>
+    <dialog id="panel" aria-labelledby="controls-title">
+      <div class="dialog-top">
+        <h2 id="controls-title">Controls</h2>
+        <button aria-label="Close controls">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </div>
+      <p id="description"></p>
+      <div id="params"></div>
+      <div class="panel-bottom">
+        <button id="reset">Reset</button><button id="save">Save frame ↓</button>
+      </div>
+    </dialog>
+    <!-- opening -->
+<script type="module" src="/src/lab/main.ts"></script>
+  </body>
+</html>

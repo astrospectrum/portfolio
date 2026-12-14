@@ -18,3 +18,9 @@ Import this directory as one Vercel project, or run the Vercel CLI from the root
 - Edit years, genres, descriptions and trailer IDs in `src/details.json`.
 - Store artwork in `public/posters/` and `public/backdrops/`.
 - The dev and preview middleware in `vite.config.ts` uses the same API handler as Vercel.
+
+## The Lab
+
+Open `/lab` to explore the eight browser-based experiments. The arrow keys cycle through them, 1–8 select directly and F hides the interface. Each scene has a shareable URL fragment such as `/lab#solar-atlas`. Controls includes an image export without the interface.
+
+The renderer uses WebGL 2. Browsers without it show local previews from `public/lab/`. Reduced-motion preferences start the scenes paused. ASCII Mirror uses the camera only after a button press and permission. It needs HTTPS or localhost. Frames are processed in the browser.

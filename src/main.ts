@@ -1,3 +1,4 @@
+import { opening, setupOpening, audioContext } from "./opening";
 import { portraits } from "./portrait";
 import { cinema } from "./cinema";
 import gsap from "gsap";
@@ -69,6 +70,7 @@ home.ontouchend = (e) => {
   if (Math.abs(dx) > 70) change(dx > 0 ? -1 : 1);
 };
 window.addEventListener("keydown", (e) => {
+  if (opening.open) return;
   if (
     menu.open ||
     scrollY > innerHeight / 2 ||
@@ -79,13 +81,16 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") change(-1);
 });
 if (!reduced) {
-  gsap.from(".intro > *,h1 span", {
-    opacity: 0,
-    y: 26,
-    duration: 1,
-    stagger: 0.08,
-    ease: "power3.out",
-  });
+  const enter = () =>
+    gsap.from(".intro > *,h1 span", {
+      opacity: 0,
+      y: 26,
+      duration: 1,
+      stagger: 0.08,
+      ease: "power3.out",
+    });
+  if (opening.open) opening.addEventListener("close", enter, { once: true });
+  else enter();
   const move = gsap.quickTo(".landscape", "xPercent", {
     duration: 1.3,
     ease: "power3.out",
@@ -170,7 +175,7 @@ function chime(i: number) {
 }
 sound.onclick = async () => {
   if (!audio) {
-    audio = new AudioContext();
+    audio = audioContext();
     for (const hz of [110, 110.15, 164.81, 220.2, 329.63]) {
       const tone = audio.createOscillator(),
         gain = audio.createGain();
@@ -183,13 +188,14 @@ sound.onclick = async () => {
     }
   }
   const on = sound.getAttribute("aria-pressed") === "false";
+  sound.setAttribute("aria-pressed", String(on));
+  $("#sound b").textContent = on ? "on" : "off";
   if (on) {
     await audio.resume();
     chime(frame);
   } else await audio.suspend();
-  sound.setAttribute("aria-pressed", String(on));
-  $("#sound b").textContent = on ? "on" : "off";
 };
+setupOpening(sound, reduced);
 const images = plates.map((p) => p.querySelector("img")!);
 if (reduced) study(images, true);
 else

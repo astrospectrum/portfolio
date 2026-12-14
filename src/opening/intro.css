@@ -1,0 +1,288 @@
+#opening {
+  --ivory: #f7f1e9;
+  --sun: #ff5823;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 0;
+  background: #070608;
+  color: var(--ivory);
+  animation: none;
+  backdrop-filter: none;
+  font:
+    500 16px Inter,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+#opening::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+html:has(#opening[open]) {
+  overflow: hidden;
+}
+#opening .film {
+  min-height: 430px;
+  height: 100%;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  outline: none;
+  background:
+    radial-gradient(ellipse 62% 34% at 50% 54%, #61200c, transparent 86%),
+    #080809;
+}
+#opening .sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50% 54%;
+}
+#sea {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.sunrise {
+  position: absolute;
+  left: 50%;
+  bottom: 46%;
+  translate: -50% 0;
+  width: min(14vw, 23vh);
+  aspect-ratio: 2;
+  background: linear-gradient(#ff551a, #ff9b4a 75%, #ffe4b8);
+  border-radius: 50% 50% 0 0/100% 100% 0 0;
+  box-shadow:
+    0 0 28px #ff58134f,
+    0 4vh 11vh 2vh #ff43043b;
+}
+.horizon {
+  position: absolute;
+  inset: 54% 0 0;
+  background:
+    radial-gradient(ellipse 46% 35% at 50% 0, #a3391252, transparent), #080809;
+}
+.horizon:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 5%,
+    #fe641d9c 34%,
+    #fff1c4 50%,
+    #fe641d9c 66%,
+    transparent 95%
+  );
+}
+.film-header {
+  position: absolute;
+  top: max(7%, env(safe-area-inset-top));
+  width: 100%;
+  text-align: center;
+}
+.signature svg {
+  width: clamp(26px, 2.4vw, 42px);
+  height: auto;
+}
+.film-status {
+  position: absolute;
+  right: 5%;
+  top: 0;
+  font:
+    400 10px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 0.55s;
+}
+.film-status.ready {
+  opacity: 0;
+}
+.film-status i {
+  display: inline-block;
+  margin-right: 8px;
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 0 12px #ff5a12;
+}
+.film-status:not(.ready) i {
+  animation: glimmer 0.7s alternate infinite;
+}
+@keyframes glimmer {
+  to {
+    opacity: 0.28;
+  }
+}
+#film-title {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  top: 30%;
+  translate: 0 -50%;
+  font-weight: 400;
+  letter-spacing: -0.068em;
+  font-size: min(7.5vw, 13vh);
+  line-height: 0.96;
+}
+#film-title span {
+  white-space: nowrap;
+}
+#film-title em {
+  font:
+    italic 1.075em/0.9 "Instrument Serif",
+    serif;
+  letter-spacing: -0.04em;
+}
+.listen {
+  position: absolute;
+  top: 78%;
+  translate: 0 -50%;
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+#opening .listen svg {
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.65;
+  fill: none;
+}
+#opening .headset {
+  width: 19px;
+  height: 19px;
+}
+#opening #headphones {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font:
+    400 clamp(13px, 1vw, 17px)/1.45 Inter,
+    sans-serif;
+  color: #c1b9b3;
+  letter-spacing: -0.015em;
+  margin: 0 0 20px;
+}
+#opening form {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid #fff3;
+  border-radius: 99px;
+  background: #ffffff04;
+}
+#opening form:before {
+  content: "";
+  width: 1px;
+  height: 18px;
+  background: #fff3;
+  order: 1;
+}
+#opening form svg {
+  width: 17px;
+  height: 17px;
+}
+#opening button {
+  height: clamp(46px, 3.7vw, 60px);
+  width: clamp(130px, 10vw, 175px);
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: clamp(14px, 1vw, 18px);
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  color: var(--ivory);
+  background: transparent;
+  border: 0;
+  transition:
+    background 0.32s,
+    color 0.32s,
+    transform 0.32s;
+}
+#opening button[value="off"] {
+  order: 2;
+}
+#opening button[value="on"] svg {
+  color: #ff7540;
+}
+#opening button:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+#opening button:active {
+  transform: scale(0.95);
+}
+@media (hover: hover) {
+  #opening button:hover {
+    background: var(--ivory);
+    color: #110d0a;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #film-title {
+    font-size: min(14vw, 11vh);
+    top: 28%;
+  }
+  #film-title span {
+    display: block;
+  }
+  .sunrise {
+    width: min(34vw, 20vh);
+  }
+}
+@media (max-height: 480px) {
+  #opening .film {
+    min-height: 320px;
+  }
+  #opening #headphones {
+    margin-bottom: 10px;
+  }
+  .listen {
+    top: 80%;
+  }
+  .film-header {
+    top: 5%;
+  }
+  .signature svg {
+    width: 22px;
+  }
+  #sea {
+    mask-image: linear-gradient(black 54%, transparent 66%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sunrise {
+    animation: dawn 2.8s cubic-bezier(0.18, 1, 0.3, 1) both;
+  }
+  @keyframes dawn {
+    from {
+      transform: translateY(45%);
+      filter: brightness(0.8);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #opening * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
