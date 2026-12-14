@@ -1,32 +1,96 @@
 # Between Code & Light
 
-One Vite project serves the portfolio at `/`, the collection at `/shelf`, and a read-only JSON endpoint at `/api/shelf`. The Shelf uses the API for title details and has a static fallback if the endpoint is unavailable.
+I'm Sardor Sunatullayev, a software engineer and photographer from Tashkent, Uzbekistan. I work at Unicon Soft and build [AstroSpectrum](https://astrospectrum.uz/). Most of my work is in backend development. This is where I share my photographs, experiment with browser graphics, and keep track of what I watch and play.
 
-## Local development
+![The portfolio homepage with a beam of orange light cutting through a mountain ridge](docs/portfolio.jpg)
 
-Use Node 24 LTS. Run `npm ci` once after cloning to install the locked dependencies. Then use either `npm run dev` or `pnpm run dev` from this directory. Open the URL printed by Vite. Only one dev server is needed.
+## A few places to start
 
-Run `npm run build` followed by `npm run preview` to preview production assets with the API. Run `node server-test.mjs` after building to check both development commands and preview. The test needs both npm and pnpm installed.
+### Photography · `/#light`
 
-## Vercel
+Scroll through the gallery or pick a thumbnail. The expand button shows the full photograph, including the parts cropped out on a phone. More of my work is on [AstroSpectrum](https://astrospectrum.uz/photos).
 
-Import this directory as one Vercel project, or run the Vercel CLI from the root. The root contains `vercel.json`, `api/`, and `package.json`. Vercel builds the static pages into `dist/` and deploys `api/shelf.js` as a Node function on the same domain. No environment variables or external database are needed. The original photos in `me/` are excluded from uploads. The optimized website copies are in `public/`.
+### The Lab · `/lab`
 
-## Editing
+There are eight experiments. Try dragging slowly in **Liquid Light** to paint a ribbon, then flick across it to stir the ink. In **Resonant Matter**, turn on sound and drag to change the chord. In **Solar Atlas**, tap a planet to inspect it. You can share a scene by copying its URL, like `/lab#solar-atlas`.
 
-- Edit titles, categories and ratings in `src/collection.ts`.
-- Edit years, genres, descriptions and trailer IDs in `src/details.json`.
-- Store artwork in `public/posters/` and `public/backdrops/`.
-- The dev and preview middleware in `vite.config.ts` uses the same API handler as Vercel.
+### The Shelf · `/shelf`
 
-## Photography
+I keep my ratings for films, TV shows, cartoons and anime here, along with my favorite games. Search by title, filter by category, or switch from posters to a list. The player at the top streams [Sweden by C418](https://c418.bandcamp.com/track/sweden) from Bandcamp.
 
-The photography chapter keeps the original `/#light` anchor. Edit `src/photos.ts` to change the sequence, captions and focal points. Store optimized images in `public/lens/`. Focus coordinates range from 0 to 1, measured from the top left. The full-frame button shows the entire image without cropping.
+## Run locally
 
-Run `node lens-test.mjs` with the development server on port 5174, or set `SITE_URL` to its origin.
+Use Node.js 24 and npm. The site runs without a database, API keys or an environment file.
 
-## The Lab
+```sh
+git clone https://github.com/astrospectrum/portfolio.git
+cd portfolio
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
+```
 
-Open `/lab` to explore the eight browser-based experiments. The arrow keys cycle through them, 1–8 select directly and F hides the interface. Each scene has a shareable URL fragment such as `/lab#solar-atlas`. Controls includes an image export without the interface.
+Open [the portfolio](http://127.0.0.1:5174/), [the Lab](http://127.0.0.1:5174/lab) or [the Shelf](http://127.0.0.1:5174/shelf). To replay the sunset and sound prompt during the same session, open [/?intro](http://127.0.0.1:5174/?intro).
 
-The renderer uses WebGL 2. Browsers without it show local previews from `public/lab/`. Reduced-motion preferences start the scenes paused. ASCII Mirror uses the camera only after a button press and permission. It needs HTTPS or localhost. Frames are processed in the browser.
+### Lab controls
+
+| Key | Action |
+| --- | --- |
+| `←` / `→` | Previous or next experiment |
+| `1`–`8` | Jump to an experiment |
+| `Space` | Pause or resume |
+| `F` | Hide or show the interface |
+| `Esc` | Leave focus mode |
+
+The Controls panel can export a PNG without the interface. Live scenes use WebGL 2. Browsers without it show still previews, and reduced-motion settings start scenes paused. **ASCII Mirror** works with a sculpture by default. Its optional camera mode requires permission and HTTPS or localhost. Frames stay in the browser.
+
+## How the site works
+
+[Vite](vite.config.ts) builds separate HTML pages for the portfolio, Lab, Shelf and [404 page](404.html). TypeScript handles interaction, GSAP drives transitions, and the WebGL shaders render the landscapes and experiments.
+
+The Shelf keeps my ratings separate from title metadata. [The API](api/shelf.js) serves [details.json](src/details.json) at `/api/shelf` via `GET` or `HEAD`. Development and preview use the same handler as Vercel. If the request fails, [the viewer](src/posters.ts) loads a bundled copy.
+
+### Updating the content
+
+| Change | Where to edit |
+| --- | --- |
+| Bio, portraits and contact links | [index.html](index.html) and [public/](public/) |
+| Photo order, captions, alt text and crop focus | [src/photos.ts](src/photos.ts) and [public/lens/](public/lens/) |
+| Lab scenes, controls and rendering | [scenes.ts](src/lab/scenes.ts), [main.ts](src/lab/main.ts) and [engine.ts](src/lab/engine.ts) |
+| Shelf categories, titles, ratings and notes | [src/collection.ts](src/collection.ts) |
+| Release years, descriptions and trailer IDs | [src/details.json](src/details.json) |
+
+For a **photograph**, set `focus` to a pair of coordinates measured from the top left. For example, `[0.62, 0.52]` keeps the crop centered just to the right of the image midpoint.
+
+For a **Shelf entry**, use the exact same title in the collection and details file. For example, `Death Note` maps to `death-note.webp` in [posters](public/posters/) and [backdrops](public/backdrops/). Record artwork credits in [POSTERS.md](POSTERS.md).
+
+## Verify and deploy
+
+With the dev server running on port 5174, run these checks in a second terminal. The browser tests use Playwright with Google Chrome installed.
+
+```sh
+node navigation-test.mjs
+node portrait-test.mjs
+node lens-test.mjs
+node grid-test.mjs
+node lab-test.mjs
+```
+
+For a production preview, run the type check and build first.
+
+```sh
+npm run build
+npm run preview
+```
+
+To check the three main routes and the Shelf API against that preview, set `SITE_URL` to the origin Vite prints, without a trailing slash. The PowerShell example below uses the default preview port.
+
+```powershell
+$env:SITE_URL = "http://localhost:4173"
+node server-test.mjs
+```
+
+Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and maps `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf API as a Node.js function.
+
+---
+
+[AstroSpectrum](https://astrospectrum.uz/) · [Telegram](https://t.me/astro_spectrum) · [LinkedIn](https://www.linkedin.com/in/astrospectrum/)
