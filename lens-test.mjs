@@ -76,11 +76,11 @@ try {
     }
     await p.evaluate(() =>
       document
-        .querySelector(".manifesto")
+        .querySelector("#about")
         .scrollIntoView({ behavior: "instant", block: "center" }),
     );
     await p.waitForTimeout(500);
-    await p.screenshot({ path: "/tmp/manifesto-" + width + ".png" });
+    await p.screenshot({ path: "/tmp/about-after-gallery-" + width + ".png" });
     await p.close();
     console.log(width, "passed");
   }

@@ -162,9 +162,6 @@ if (!reduced) {
       );
       title.style.translate = (p - 1) * 9 + "vw 0";
       title.style.opacity = String(p);
-      const label = chapter.querySelector<HTMLElement>(".label")!;
-      label.style.clipPath =
-        "inset(0 " + (1 - ease((h - bounds.top) / (h * 0.46))) * 100 + "% 0 0)";
     }
   }
   compose();
@@ -237,4 +234,4 @@ if (!reduced)
       console.warn("Using static hero fallback", error);
     });
 
-portraits(reduced);
+portraits();

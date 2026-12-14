@@ -1,7 +1,6 @@
 import { program } from "./webgl";
 import gsap from "gsap";
 import fragment from "./scene.frag?raw";
-import vertices from "./particles.vert?raw";
 
 const get = (s: string) => document.querySelector<HTMLElement>(s)!;
 
@@ -25,14 +24,6 @@ export async function cinema(
   void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,
     fragment,
   );
-  const points = program(
-    gl,
-    vertices,
-    `#version 300 es
-  precision highp float;
-  in vec4 tint;out vec4 pixel;
-  void main(){pixel=vec4(tint.rgb,tint.a*(1.-smoothstep(.24,.51,length(gl_PointCoord-.5))));}`,
-  );
   await Promise.all(images.map((img) => img.decode()));
   images.forEach((img, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
@@ -44,9 +35,8 @@ export async function cinema(
   });
   const home = get("#home"),
     land = get(".landscape"),
-    light = get(".manifesto"),
-    footer = get("footer"),
-    orbit = get(".orbit");
+    about = get("#about"),
+    footer = get("footer");
   const mouse = { x: 0.5, y: 0.5 },
     target = { ...mouse };
   const exposure = { from: current(), to: current(), mix: 1, reverse: 0 };
@@ -70,35 +60,7 @@ export async function cinema(
   document.body.classList.add("cinematic");
   const opening = document.querySelector<HTMLDialogElement>("#opening");
   let previous = 0,
-    scale = 1,
     request = 0;
-  function field(node: HTMLElement, time: number) {
-    const r = node.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
-    const w = Math.round(r.width * scale),
-      h = Math.round(r.height * scale);
-    const left = Math.round(r.x * scale),
-      bottom = Math.round((innerHeight - r.bottom) * scale);
-    gpu.viewport(left, bottom, w, h);
-    gpu.enable(gpu.SCISSOR_TEST);
-    gpu.scissor(left, bottom, w, h);
-    points.use();
-    const u = points.u;
-    gpu.uniform1f(u("time"), time);
-    gpu.uniform1f(u("density"), Math.max(1, scale));
-    const position = (innerHeight - r.top) / (innerHeight + r.height);
-    gpu.uniform1f(u("progress"), position);
-    gpu.uniform2f(
-      u("cursor"),
-      (mouse.x * innerWidth - r.x) / r.width,
-      (mouse.y * innerHeight - r.y) / r.height,
-    );
-    gpu.enable(gpu.BLEND);
-    gpu.blendFunc(gpu.SRC_ALPHA, gpu.ONE_MINUS_SRC_ALPHA);
-    gpu.drawArrays(gpu.POINTS, 0, 640 * 96);
-    gpu.disable(gpu.BLEND);
-    gpu.disable(gpu.SCISSOR_TEST);
-  }
   let lastLayout = "";
   function render(now: number) {
     request = requestAnimationFrame(render);
@@ -110,7 +72,7 @@ export async function cinema(
     mouse.y += (target.y - mouse.y) * 0.1;
     const w = document.documentElement.clientWidth,
       h = innerHeight;
-    scale = Math.min(devicePixelRatio, 1.75, Math.sqrt(2400000 / (w * h)));
+    const scale = Math.min(devicePixelRatio, 1.75, Math.sqrt(2400000 / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
     if (canvas.width !== width || canvas.height !== height) {
@@ -118,21 +80,11 @@ export async function cinema(
       canvas.height = height;
     }
     const homeHeight = home.offsetHeight;
-    const dawn = light.getBoundingClientRect().top;
+    const dawn = about.getBoundingClientRect().top;
     const dusk = footer.getBoundingClientRect().top;
     const layout = [width, height, scrollY, dawn, dusk].join("/");
-    const inView = (element: HTMLElement) => {
-      const box = element.getBoundingClientRect();
-      return box.top < h && box.bottom > 0;
-    };
     // Idle on static stretches of the page.
-    if (
-      layout === lastLayout &&
-      scrollY >= homeHeight &&
-      dusk > h &&
-      !inView(orbit)
-    )
-      return;
+    if (layout === lastLayout && scrollY >= homeHeight && dusk > h) return;
     lastLayout = layout;
     gpu.viewport(0, 0, width, height);
     scene.use();
@@ -164,7 +116,6 @@ export async function cinema(
       exposure.reverse,
     );
     gpu.drawArrays(gpu.TRIANGLES, 0, 3);
-    field(orbit, time);
   }
   canvas.addEventListener("webglcontextlost", () => {
     cancelAnimationFrame(request);

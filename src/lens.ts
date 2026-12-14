@@ -211,7 +211,6 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
     return;
   }
   track.style.height = "calc(" + (100 + Math.max(0, count - 1) * 68) + "svh)";
-  const lines = document.querySelectorAll<HTMLElement>(".manifesto p span");
   function update() {
     const rect = track.getBoundingClientRect();
     const h = stage.offsetHeight;
@@ -227,18 +226,6 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
       stage.style.setProperty("--details", String(Math.max(0, 1 - exit * 2.6)));
       holder.style.transform = "scale(" + (1 + 0.16 * (entry + exit)) + ")";
       stage.style.clipPath = "inset(0 " + entry * entry * 10 + "% 0)";
-    }
-    for (const line of lines) {
-      const t = Math.max(
-        0,
-        Math.min(
-          1,
-          (innerHeight * 0.91 - line.getBoundingClientRect().top) /
-            (innerHeight * 0.28),
-        ),
-      );
-      line.style.opacity = String(0.18 + 0.82 * t);
-      line.style.transform = "translateY(" + (1 - t) * 0.26 + "em)";
     }
   }
   update();

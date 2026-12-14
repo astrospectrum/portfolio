@@ -70,19 +70,13 @@
   grid-column: 1/-1;
   align-self: start;
 }
-.lens-heading .micro,
 .lens-caption .micro {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.lens-heading i {
-  width: 7px;
-  height: 7px;
-  background: var(--orange);
-}
 #lens-heading {
-  font-size: min(8.65vw, 14svh);
+  font-size: clamp(38px, 5vw, 88px);
   margin: 0.24em 0 0 -0.055em;
 }
 .lens-caption > *,
@@ -156,38 +150,16 @@
 .proofs button:hover img {
   opacity: 1;
 }
-.manifesto {
-  position: relative;
-  text-align: center;
-  padding: clamp(80px, 12vw, 220px) var(--pad) 6vw;
-  background: var(--paper);
-  color: var(--ink);
+.lens-heading a {
+  min-height: 44px;
+  font-size: clamp(14px, 1.2vw, 19px);
 }
-.cinematic .manifesto {
-  background: transparent;
+.lens-heading a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.manifesto p {
-  margin: 0 auto 1em;
-  font-size: clamp(32px, 5vw, 110px);
-  font-weight: 440;
-  line-height: 1.09;
-  letter-spacing: -0.065em;
-}
-.manifesto p span {
-  display: block;
-  text-wrap: balance;
-}
-.manifesto a {
-  min-height: 46px;
-  border-bottom: 1px solid;
-  letter-spacing: -0.025em;
-}
-.manifesto a svg {
-  rotate: -45deg;
-  transition: translate 0.4s;
-}
-.manifesto a:hover svg {
-  translate: 3px -3px;
+.lens-heading:focus-within {
+  opacity: 1;
 }
 @media (max-width: 760px), (max-aspect-ratio: 1/1) {
   .viewfinder {
@@ -196,7 +168,7 @@
     padding-block: max(84px, 12svh) max(24px, env(safe-area-inset-bottom), 4svh);
   }
   #lens-heading {
-    font-size: min(12.8vw, 10svh);
+    font-size: min(10vw, 8svh);
     margin-top: 0.32em;
   }
   .lens-controls {
@@ -220,10 +192,6 @@
   .lens-caption h3 {
     font-size: clamp(36px, 10vw, 65px);
   }
-  .manifesto p {
-    font-size: 7.2vw;
-    line-height: 1.15;
-  }
 }
 @media (max-height: 510px) and (orientation: landscape) {
   .viewfinder {
@@ -232,7 +200,7 @@
     grid-template-rows: 1fr auto;
   }
   #lens-heading {
-    font-size: 12svh;
+    font-size: 9svh;
   }
   .lens-caption h3 {
     font-size: 28px;

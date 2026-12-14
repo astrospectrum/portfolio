@@ -19,7 +19,7 @@ Import this directory as one Vercel project, or run the Vercel CLI from the root
 - Store artwork in `public/posters/` and `public/backdrops/`.
 - The dev and preview middleware in `vite.config.ts` uses the same API handler as Vercel.
 
-## Through My Lens
+## Photography
 
 The photography chapter keeps the original `/#light` anchor. Edit `src/photos.ts` to change the sequence, captions and focal points. Store optimized images in `public/lens/`. Focus coordinates range from 0 to 1, measured from the top left. The full-frame button shows the entire image without cropping.
 

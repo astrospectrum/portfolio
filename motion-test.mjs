@@ -21,7 +21,7 @@ try {
     [1, "#home", 0.51],
     [2, "#light", -0.47],
     [3, ".viewfinder", -0.11],
-    [4, ".orbit", -0.24],
+    [4, "#about", -0.48],
     [5, "#contact", 0],
     [6, "#home", 0],
     [7, ".viewfinder", -0.19],

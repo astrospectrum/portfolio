@@ -128,21 +128,6 @@ html:has(#opening[open]) {
     opacity: 0.28;
   }
 }
-#film-title {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  top: 30%;
-  translate: 0 -50%;
-  font-weight: 400;
-  letter-spacing: -0.068em;
-  font-size: min(7.5vw, 13vh);
-  line-height: 0.96;
-}
-#film-title span {
-  white-space: nowrap;
-}
 .listen {
   position: absolute;
   top: 78%;
@@ -158,21 +143,6 @@ html:has(#opening[open]) {
   stroke-linecap: round;
   stroke-width: 1.65;
   fill: none;
-}
-#opening .headset {
-  width: 19px;
-  height: 19px;
-}
-#opening #headphones {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font:
-    400 clamp(13px, 1vw, 17px)/1.45 Inter,
-    sans-serif;
-  color: #c1b9b3;
-  letter-spacing: -0.015em;
-  margin: 0 0 20px;
 }
 #opening form {
   display: flex;
@@ -232,13 +202,6 @@ html:has(#opening[open]) {
   }
 }
 @media (max-aspect-ratio: 1/1) {
-  #film-title {
-    font-size: min(14vw, 11vh);
-    top: 28%;
-  }
-  #film-title span {
-    display: block;
-  }
   .sunrise {
     width: min(34vw, 20vh);
   }
@@ -246,9 +209,6 @@ html:has(#opening[open]) {
 @media (max-height: 480px) {
   #opening .film {
     min-height: 320px;
-  }
-  #opening #headphones {
-    margin-bottom: 10px;
   }
   .listen {
     top: 80%;

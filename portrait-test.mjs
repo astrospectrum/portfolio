@@ -21,7 +21,7 @@ try {
     p.on("console", (msg) => {
       if (["warning", "error"].includes(msg.type())) console.log(msg.text());
     });
-    await p.goto("http://127.0.0.1:5174/");
+    await p.goto(process.env.SITE_URL || "http://127.0.0.1:5174/");
     await p.click("#opening [value=off]");
     await p.waitForSelector("#opening", { state: "hidden" });
     await p.evaluate(() => document.fonts.ready);
@@ -29,14 +29,23 @@ try {
     await p.evaluate(() =>
       document.querySelector("#about").scrollIntoView({ behavior: "instant" }),
     );
-    const canvas = p.locator(".portrait-frame canvas");
-    if (width !== 320) {
-      await canvas.waitFor({ state: "visible", timeout: 5000 });
-      await p.waitForTimeout(820);
-      await p.screenshot({ path: "/tmp/reveal" + width + ".png" });
-      await canvas.waitFor({ state: "hidden" });
+    const img = p.locator(".portrait-frame img:not([hidden])");
+    async function checkPhoto(n) {
+      await p.waitForFunction(
+        (n) =>
+          document.querySelector("figcaption span").textContent ===
+          "Frame 0" + n + " / 05",
+        n,
+      );
+      await img.evaluate((el) => el.decode());
+      assert.equal(await p.locator(".portrait-frame canvas").count(), 0);
+      assert.equal(
+        await img.evaluate((el) => getComputedStyle(el).filter),
+        "none",
+      );
+      assert(await img.isVisible());
     }
-    await p.screenshot({ path: "/tmp/about" + width + ".png" });
+    await checkPhoto(1);
     if (width < 600) {
       const box = await p.locator(".portrait-frame").boundingBox();
       const session = await p.context().newCDPSession(p);
@@ -50,36 +59,17 @@ try {
           touchPoints: x ? [{ x, y: box.y + 80 }] : [],
         });
     } else await p.click('[aria-label="Next portrait"]');
-    await p.waitForTimeout(1800);
-    console.log(width, await p.textContent("figcaption span"));
-    assert.match(await p.textContent("figcaption span"), /02/);
-    await p.click('[aria-label="Next portrait"]');
-    await p.waitForTimeout(1800);
-    assert.match(await p.textContent("figcaption span"), /03/);
-    await p.screenshot({ path: "/tmp/lake" + width + ".png" });
-    assert.equal(await p.locator(".portrait-color").count(), 0);
-    await p.locator(".portrait-frame").hover();
-    await p.waitForTimeout(450);
-    assert.equal(await canvas.isVisible(), false);
-    for (const n of [4, 5, 1]) {
+    await checkPhoto(2);
+    for (const n of [3, 4, 5, 1]) {
       await p.click('[aria-label="Next portrait"]');
-      await p.waitForFunction(
-        (n) =>
-          document.querySelector("figcaption span").textContent ===
-          "Frame 0" + n + " / 05",
-        n,
-      );
-      await canvas.waitFor({ state: "hidden" });
-      const img = p.locator(".portrait-frame img:not([hidden])");
-      assert.equal(
-        await img.evaluate((el) => getComputedStyle(el).filter),
-        "none",
-      );
-      if (n !== 1)
-        await p
-          .locator(".portraits")
-          .screenshot({ path: "/tmp/photo" + n + "-" + width + ".png" });
+      await checkPhoto(n);
     }
+    await p.click('[aria-label="Previous portrait"]');
+    await checkPhoto(5);
+    await p.keyboard.press("ArrowRight");
+    await checkPhoto(1);
+    assert.equal(await p.locator(".portrait-color").count(), 0);
+    console.log(width, "passed");
     assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
     assert.deepEqual(errors, []);
     await p.close();

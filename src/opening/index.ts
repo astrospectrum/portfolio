@@ -84,7 +84,7 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
     }
     const ease = "cubic-bezier(.65,0,.2,1)";
     for (const el of opening.querySelectorAll(
-      ".listen,#film-title,.film-header",
+      ".listen,.film-header",
     )) {
       el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(1.08)" }], {
         duration: 360,

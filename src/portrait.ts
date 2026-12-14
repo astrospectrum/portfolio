@@ -1,128 +1,11 @@
-import gsap from "gsap";
-import shader from "./portrait.glsl?raw";
-import { program } from "./webgl";
-
-function renderer(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl2", {
-    alpha: false,
-    depth: false,
-    antialias: false,
-  });
-  if (!gl) return;
-  const image = program(
-    gl,
-    `#version 300 es
- out vec2 uv;
- void main(){
-   vec2 p=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
-   uv=vec2(p.x,1.-p.y);
-   gl_Position=vec4(p*2.-1.,0.,1.);
- }`,
-    "#version 300 es\n" + shader,
-  );
-  const particles = program(
-    gl,
-    "#version 300 es\n#define PARTICLES\n" + shader,
-    `#version 300 es
- precision highp float;
- in vec4 tint;
- out vec4 color;
- void main(){color=vec4(tint.rgb,tint.a*(1.-smoothstep(.18,.5,length(gl_PointCoord-.5))));}`,
-  );
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-  let current: HTMLImageElement | undefined;
-  return (
-    photo: HTMLImageElement,
-    progress: number,
-    direction: number,
-  ) => {
-    if (photo !== current) {
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        photo,
-      );
-      current = photo;
-    }
-    const frame = canvas.parentElement!;
-    const scale = Math.min(
-      devicePixelRatio,
-      2,
-      Math.sqrt(1300000 / (frame.clientWidth * frame.clientHeight)),
-    );
-    const w = Math.round(frame.clientWidth * scale),
-      h = Math.round(frame.clientHeight * scale);
-    if (!w || !h) return;
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-      gl.viewport(0, 0, w, h);
-    }
-    const ratio = w / h / (photo.naturalWidth / photo.naturalHeight);
-    const step = Math.max(2, Math.sqrt((w * h) / 115000));
-    const cols = Math.floor(w / step),
-      rows = Math.floor(h / step);
-    for (const pass of [image, particles]) {
-      pass.use();
-      gl.uniform2f(pass.u("crop"), Math.min(1, ratio), Math.min(1, 1 / ratio));
-      gl.uniform1f(pass.u("focusX"), Number(photo.dataset.focus ?? 0.5));
-      gl.uniform1f(pass.u("progress"), progress);
-      gl.uniform1f(pass.u("direction"), direction);
-      if (pass === image) gl.drawArrays(gl.TRIANGLES, 0, 3);
-      else {
-        gl.uniform2f(pass.u("grid"), cols, rows);
-        gl.uniform1f(pass.u("size"), step * 0.86);
-        gl.uniform1f(pass.u("clock"), performance.now() / 1000);
-        gl.enable(gl.BLEND);
-        gl.drawArrays(gl.POINTS, 0, cols * rows);
-        gl.disable(gl.BLEND);
-      }
-    }
-  };
-}
-
-export function portraits(reduced: boolean) {
+export function portraits() {
   const gallery = document.querySelector<HTMLElement>(".portraits")!;
   const area = gallery.querySelector<HTMLElement>(".portrait-frame")!;
   const photos = Array.from(area.querySelectorAll("img"));
-  const canvas = area.querySelector("canvas")!;
   const label = gallery.querySelector("figcaption span")!;
-  const state = { progress: 0 };
-  for (const photo of photos) {
-    if (photo.dataset.focus)
-      photo.style.objectPosition =
-        Number(photo.dataset.focus) * 100 + "% center";
-  }
-  let draw: ReturnType<typeof renderer>,
-    index = 0,
-    wanted = 0,
-    direction = 1,
-    visible = false;
-  function paint() {
-    if (!draw || !visible) return;
-    if (state.progress === 1) {
-      canvas.hidden = true;
-      return;
-    }
-    draw(photos[index], state.progress, direction);
-    canvas.hidden = false;
-  }
-  function develop(duration: number) {
-    gsap.to(state, {
-      progress: 1,
-      duration,
-      ease: "power2.inOut",
-      onUpdate: paint,
-      overwrite: true,
-    });
-  }
+  let index = 0;
+  let wanted = 0;
+
   function show(i: number) {
     photos[index].hidden = true;
     index = i;
@@ -144,24 +27,7 @@ export function portraits(reduced: boolean) {
       if (next === wanted) wanted = index;
       return;
     }
-    if (next !== wanted) return;
-    if (!draw || !visible) {
-      show(next);
-      return;
-    }
-    direction = step;
-    gsap.to(state, {
-      progress: 0,
-      duration: 0.45,
-      overwrite: true,
-      ease: "power2.in",
-      onUpdate: paint,
-      onComplete: () => {
-        show(next);
-        direction = -step;
-        develop(0.94);
-      },
-    });
+    if (next === wanted) show(next);
   }
   gallery
     .querySelectorAll<HTMLButtonElement>("button.circle")
@@ -184,43 +50,4 @@ export function portraits(reduced: boolean) {
       advance(dx > 0 ? -1 : 1);
     start = undefined;
   };
-  if (reduced) return;
-  area.classList.add("developing");
-  // Allocate the second GL context only when About is reached.
-  const observer = new IntersectionObserver(
-    async ([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= 0.16;
-      if (!visible) {
-        canvas.hidden = true;
-        return;
-      }
-      if (draw) {
-        paint();
-        return;
-      }
-      try {
-        await photos[index].decode();
-        if (!visible || draw) return;
-        draw = renderer(canvas);
-        if (draw) {
-          paint();
-          develop(1.95);
-        }
-        area.classList.remove("developing");
-      } catch (error) {
-        area.classList.remove("developing");
-        console.warn("Using static portrait", error);
-        canvas.hidden = true;
-      }
-    },
-    { threshold: 0.16 },
-  );
-  observer.observe(area);
-  canvas.addEventListener("webglcontextlost", () => {
-    draw = undefined;
-    area.classList.remove("developing");
-    canvas.hidden = true;
-    observer.disconnect();
-  });
-  new ResizeObserver(paint).observe(area);
 }

@@ -58,7 +58,6 @@ function span(text: string, style = "") {
   el.textContent = text;
   return el;
 }
-document.querySelector("#total")!.textContent = items.length + " titles";
 for (const name of ["All", ...Object.keys(collection)]) {
   const button = document.createElement("button");
   button.value = name;
