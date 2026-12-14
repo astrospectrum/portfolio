@@ -29,6 +29,19 @@ try {
   for (const name of ["ryuk", "matrix", "wuwa", "sardor", "sudo"]) {
     await p.keyboard.type(name);
     await p.waitForSelector('[data-secret="' + name + '"][open]');
+    if (name === "ryuk") {
+      await p.waitForFunction(
+        () =>
+          document.querySelector('[data-secret="ryuk"] canvas')?.width ===
+          innerWidth,
+      );
+      const loaded = await p.evaluate(() =>
+        performance
+          .getEntriesByType("resource")
+          .some((e) => e.name.includes("ryuk") && e.name.endsWith(".png")),
+      );
+      assert.ok(loaded);
+    }
     if (name === "sudo") {
       const run = async (c) => {
         await p.fill("#prompt", c);

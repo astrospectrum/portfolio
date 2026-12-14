@@ -1,4 +1,4 @@
-import { visitor } from "./visitor";
+import { appleRadius, visitor } from "./visitor";
 type Brush = CanvasRenderingContext2D;
 type Draw = (
   t: number,
@@ -109,20 +109,20 @@ function makeFruit() {
   c.stroke(new Path2D("M16 -161 Q53 -188 110 -200"));
   return fruit;
 }
-export function apple(c: Brush, tone: Tone): Draw {
+export function apple(c: Brush, tone: Tone, sprite: HTMLImageElement): Draw {
   const fruit = makeFruit();
-  const collect = visitor(c, fruit, tone);
+  const collect = visitor(c, fruit, tone, sprite);
   let hit = -1;
   return (t, w, h) => {
-    const scale = min(1.65, w / 510, h / 480);
-    const r = 43 * scale,
-      ground = h - 34 * scale,
+    const scale = min(0.69, w / 1290, h / 1860);
+    const r = appleRadius * scale,
+      ground = h - 103 * scale,
       floor = ground - 0.89 * r;
-    const rest = w * 0.5 - 88 * scale;
+    const rest = w * 0.5 - 360 * scale;
     if (t >= 1.65) {
       c.translate(rest, ground);
       c.scale(scale, scale);
-      collect(t, (w - rest) / scale);
+      collect(t);
       return;
     }
     const g = (2 * (floor + r * 2)) / (0.94 * 0.94);

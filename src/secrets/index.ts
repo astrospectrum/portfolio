@@ -1,8 +1,9 @@
+import ryukUrl from "./ryuk.png";
 import "./secrets.css";
 import { apple, rain, resonance } from "./visuals";
 type Tone = (hz: number) => void;
 let dispose = () => {};
-export function reveal(name: string, tone: Tone) {
+export async function reveal(name: string, tone: Tone) {
   dispose();
   const calm =
     matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -64,7 +65,7 @@ export function reveal(name: string, tone: Tone) {
   box.className = "secret-visual";
   box.ariaLabel =
     name === "ryuk"
-      ? "A winged night creature picks up a fallen apple, eats it and flies away"
+      ? "Ryuk rises from a portal, picks up the apple, eats it and disappears."
       : name === "matrix"
         ? "Digital rain"
         : "Resonance";
@@ -82,11 +83,27 @@ export function reveal(name: string, tone: Tone) {
     },
     { signal, capture: true },
   );
-  const effect = name === "ryuk" ? apple : name === "matrix" ? rain : resonance;
+  const sprite = new Image();
+  if (name === "ryuk") {
+    sprite.src = ryukUrl;
+    try {
+      await sprite.decode();
+    } catch {
+      stop();
+      return;
+    }
+    if (signal.aborted) return;
+  }
+  const draw =
+    name === "ryuk"
+      ? apple(ctx, tone, sprite)
+      : name === "matrix"
+        ? rain(ctx, tone)
+        : resonance(ctx, tone);
   const duration = calm
     ? 4
     : name === "ryuk"
-      ? 9.2
+      ? 9.7
       : name === "matrix"
         ? 12
         : 6.4;
@@ -101,7 +118,7 @@ export function reveal(name: string, tone: Tone) {
     },
     { signal, passive: true },
   );
-  const draw = effect(ctx, tone);
+
   let last = -1;
   function tick(now: number) {
     const t = Math.max(0, (now - start) / 1000);
@@ -125,7 +142,7 @@ export function reveal(name: string, tone: Tone) {
     box.style.opacity = calm
       ? "1"
       : String(Math.min(1, t * 8, (duration - t) * 1.5));
-    draw(calm ? (name === "ryuk" ? 4.85 : 2) : t, w, h, pointer);
+    draw(calm ? (name === "ryuk" ? 5.15 : 2) : t, w, h, pointer);
     ctx.restore();
   }
   tick(start);
