@@ -9,6 +9,8 @@ async function check(base) {
     ["/", "Between Code"],
     ["/lab","The Lab"],
     ["/shelf", "The Shelf"],
+    ["/projects", "Projects"],
+    ["/credentials", "Credentials"],
   ]) {
     const page = await fetch(base + path);
     assert.equal(page.status, 200);

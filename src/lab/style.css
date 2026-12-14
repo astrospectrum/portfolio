@@ -342,22 +342,13 @@ dialog {
   background: #131315ed;
   color: inherit;
   border: 1px solid #ffffff2b;
-  backdrop-filter: blur(30px);
+  backdrop-filter: blur(16px);
   border-radius: 22px;
   padding: 30px;
   width: min(94vw, 570px);
   max-width: 96vw;
   max-height: 91dvh;
   overscroll-behavior: contain;
-}
-dialog[open] {
-  animation: open 0.48s var(--ease);
-}
-@keyframes open {
-  from {
-    transform: translateY(28px) scale(0.96);
-    opacity: 0;
-  }
 }
 dialog::backdrop {
   background: #03030566;

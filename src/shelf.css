@@ -1,4 +1,5 @@
 #shelf {
+  --paper: #fff;
   background: var(--paper);
   color: var(--ink);
 }
@@ -126,7 +127,9 @@
   border-bottom: 1px solid #18120c32;
   min-height: clamp(72px, 6vw, 135px);
   padding: 16px 0;
-  animation: enter 0.5s backwards ease-out;
+}
+#shelf .enter-row {
+  animation: enter .34s cubic-bezier(.22,.8,.25,1) backwards;
 }
 @keyframes enter {
   from {
@@ -284,6 +287,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  #trailer[open],
   #viewer[open] {
     animation: fade-up 0.3s ease both;
   }
@@ -348,24 +352,23 @@
   animation: none;
 }
 ::view-transition-old(shelf-results) {
-  animation: leave-shelf 0.32s cubic-bezier(0.45, 0, 0.7, 0.4) both;
+  animation: leave-shelf 0.18s cubic-bezier(0.45, 0, 0.7, 0.4) both;
   mix-blend-mode: normal;
 }
 ::view-transition-new(shelf-results) {
-  animation: show-shelf 0.48s 0.13s cubic-bezier(0.19, 1, 0.22, 1) both;
+  animation: show-shelf 0.28s 0.04s cubic-bezier(0.19, 1, 0.22, 1) both;
   mix-blend-mode: normal;
 }
 @keyframes leave-shelf {
   to {
     opacity: 0;
-    translate: 0 -28px;
-    filter: blur(5px);
+    translate: 0 -10px;
   }
 }
 @keyframes show-shelf {
   from {
     opacity: 0;
-    translate: 0 26px;
+    translate: 0 12px;
   }
 }
 #shelf .columns:has(+ [data-view="grid"]) {
@@ -387,13 +390,6 @@
   padding: 0;
   border: 0;
   min-width: 0;
-  animation: unfold 0.7s cubic-bezier(0.17, 0.79, 0.15, 1) backwards;
-}
-@keyframes unfold {
-  from {
-    opacity: 0;
-    transform: perspective(900px) translateY(32px) rotateX(-9deg) scale(0.95);
-  }
 }
 .tile-art {
   position: relative;
@@ -401,7 +397,7 @@
   place-items: center;
   aspect-ratio: 2/3;
   overflow: hidden;
-  background: #e4dacf;
+  background: #f1f1f1;
   color: #5c554c;
   font-size: 14px;
   box-shadow: 0 6px 14px -9px #140e0b77;
@@ -767,7 +763,6 @@
   display: grid;
   place-items: center;
   background: #050505ef;
-  animation: none;
   touch-action: auto;
 }
 #trailer::backdrop {

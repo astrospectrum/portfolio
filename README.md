@@ -89,7 +89,7 @@ Open [the portfolio](http://127.0.0.1:5174/), [the Lab](http://127.0.0.1:5174/la
 <details>
 <summary><strong>Architecture and content guide</strong></summary>
 
-[Vite](vite.config.ts) builds separate HTML pages for the portfolio, Lab, Shelf and [404 page](404.html). TypeScript handles interaction, GSAP drives transitions, and the WebGL shaders render the landscapes and experiments.
+[Vite](vite.config.ts) builds separate HTML pages for the portfolio, Projects, Credentials, Lab, Shelf and [404 page](404.html). TypeScript handles interaction, GSAP drives transitions, and the WebGL shaders render the landscapes and experiments.
 
 The Shelf keeps my ratings separate from title metadata. [The API](api/shelf.js) serves [details.json](src/details.json) at `/api/shelf` via `GET` or `HEAD`. Development and preview use the same handler as Vercel. If the request fails, [the viewer](src/posters.ts) loads a bundled copy.
 
@@ -97,6 +97,7 @@ The Shelf keeps my ratings separate from title metadata. [The API](api/shelf.js)
 
 | Change | Where to edit |
 | --- | --- |
+| Projects and credentials | [projects/index.html](projects/index.html) and [credentials/index.html](credentials/index.html) |
 | Bio, portraits and contact links | [index.html](index.html) and [public/](public/) |
 | Photo order, captions, alt text and crop focus | [src/photos.ts](src/photos.ts) and [public/lens/](public/lens/) |
 | Lab scenes, controls and rendering | [scenes.ts](src/lab/scenes.ts), [main.ts](src/lab/main.ts) and [engine.ts](src/lab/engine.ts) |
@@ -129,14 +130,14 @@ npm run build
 npm run preview
 ```
 
-To check the three main routes and the Shelf API against that preview, set `SITE_URL` to the origin Vite prints, without a trailing slash. The PowerShell example below uses the default preview port.
+To check the five main routes and the Shelf API against that preview, set `SITE_URL` to the origin Vite prints, without a trailing slash. The PowerShell example below uses the default preview port.
 
 ```powershell
 $env:SITE_URL = "http://localhost:4173"
 node server-test.mjs
 ```
 
-Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and maps `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf API as a Node.js function.
+Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and maps `/projects`, `/credentials`, `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf API as a Node.js function.
 
 </details>
 

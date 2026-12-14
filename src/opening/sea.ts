@@ -19,10 +19,10 @@ export function sea(dialog: HTMLDialogElement, reduced: boolean) {
   }));
   function draw(now: number) {
     if (!reduced) frame = requestAnimationFrame(draw);
-    if (now - previous < 30) return;
+    const follow = 1 - Math.exp(-Math.min(now - previous, 64) / 525);
     previous = now;
     const t = now * 0.00065;
-    offset += (aim - offset) * 0.06;
+    offset += (aim - offset) * follow;
     ctx.clearRect(0, 0, width, height);
     const radius = Math.min(
       width * (width > height ? 0.07 : 0.17),

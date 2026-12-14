@@ -57,6 +57,19 @@ function projector(canvas: HTMLCanvasElement, images: HTMLImageElement[]) {
     gl.uniform2f(u("pointer"), state.x, state.y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+  // Pointer motion and a photo transition can update in the same GSAP tick.
+  let queued = false;
+  function requestDraw() {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      if (!canvas.hidden) draw();
+    });
+  }
+  const motion = { duration: 0.55, ease: "power3.out", onUpdate: requestDraw };
+  const moveX = gsap.quickTo(state, "x", motion);
+  const moveY = gsap.quickTo(state, "y", motion);
   canvas.hidden = false;
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -80,21 +93,16 @@ function projector(canvas: HTMLCanvasElement, images: HTMLImageElement[]) {
       state.phase = 0;
       gsap.to(state, {
         phase: 1,
-        duration: instant ? 0 : 1.12,
+        duration: instant ? 0 : 0.85,
         ease: "power2.inOut",
         overwrite: "auto",
-        onUpdate: draw,
+        onUpdate: requestDraw,
       });
     },
     move(x: number, y: number) {
-      if (!canvas.hidden)
-        gsap.to(state, {
-          x,
-          y,
-          duration: 0.85,
-          overwrite: "auto",
-          onUpdate: draw,
-        });
+      if (canvas.hidden) return;
+      moveX(x);
+      moveY(y);
     },
   };
 }

@@ -59,17 +59,19 @@ export async function cinema(
   document.body.prepend(canvas);
   document.body.classList.add("cinematic");
   const opening = document.querySelector<HTMLDialogElement>("#opening");
+  const menu = get("#navigation");
   let previous = 0,
     request = 0;
   let lastLayout = "";
   function render(now: number) {
     request = requestAnimationFrame(render);
     if (opening?.open && !opening.returnValue) return;
-    if (now - previous < 15 || get("dialog").hasAttribute("open")) return;
+    if (menu.hasAttribute("open")) return;
     const time = now * 0.001;
+    const follow = 1 - Math.exp(-Math.min(now - previous, 64) / 155);
     previous = now;
-    mouse.x += (target.x - mouse.x) * 0.1;
-    mouse.y += (target.y - mouse.y) * 0.1;
+    mouse.x += (target.x - mouse.x) * follow;
+    mouse.y += (target.y - mouse.y) * follow;
     const w = document.documentElement.clientWidth,
       h = innerHeight;
     const scale = Math.min(devicePixelRatio, 1.75, Math.sqrt(2400000 / (w * h)));

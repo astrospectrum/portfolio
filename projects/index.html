@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Projects — Sardor Sunatullayev</title>
+    <meta
+      name="description"
+      content="How I built AstroSpectrum, The Lab and The Shelf."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/work.css" />
+  </head>
+  <body class="work">
+    <header>
+      <a class="brand" href="/"
+        ><img src="/mark.svg" alt="" />Sardor Sunatullayev</a
+      ><a href="/#about">← Portfolio</a>
+    </header>
+    <main>
+      <h1>Projects</h1>
+      <article>
+        <img
+          src="/lens/still-water.webp"
+          alt="Sunlight breaking through the clouds over a mountain lake"
+        />
+        <div>
+          <h2>AstroSpectrum</h2>
+          <p>
+            I built AstroSpectrum to share photographs. Each photo can tell you
+            where I took it, which camera I used and how I set up the shot.
+          </p>
+          <p>
+            I wanted people to be able to submit a photo without publishing it
+            immediately. In the submission flow I built, the server saves the
+            file and records its location, camera settings and review status in
+            PostgreSQL. The gallery only shows approved photos.
+          </p>
+          <small>Next.js · TypeScript · Prisma · PostgreSQL</small>
+          <a href="https://astrospectrum.uz/photos">Browse the gallery ↗</a>
+        </div>
+      </article>
+      <article>
+        <img
+          src="/lab/0.webp"
+          loading="lazy"
+          alt="The glowing accretion disk in Event Horizon"
+        />
+        <div>
+          <h2>The Lab</h2>
+          <p>
+            Eight experiments you can play with in a browser. Drag across Liquid
+            Light to stir the ink, or turn on sound in Resonant Matter to hear
+            the chord change as you move.
+          </p>
+          <p>
+            In Gravity Well, I run the physics in fixed steps of 1/120 of a
+            second. That keeps the particles on consistent paths even when the
+            display slows down.
+          </p>
+          <small>TypeScript · WebGL 2 · Web Audio</small>
+          <a href="/lab">Try the experiments ↗</a>
+        </div>
+      </article>
+      <article>
+        <div class="covers" aria-hidden="true">
+          <img loading="lazy" alt="" src="/posters/death-note.webp" /><img
+            loading="lazy"
+            alt=""
+            src="/posters/tenet.webp"
+          /><img loading="lazy" alt="" src="/posters/big-hero-6.webp" />
+        </div>
+        <div>
+          <h2>The Shelf</h2>
+          <p>
+            My collection of films, shows, anime and games. I can browse by
+            cover or switch to a compact list and jump straight to a rating.
+          </p>
+          <p>
+            I keep my ratings separate from the descriptions and trailers. If
+            the details API is unavailable, the browser loads a copy of the data
+            bundled with the site.
+          </p>
+          <small>TypeScript · Vite · Node.js</small>
+          <a href="/shelf">Explore the collection ↗</a>
+        </div>
+      </article>
+      <div class="next">
+        <a href="/credentials">Credentials →</a
+        ><a href="/#contact">Contact ↗</a>
+      </div>
+    </main>
+  </body>
+</html>

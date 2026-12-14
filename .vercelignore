@@ -1,4 +1,6 @@
 me/
+certificates.docx
+public/*.docx
 dist/
 node_modules/
 *-test.mjs

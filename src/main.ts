@@ -32,17 +32,18 @@ let current = "";
 function updateNavigation() {
   const distance = document.documentElement.scrollHeight - innerHeight;
   const progress = Math.max(0, Math.min(1, scrollY / Math.max(1, distance)));
-  header.classList.toggle(
-    "compact",
-    scrollY > Math.min(100, innerHeight * 0.12),
-  );
-  header.style.setProperty("--remaining", String(1 - progress));
   let id = "home";
   for (const chapter of chapters) {
     if (chapter.getBoundingClientRect().top <= innerHeight * 0.38)
       id = chapter.id;
   }
   if (distance > 0 && scrollY >= distance - 2) id = "contact";
+
+  header.classList.toggle(
+    "compact",
+    scrollY > Math.min(100, innerHeight * 0.12),
+  );
+  header.style.setProperty("--remaining", String(1 - progress));
   if (current === id) return;
   current = id;
   const hash = "#" + id;
@@ -57,21 +58,68 @@ updateNavigation();
 window.addEventListener("scroll", updateNavigation, { passive: true });
 window.addEventListener("resize", updateNavigation);
 new ResizeObserver(updateNavigation).observe(document.body);
-menu.addEventListener("close", () =>
-  menuButton.setAttribute("aria-expanded", "false"),
-);
+
+let menuMotion: Animation | undefined;
+let closing = false;
+
+function menuCircle() {
+  const rect = menuButton.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.hypot(
+    Math.max(x, innerWidth - x),
+    Math.max(y, innerHeight - y),
+  );
+  const circle = (r: number) => `circle(${r}px at ${x}px ${y}px)`;
+  return [circle(0), circle(Math.ceil(radius))];
+}
+
+menu.onclose = () => {
+  if (menu.open) return;
+  menuMotion?.cancel();
+  menuMotion = undefined;
+  closing = false;
+  menuButton.setAttribute("aria-expanded", "false");
+};
 menuButton.onclick = () => {
+  closing = false;
+  menuMotion?.cancel();
+  const clipPath = menuCircle();
   menuButton.setAttribute("aria-expanded", "true");
   menu.showModal();
-  if (!reduced)
-    gsap.fromTo(
-      "nav a",
-      { y: 32, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.55, stagger: 0.05, ease: "power3.out" },
-    );
+  if (reduced) return;
+  menuMotion = menu.animate(
+    { clipPath },
+    {
+      duration: 480,
+      easing: "cubic-bezier(.22,.8,.25,1)",
+    },
+  );
 };
-$("#close").onclick = () => menu.close();
-$("nav").onclick = () => menu.close();
+
+function dismissMenu() {
+  if (closing) return;
+  if (reduced) return menu.close();
+  closing = true;
+  const [end, start] = menuCircle();
+  const currentClip = getComputedStyle(menu).clipPath;
+  menuMotion?.cancel();
+  menuMotion = menu.animate(
+    { clipPath: [currentClip === "none" ? start : currentClip, end] },
+    { duration: 280, easing: "cubic-bezier(.55,0,.75,.4)", fill: "forwards" },
+  );
+  menuMotion.onfinish = () => menu.close();
+}
+menu.oncancel = (event) => {
+  event.preventDefault();
+  dismissMenu();
+};
+$("#close").onclick = dismissMenu;
+$("nav").onclick = (event) => {
+  if (event.target instanceof Element && event.target.closest("a"))
+    menu.close();
+  else dismissMenu();
+};
 
 const plates = Array.from(document.querySelectorAll<HTMLElement>(".plate"));
 const home = $("#home");
@@ -104,13 +152,16 @@ function change(step: number) {
 }
 $(".controls .prev").onclick = () => change(-1);
 $(".controls .next").onclick = () => change(1);
-let start = 0;
+let start: Touch | undefined;
 home.ontouchstart = (e) => {
-  start = e.touches[0].clientX;
+  start = e.touches.length === 1 ? e.touches[0] : undefined;
 };
 home.ontouchend = (e) => {
-  const dx = e.changedTouches[0].clientX - start;
-  if (Math.abs(dx) > 70) change(dx > 0 ? -1 : 1);
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.clientX;
+  const dy = e.changedTouches[0].clientY - start.clientY;
+  if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.4)) change(dx > 0 ? -1 : 1);
+  start = undefined;
 };
 window.addEventListener("keydown", (e) => {
   if (opening.open) return;
@@ -142,15 +193,16 @@ if (!reduced) {
     if (!transition && e.pointerType === "mouse")
       move((0.5 - e.clientX / innerWidth) * 1.8);
   };
-  // Link typography and the camera to the same native scroll position.
+  const intro = $(".intro");
+  const rail = $(".rail");
 
   const ease = (x: number) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
   function compose() {
     const h = innerHeight;
     const exit = Math.min(1, scrollY / home.offsetHeight);
-    $(".intro").style.translate = "0 " + exit * 12 + "vh";
-    $(".intro").style.opacity = String(1 - ease(exit * 1.4));
-    $(".rail").style.opacity = String(1 - ease(exit * 2));
+    intro.style.translate = "0 " + exit * 12 + "vh";
+    intro.style.opacity = String(1 - ease(exit * 1.4));
+    rail.style.opacity = String(1 - ease(exit * 2));
     for (const chapter of chapters) {
       if (chapter.id === "light") continue;
       const bounds = chapter.getBoundingClientRect();

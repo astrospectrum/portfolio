@@ -257,10 +257,23 @@ $("#reset").onclick = () => {
   controls();
 };
 $("#index").onclick = () => {
-  library.showModal();
+  openPanel(library, $("#index"));
   $("#choices [aria-current]").focus();
 };
-$("#tune").onclick = () => panel.showModal();
+function openPanel(modal: HTMLDialogElement, trigger: HTMLElement) {
+  const button = trigger.getBoundingClientRect();
+  modal.showModal();
+  if (reduced) return;
+  const box = modal.getBoundingClientRect();
+  const x = button.left + button.width / 2 - box.left;
+  const y = button.top + button.height / 2 - box.top;
+  modal.style.transformOrigin = `${x}px ${y}px`;
+  modal.animate(
+    { transform: ["scale(.95)", "scale(1)"], opacity: [0, 1] },
+    { duration: 320, easing: "cubic-bezier(.22,.8,.25,1)" },
+  );
+}
+$("#tune").onclick = () => openPanel(panel, $("#tune"));
 for (const modal of [library, panel]) {
   modal.querySelector("button")!.onclick = () => modal.close();
   modal.onclick = (e) => {
@@ -333,10 +346,10 @@ function choose(n: number, initial = false) {
       {
         y: 0,
         opacity: 1,
-        duration: 0.77,
-        delay: initial ? 0 : 0.12,
+        duration: 0.48,
+        delay: initial ? 0 : 0.06,
         ease: "power3.out",
-        stagger: 0.07,
+        stagger: 0.045,
         overwrite: true,
       },
     );
@@ -488,7 +501,6 @@ let previous = performance.now();
 function loop(now: number) {
   requestAnimationFrame(loop);
   const elapsed = (now - previous) / 1000;
-  if (elapsed < 0.014) return;
   previous = now;
   if (
     (opening.open && !opening.returnValue) ||

@@ -66,13 +66,14 @@ for (const name of ["All", ...Object.keys(collection)]) {
     span(String(collection[name]?.length ?? items.length), "micro"),
   );
   button.onclick = () => {
+    if (selected === name) return;
     selected = name;
     showResults();
   };
   filters.append(button);
 }
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-function render() {
+function render(animate = false) {
   for (const b of filters.querySelectorAll("button"))
     b.setAttribute("aria-pressed", String(b.value === selected));
   const q = normalize(search.value);
@@ -118,7 +119,10 @@ function render() {
         span(category, "type micro"),
         score,
       );
-      row.style.animationDelay = Math.min(i, 9) * 24 + "ms";
+      if (animate && !reduced.matches && i < 12) {
+        row.classList.add("enter-row");
+        row.style.animationDelay = i * 14 + "ms";
+      }
       return row;
     }),
   );
@@ -126,7 +130,7 @@ function render() {
 function showResults() {
   const top = tools.parentElement!.getBoundingClientRect().top;
   if (top < 0) window.scrollBy({ top, behavior: "instant" });
-  render();
+  render(document.activeElement !== search);
 }
 search.oninput = order.onchange = showResults;
 
@@ -136,5 +140,7 @@ reset.onclick = () => {
   render();
   search.focus();
 };
-window.addEventListener("pageshow", render);
-render();
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) render();
+});
+render(true);

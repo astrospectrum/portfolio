@@ -391,18 +391,19 @@ dialog {
 body:has(dialog[open]) {
   overflow: hidden;
 }
+#navigation::backdrop { background: transparent; }
 #navigation nav {
   display: grid;
   align-content: center;
   height: 100%;
   padding: var(--pad);
-  font-size: min(9vw, 10.5svh);
+  font-size: min(9vw, 9.2svh);
   letter-spacing: -0.075em;
 }
 #navigation nav a {
   width: fit-content;
   line-height: 1.1;
-  transition: 0.35s;
+  transition: color .22s, translate .32s ease-out;
 }
 #close {
   position: absolute;
@@ -423,7 +424,7 @@ body:has(dialog[open]) {
     color: var(--orange);
   }
   #navigation nav a:hover {
-    transform: translateX(2vw);
+    translate: 1vw 0;
   }
 }
 @media (max-aspect-ratio: 6/5) {
@@ -616,16 +617,11 @@ body:has(dialog[open]) {
   min-height: 68svh;
 }
 @media (prefers-reduced-motion: no-preference) {
-  dialog[open] {
-    animation: openMenu 0.62s cubic-bezier(0.19, 1, 0.22, 1);
+  #navigation[open] nav a {
+    animation: menu-link .36s .1s cubic-bezier(.22,1,.36,1) backwards;
   }
-  @keyframes openMenu {
-    from {
-      clip-path: ellipse(0 0 at 94% 6%);
-    }
-    to {
-      clip-path: ellipse(150% 150% at 94% 6%);
-    }
+  @keyframes menu-link {
+    from { opacity: 0; transform: translateY(14px); }
   }
   .sun {
     animation: spin 36s linear infinite;
@@ -658,9 +654,15 @@ body:has(dialog[open]) {
     min-height: 55svh;
   }
 }
-.shelf-link{width:100%;border-block:1px solid #8887;justify-content:space-between;padding:1em 0;font-size:clamp(18px,1.5vw,32px);line-height:1.55}
+.shelf-link{width:100%;border-top:1px solid #8887;justify-content:space-between;padding:1em 0;font-size:clamp(18px,1.5vw,32px);line-height:1.55}
+.shelf-link:last-child {border-bottom:1px solid #8887}
+.experience h3 {font-size:1.2em; margin:1.8em 0 .7em}
+.bio .split .language {font-size:clamp(15px,1.15vw,20px);color:#5c554f}
+.bio .row,.bio .shelf-link {padding:.75em 0}
 .shelf-link:hover{color:#bd3800}
-@view-transition {navigation:auto}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
 
 .row.project-link { cursor: pointer; }
 .project-link:hover { color: #bd3800; }

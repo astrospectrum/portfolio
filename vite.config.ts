@@ -6,14 +6,17 @@ const appRoutes: Connect.NextHandleFunction = (req, res, next) => {
   if (req.url?.split("?")[0] === "/api/shelf") {
     return shelf(req, res);
   }
-  req.url = req.url?.replace(/^\/(shelf|lab)\/?(?=\?|$)/, "/$1/index.html");
+  req.url = req.url?.replace(
+    /^\/(shelf|lab|projects|credentials)\/?(?=\?|$)/,
+    "/$1/index.html",
+  );
   next();
 };
 
 function missingPage(preview: boolean): Connect.NextHandleFunction {
   return (req, res, next) => {
     if (
-      /^\/(?:(?:lab\/|shelf\/)?index\.html|404\.html)?$/.test(
+      /^\/(?:(?:(?:lab|shelf|projects|credentials)\/)?index\.html|404\.html)?$/.test(
         req.url?.split("?")[0] ?? "",
       ) ||
       !["GET", "HEAD"].includes(req.method ?? "") ||
@@ -53,6 +56,8 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         home: "index.html",
+        projects: "projects/index.html",
+        credentials: "credentials/index.html",
         missing: "404.html",
         shelf: "shelf/index.html",
         lab: "lab/index.html",
