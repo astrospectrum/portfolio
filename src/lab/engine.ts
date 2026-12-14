@@ -321,7 +321,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
     gpu.uniform1i(u("live"), +camera);
     gpu.uniform1i(u("alphabet"), 2);
     gpu.drawArrays(gpu.TRIANGLES, 0, 3);
-    if (n >= 1 && n <= 4) {
+    if ((n >= 1 && n <= 4) || n === 8) {
       use(points);
       if (n === 3) {
         gpu.enableVertexAttribArray(0);
@@ -332,7 +332,9 @@ export function createEngine(canvas: HTMLCanvasElement) {
       gpu.drawArraysInstanced(
         gpu.POINTS,
         0,
-        [0, 146000, 1024 * 88, count, 640 * 168][n],
+        n === 8
+          ? 2048 * (lite ? 32 : 80)
+          : [0, 146000, 1024 * 88, count, 640 * 168][n],
         n === 3 ? 8 : 1,
       );
       gpu.disable(gpu.BLEND);

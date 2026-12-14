@@ -5,7 +5,35 @@ void main(){
  vec3 seed=vec3(hash(vec2(id,4)),hash(vec2(id,20)),hash(vec2(id,12)));
  vec3 q=vec3(0.);
  float size=.0019;
- if(scene==1){
+ if(scene==8){
+  // A (2, odd) torus knot, wrapped in a flowing bundle of smaller helices.
+  float strand=floor(id/2048.);
+  float lane=hash(vec2(strand,23.));
+  float offset=hash(vec2(strand,54.))*2.*PI;
+  float t=(mod(id,2048.)+lane)*2.*PI/2048.+phase*(.16+.13*lane);
+  float bends=3.+2.*floor(knobs.z*3.99);
+  float a=t*2.+phase*.19;
+  float b=t*bends+phase*.42;
+  float twist=offset+5.*t+sin(3.*t-phase*2.)*1.4+phase;
+  float burst=held*.066+pulse*.08;
+  float thread=(.005+knobs.y*.065+burst)*sqrt(lane)*(.65+.35*cos(3.*t+phase));
+  float tube=.123+thread*cos(twist)+.012*sin(b*2.+phase);
+  float r=.246+tube*cos(b);
+  q=vec3(r*cos(a),r*sin(a),tube*sin(b)+thread*sin(twist));
+  q.xy+=thread*vec2(-sin(a),cos(a))*sin(twist);
+  q.xz=spin(.21*sin(phase*.32)+drag.x*4.)*q.xz;
+  q.yz=spin(.29+drag.y*3.+.18*cos(phase*.45))*q.yz;
+  q.xy=spin(-.38)*q.xy;
+  float ribbon=.5+.5*sin(b+offset*.22+phase);
+  vec3 color=mode?mix(vec3(.19,.22,1.),vec3(.2,1.,.83),ribbon):
+    mix(vec3(.77,.022,.17),vec3(1.,.53,.12),ribbon);
+  float glint=pow(.5+.5*cos(8.*t-4.*phase+offset*.21),12.);
+  float depthLight=smoothstep(-.32,.23,q.z);
+  color=mix(color,vec3(1.,.93,.79),glint*.72);
+  tint=vec4(color,(.09+.25*depthLight+.38*glint)*(.68+.55*lane));
+  size=.0018+.0012*depthLight+.0012*glint;
+  if(seed.z>.978){q+=(seed-.5)*.095;tint.a*=.5;size*=1.5;}
+ }else if(scene==1){
   float r=pow(seed.x,1.53)*.64;
   float arm=mod(id,4.)*PI*.5;
   float omega=.105/sqrt(r*r+.009);

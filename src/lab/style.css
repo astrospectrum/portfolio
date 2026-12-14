@@ -703,7 +703,7 @@ input {
     padding-left: 8px;
   }
   .rail {
-    width: calc(100% - 60px);
+    width: calc(100% - 66px);
   }
 }
 @media (min-width: 621px) and (max-width: 840px) {
@@ -807,3 +807,7 @@ input {
 }
 
 #panel .lite-toggle {margin-bottom:12px; min-height:38px}
+
+.unlocked .rail button{min-width:0;flex-shrink:1}
+@media(min-width:851px){.unlocked #choices{grid-template-columns:repeat(3,minmax(0,1fr))}.unlocked #library{width:min(960px,92vw)}.unlocked .thumbnail{aspect-ratio:2.25}}
+@media(max-width:620px){.unlocked .rail button{width:11.11%}.unlocked .rail svg{max-width:94%}}

@@ -2,7 +2,11 @@ import { lite } from "../preferences";
 import { orbits } from "./physics";
 import { opening, setupOpening } from "../opening";
 import { createEngine, state as s } from "./engine";
-import { scenes, symbols, planets } from "./scenes";
+import {
+  scenes as baseScenes,
+  symbols as baseSymbols,
+  planets,
+} from "./scenes";
 import { soundtrack } from "./sound";
 import gsap from "gsap";
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -13,6 +17,16 @@ const library = $<HTMLDialogElement>("#library"),
 const planet = $<HTMLSelectElement>("#planet");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 s.paused = reduced;
+const scenes = [...baseScenes],
+  symbols = [...baseSymbols];
+const ninth = [
+  "Silk Current",
+  "Drag to turn the knot. Press and hold to unravel it.",
+  "A single thread winds twice around a torus and three times through its center. Each filament follows a slightly different path. Change the winding to weave a new knot.",
+  "Flow speed",
+  "Thread spread",
+  "Winding",
+];
 const slug = (n: number) => scenes[n][0].toLowerCase().replaceAll(" ", "-");
 const current = () =>
   Math.max(
@@ -197,8 +211,8 @@ $("#step").onclick = () => {
   dirty = true;
 };
 function updateMode() {
-  mode.hidden = s.scene >= options.length;
-  mode.textContent = options[s.scene] ?? "";
+  mode.hidden = s.scene >= options.length && s.scene !== 8;
+  mode.textContent = s.scene === 8 ? "Cold spectrum" : (options[s.scene] ?? "");
   mode.setAttribute("aria-pressed", String(s.mode));
 }
 mode.onclick = () => {
@@ -253,6 +267,7 @@ function reset() {
 $("#reset").onclick = () => {
   setRate(1);
   s.knobs.fill(0.5);
+  if (s.scene === 8) s.knobs[2] = 0.12;
   reset();
   engine?.change(false);
   controls();
@@ -289,7 +304,7 @@ for (const modal of [library, panel]) {
   };
 }
 const buttons: HTMLButtonElement[] = [];
-scenes.forEach(([title], i) => {
+function addScene([title]: string[], i: number) {
   for (const selector of [".rail", "#choices"]) {
     const button = document.createElement("button");
     button.title = title;
@@ -313,6 +328,24 @@ scenes.forEach(([title], i) => {
     $(selector).append(button);
     buttons.push(button);
   }
+}
+scenes.forEach(addScene);
+function unlock() {
+  if (scenes.length > 8) return;
+  scenes.push(ninth);
+  symbols.push("M16 9C0-5 0 25 16 22S32-5 16 9S13 34 20 26 30 8 16 9Z");
+  presets.push([0.5, 0.5, 0.12]);
+  document.body.classList.add("unlocked");
+  addScene(ninth, 8);
+}
+try {
+  if (localStorage.getItem("lab-nine") === "1") unlock();
+} catch {}
+if (location.hash === "#silk-current") unlock();
+window.addEventListener("lab-unlock", () => {
+  unlock();
+  choose(8);
+  notify("09 unlocked · Silk Current");
 });
 function choose(n: number, initial = false) {
   const id = (n + scenes.length) % scenes.length;
@@ -358,24 +391,19 @@ function choose(n: number, initial = false) {
 }
 $(".prev").onclick = () => choose(s.scene - 1);
 $(".next").onclick = () => choose(s.scene + 1);
-window.onhashchange = () => choose(current());
+window.onhashchange = () => {
+  if (location.hash === "#silk-current") unlock();
+  choose(current());
+};
 choose(current(), true);
 window.addEventListener("keydown", (e) => {
-  if (opening.open) return;
-  if (
-    library.open ||
-    panel.open ||
-    e.target === planet ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.altKey
-  )
-    return;
+  if (document.querySelector("dialog:modal")) return;
+  if (e.target === planet || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "ArrowLeft") choose(s.scene - 1);
   if (e.key === "ArrowRight") choose(s.scene + 1);
   if (e.key === "Escape") focusMode(false);
   if (e.key === "f") focusMode(!!$("#restore").hidden);
-  if (/^[1-8]$/.test(e.key)) choose(+e.key - 1);
+  if (/^[1-9]$/.test(e.key) && +e.key <= scenes.length) choose(+e.key - 1);
   if (
     e.code === "Space" &&
     !(e.target instanceof HTMLButtonElement) &&
@@ -509,6 +537,7 @@ function loop(now: number) {
     !engine ||
     document.hidden ||
     library.open ||
+    document.querySelector("#secret-dialog[open]") ||
     (!dirty && s.paused)
   )
     return;

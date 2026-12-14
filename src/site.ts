@@ -141,6 +141,17 @@ async function openSearch(fromSlash = false) {
       if (e.key === "Enter" && e.target === input) {
         e.preventDefault();
         const command = input.value.trim().toLowerCase();
+        const secret = command.startsWith("/") ? command.slice(1) : "";
+        if (keys.includes(secret) || secret === "↑↑↓↓←→←→ba") {
+          palette.close();
+          document
+            .querySelectorAll<HTMLDialogElement>(
+              "#navigation[open],#panel[open],#library[open]",
+            )
+            .forEach((d) => d.close());
+          hidden(secret === "↑↑↓↓←→←→ba" ? "nine" : secret);
+          return;
+        }
         if (command === "/admin" || (openedBySlash && command === "admin"))
           location.assign("/admin");
         else results.querySelector("a")?.click();
@@ -192,16 +203,76 @@ window.addEventListener(
   { capture: true },
 );
 
-let code = "";
-window.addEventListener("keydown", (e) => {
-  if (
-    e.target instanceof Element &&
-    e.target.closest("textarea,input,select,[contenteditable]")
-  )
+const keys = ["ryuk", "matrix", "sudo", "sardor", "wuwa", "orbit", "light"];
+const sequence = [
+  "ArrowUp",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowLeft",
+  "ArrowRight",
+  "b",
+  "a",
+];
+let code = "",
+  step = 0,
+  lastKey = 0;
+function hidden(name: string) {
+  code = "";
+  step = 0;
+  if (name === "orbit") return location.assign("/lab#solar-atlas");
+  if (name === "light") return location.assign("/?intro");
+  if (name === "nine") {
+    try {
+      localStorage.setItem("lab-nine", "1");
+    } catch {}
+    if (document.querySelector("#stage"))
+      window.dispatchEvent(new Event("lab-unlock"));
+    else location.assign("/lab#silk-current");
     return;
-  if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
-  code = (code + e.key.toLowerCase()).slice(-6);
-  if (code.endsWith("orbit")) location.assign("/lab#solar-atlas");
-  if (code.endsWith("light")) location.assign("/?intro");
+  }
+  void import("./secrets").then(({ reveal }) => reveal(name, note));
+}
+window.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.repeat || e.isComposing || e.key === "Shift") return;
+    if (
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      document.querySelector("dialog:modal") ||
+      (e.target instanceof Element &&
+        e.target.closest("textarea,input,select,[contenteditable]"))
+    ) {
+      step = 0;
+      code = "";
+      return;
+    }
+    const now = performance.now();
+    if (now - lastKey > 2400) {
+      step = 0;
+      code = "";
+    }
+    lastKey = now;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    step = k === sequence[step] ? step + 1 : k === sequence[0] ? 1 : 0;
+    if (step >= 2) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (step === sequence.length) hidden("nine");
+      return;
+    }
+    code = k.length === 1 ? (code + k).slice(-6) : "";
+    const hit = keys.find((word) => code.endsWith(word));
+    if (hit) hidden(hit);
+  },
+  true,
+);
+window.addEventListener("blur", () => {
+  step = 0;
+  code = "";
 });
 export {};

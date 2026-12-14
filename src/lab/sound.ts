@@ -31,7 +31,7 @@ export function soundtrack() {
       const pitch =
         scene === 2
           ? 2 ** (x - 0.5)
-          : [1, 0.75, 1, 0.89, 1.12, 0.67, 1.33, 0.84][scene];
+          : [1, 0.75, 1, 0.89, 1.12, 0.67, 1.33, 0.84, 1.5][scene];
       voices.forEach(({ osc, amp, f }, i) => {
         osc.frequency.setTargetAtTime(f * pitch, audio.currentTime, 0.15);
         amp.gain.setTargetAtTime(
