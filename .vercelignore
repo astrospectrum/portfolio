@@ -1,0 +1,5 @@
+me/
+dist/
+node_modules/
+*-test.mjs
+verify.mjs

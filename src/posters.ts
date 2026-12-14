@@ -1,0 +1,332 @@
+// A static build can still display details if the server is unreachable.
+async function loadDetails(): Promise<typeof import("./details.json")> {
+  try {
+    const response = await fetch("/api/shelf", {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) throw new Error("Shelf API returned " + response.status);
+    const data = await response.json();
+    if (!data || typeof data !== "object" || Array.isArray(data))
+      throw new Error("Invalid shelf response");
+    return data;
+  } catch {
+    return (await import("./details.json")).default;
+  }
+}
+import gsap from "gsap";
+
+type Item = { title: string; category: string; rating?: number };
+const source = (title: string, kind = "posters") =>
+  "/" +
+  kind +
+  "/" +
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") +
+  ".webp";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+export function posters(list: HTMLOListElement) {
+  const floating = document.querySelector<HTMLElement>(".floating-art")!;
+  const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
+  const full = viewer.querySelector<HTMLElement>(".full-art")!;
+  const [close, prev, next] =
+    viewer.querySelectorAll<HTMLButtonElement>(".round");
+  const play = viewer.querySelector<HTMLButtonElement>("#play")!;
+  const trailer = document.querySelector<HTMLDialogElement>("#trailer")!;
+  const screen = trailer.querySelector(".screen")!;
+  const scenery = viewer.querySelector<HTMLElement>(".scenery")!;
+  let info: Record<
+    string,
+    { year: number; genres: string[]; description: string; trailer: string }
+  > = {};
+  loadDetails().then((details) => {
+    info = details;
+    if (viewer.open) updateMetadata(entries[index]);
+  });
+  play.onclick = () => {
+    const title = entries[index].title;
+    const id = info[title].trailer;
+    const player = document.createElement("iframe");
+    player.title = title + " trailer";
+    player.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    player.referrerPolicy = "strict-origin-when-cross-origin";
+    player.src =
+      "https://www.youtube-nocookie.com/embed/" +
+      id +
+      "?autoplay=1&playsinline=1&rel=0";
+    trailer.querySelector("a")!.href = "https://www.youtube.com/watch?v=" + id;
+    screen.replaceChildren(player);
+    trailer.showModal();
+  };
+  trailer.querySelector("button")!.onclick = () => trailer.close();
+  trailer.onclick = (e) => {
+    if (e.target === trailer) trailer.close();
+  };
+  trailer.onclose = () => screen.replaceChildren();
+  viewer.onclose = () => {
+    if (trailer.open) trailer.close();
+  };
+  let sceneId = 0;
+  async function backdrop(title: string, direction: number) {
+    const id = ++sceneId;
+    const img = new Image();
+    img.alt = "";
+    img.src = source(title, "backdrops");
+    try {
+      await img.decode();
+    } catch {
+      if (id === sceneId) scenery.replaceChildren();
+      return;
+    }
+    if (id !== sceneId) return;
+    const last = scenery.lastElementChild;
+    scenery.replaceChildren(img);
+    if (!reduced.matches) {
+      if (last) {
+        scenery.prepend(last);
+        last.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 640,
+          fill: "forwards",
+        }).onfinish = () => last.remove();
+      }
+      img.animate(
+        [
+          {
+            opacity: 0,
+            transform: "scale(1.09) translateX(" + direction * 2 + "%)",
+          },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        { duration: 1100, easing: "cubic-bezier(.18,.76,.2,1)" },
+      );
+    }
+  }
+  let entries: Item[] = [],
+    active = -1,
+    index = 0;
+  const x = gsap.quickTo(floating, "x", { duration: 0.42, ease: "power3.out" });
+  const y = gsap.quickTo(floating, "y", { duration: 0.42, ease: "power3.out" });
+  const tilt = gsap.quickTo(floating, "rotation", {
+    duration: 0.52,
+    ease: "power3.out",
+  });
+  const cache = new Map<string, HTMLImageElement>();
+  function load(title: string) {
+    if (!cache.has(title)) {
+      const img = new Image();
+      img.src = source(title);
+      cache.set(title, img);
+    }
+    return cache.get(title)!;
+  }
+  // Ignore late decodes when the pointer travels quickly across rows.
+  async function reveal(
+    container: HTMLElement,
+    title: string,
+    direction: number,
+  ) {
+    container.dataset.title = title;
+    const img = load(title).cloneNode() as HTMLImageElement;
+    img.alt = title + " cover";
+    try {
+      await img.decode();
+    } catch {
+      if (container.dataset.title === title)
+        container.textContent = "Artwork unavailable";
+      return;
+    }
+    if (container.dataset.title !== title) return;
+    const last = container.lastElementChild;
+    container.replaceChildren(img);
+    if (last && !reduced.matches) {
+      container.prepend(last);
+      last.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 400,
+        fill: "forwards",
+      }).onfinish = () => last.remove();
+    }
+    if (!reduced.matches)
+      img.animate(
+        [
+          {
+            clipPath: direction > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)",
+            transform: "scale(1.16)",
+          },
+          { clipPath: "inset(0)", transform: "scale(1)" },
+        ],
+        { duration: 450, easing: "cubic-bezier(.17,.83,.16,1)" },
+      );
+  }
+  const nearby = new IntersectionObserver(
+    (changes) => {
+      for (const entry of changes)
+        if (entry.isIntersecting) {
+          const title = (entry.target as HTMLElement).dataset.poster;
+          if (title) load(title);
+          nearby.unobserve(entry.target);
+        }
+    },
+    { rootMargin: "300px" },
+  );
+  function hide() {
+    if (active < 0) return;
+    active = -1;
+    floating.dataset.title = "";
+    gsap.to(floating, {
+      autoAlpha: 0,
+      scale: 0.94,
+      duration: reduced.matches ? 0 : 0.19,
+      overwrite: "auto",
+    });
+  }
+  function follow(e: PointerEvent, i: number) {
+    if (e.pointerType === "touch" || viewer.open || innerWidth < 700) return;
+    const w = floating.offsetWidth,
+      h = floating.offsetHeight;
+    const px =
+      e.clientX + w + 52 < innerWidth ? e.clientX + 33 : e.clientX - w - 33;
+    const margin = 12 + w * 0.056;
+    const py = Math.max(
+      margin,
+      Math.min(innerHeight - h - margin, e.clientY - h / 2),
+    );
+    const angle = Math.max(
+      -6,
+      Math.min(6, e.movementY * 0.16 + (px > e.clientX ? 3 : -3)),
+    );
+    if (active === -1 || reduced.matches) {
+      gsap.killTweensOf(floating);
+      gsap.set(floating, {
+        x: px,
+        y: py,
+        rotation: reduced.matches ? 0 : angle,
+      });
+    } else {
+      x(px);
+      y(py);
+      tilt(angle);
+    }
+    if (active === i) return;
+    if (active === -1) floating.replaceChildren();
+    reveal(floating, entries[i].title, i > active ? 1 : -1);
+    active = i;
+    gsap.to(floating, {
+      autoAlpha: 1,
+      scale: 1,
+      duration: reduced.matches ? 0 : 0.25,
+      overwrite: "auto",
+    });
+  }
+  function updateMetadata(item: Item) {
+    const data = info[item.title];
+    viewer.querySelector("#caption")!.textContent = item.title;
+    viewer.querySelector("#subtitle")!.textContent = [item.category, data?.year]
+      .filter(Boolean)
+      .join("   /   ");
+    viewer.querySelector(".genres")!.textContent =
+      data?.genres.join("   ·   ") ?? "";
+    viewer.querySelector(".synopsis")!.textContent = data?.description ?? "";
+    play.hidden = !data?.trailer;
+  }
+  function display(i: number, direction = 1) {
+    index = (i + entries.length) % entries.length;
+    const item = entries[index];
+    if (!viewer.open) {
+      full.replaceChildren();
+      scenery.replaceChildren();
+    }
+    viewer.scrollTop = 0;
+    reveal(full, item.title, direction);
+    backdrop(item.title, direction);
+    updateMetadata(item);
+    viewer.querySelector(".position")!.textContent =
+      String(index + 1).padStart(2, "0") + " / " + entries.length;
+    const rating = viewer.querySelector(".personal strong")!;
+    rating.textContent = item.rating == null ? "Unrated" : String(item.rating);
+    if (item.rating != null) {
+      const outOf = document.createElement("small");
+      outOf.textContent = " / 10";
+      rating.append(outOf);
+    }
+    if (!reduced.matches) {
+      viewer.querySelectorAll<HTMLElement>(".story > *").forEach((el, i) => {
+        el.getAnimations().forEach((a) => a.cancel());
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(14px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          {
+            duration: 480,
+            delay: i * 42,
+            fill: "backwards",
+            easing: "cubic-bezier(.2,.75,.22,1)",
+          },
+        );
+      });
+    }
+    prev.disabled = next.disabled = entries.length < 2;
+    for (const step of [-1, 1])
+      load(entries[(index + step + entries.length) % entries.length].title);
+  }
+  close.onclick = () => viewer.close();
+  viewer.onclick = (e) => {
+    if (e.target === viewer) viewer.close();
+  };
+  prev.onclick = () => display(index - 1, -1);
+  next.onclick = () => display(index + 1);
+  viewer.onkeydown = (e) => {
+    if (e.key === "ArrowLeft") prev.click();
+    if (e.key === "ArrowRight") next.click();
+  };
+  let start: Touch | undefined;
+  viewer.ontouchstart = (e) => {
+    start = e.touches[0];
+  };
+  viewer.ontouchend = (e) => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.clientX;
+    const dy = e.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.4))
+      (dx > 0 ? prev : next).click();
+    start = undefined;
+  };
+  list.onpointerleave = hide;
+  window.addEventListener("blur", hide);
+  window.addEventListener("resize", hide);
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hide();
+  });
+  return {
+    update(data: Item[]) {
+      nearby.disconnect();
+      hide();
+      entries = data;
+    },
+    attach(row: HTMLLIElement, button: HTMLButtonElement, i: number) {
+      row.dataset.poster = entries[i].title;
+      if (list.dataset.view === "grid") {
+        const art = document.createElement("span");
+        art.className = "tile-art";
+        const img = new Image();
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        img.onerror = () => art.replaceChildren("Artwork unavailable");
+        img.src = source(entries[i].title);
+        art.append(img);
+        row.append(art);
+      } else {
+        nearby.observe(row);
+        row.onpointerenter = row.onpointermove = (e) => follow(e, i);
+      }
+      row.onclick = () => {
+        hide();
+        button.focus({ preventScroll: true });
+        display(i);
+        viewer.showModal();
+      };
+    },
+  };
+}

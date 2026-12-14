@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Shelf — Sardor Sunatullayev</title>
+    <meta
+      name="description"
+      content="Sardor’s personal ratings for movies, shows, cartoons and anime, plus favorite games."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/shelf.css" />
+  </head>
+  <body id="shelf">
+    <header>
+      <a href="/" class="brand"
+        ><svg viewBox="0 0 44 38">
+          <path
+            fill="currentColor"
+            d="M14 1h30l-7 10H7zm-8 12h21l10 12H16zm1 14h30l-7 10H0z"
+          /></svg
+        >Sardor Sunatullayev</a
+      >
+      <a href="/#about">← Portfolio</a>
+    </header>
+    <main>
+      <section class="cover">
+        <div class="micro kicker">
+          <span class="sun"></span> Off duty <span class="line"></span>
+          <span id="total"></span>
+        </div>
+        <h1>The <em>Shelf</em></h1>
+        <p>What I watch, what I play, and how I rate it.</p>
+        <div class="discs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </section>
+      <section aria-label="Collection">
+        <div class="tools">
+          <div id="filters" role="group" aria-label="Filter by category"></div>
+          <div class="fields">
+            <label
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+              <input
+                type="search"
+                aria-label="Search titles"
+                placeholder="Search titles"
+            /></label>
+            <select aria-label="Sort titles">
+              <option value="high">Highest rated</option>
+              <option value="low">Lowest rated</option>
+              <option value="name">A–Z</option>
+              <option value="original">List order</option>
+            </select>
+            <div class="views" role="group" aria-label="Collection layout">
+              <button
+                value="list"
+                aria-label="List view"
+                title="List view"
+                aria-pressed="true"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="M1 3h3v2H1zm5 0h13v2H6zM1 9h3v2H1zm5 0h13v2H6zM1 15h3v2H1zm5 0h13v2H6z"
+                  />
+                </svg>
+              </button>
+              <button
+                value="grid"
+                aria-label="Poster grid view"
+                title="Poster grid view"
+                aria-pressed="false"
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="columns micro">
+          <span>#</span><span role="status" id="matches"></span
+          ><span class="type">Category</span><span>My rating</span>
+        </div>
+        <ol></ol>
+        <div class="floating-art" aria-hidden="true"></div>
+        <dialog id="viewer" aria-labelledby="caption">
+          <div class="scenery" aria-hidden="true"></div>
+          <div class="detail-bar">
+            <span class="kicker micro"><span class="sun"></span>The Shelf</span>
+            <button class="dismiss round" aria-label="Close details" autofocus>
+              ×
+            </button>
+          </div>
+          <div class="feature">
+            <div class="full-art"></div>
+            <div class="story" aria-live="polite">
+              <div class="micro" id="subtitle"></div>
+              <h2 id="caption"></h2>
+              <div class="genres"></div>
+              <p class="synopsis"></p>
+              <div class="watch">
+                <button id="play">
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 1L15 8 3 15Z" /></svg
+                  >Watch trailer
+                </button>
+                <div class="personal">
+                  <span class="micro">My rating</span><strong></strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="viewer-controls">
+            <button class="round" aria-label="Previous title">←</button>
+            <span class="position micro"></span>
+            <button class="round" aria-label="Next title">→</button>
+          </div>
+        </dialog>
+        <dialog id="trailer" aria-label="Trailer">
+          <div class="player">
+            <div class="player-bar">
+              <a target="_blank" rel="noopener" class="micro"
+                >Watch on YouTube ↗</a
+              >
+              <button class="round" aria-label="Close trailer" autofocus>
+                ×
+              </button>
+            </div>
+            <div class="screen"></div>
+          </div>
+        </dialog>
+        <button id="reset" hidden>Clear filters ↗</button>
+      </section>
+      <div class="end micro">
+        <a href="/">← Portfolio</a><a href="#shelf">Back to top ↑</a>
+      </div>
+    </main>
+    <script type="module" src="/src/shelf.ts"></script>
+  </body>
+</html>

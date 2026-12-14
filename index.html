@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sardor Sunatullayev — Between Code &amp; Light</title>
+<meta name="description" content="Software engineer and photographer in Tashkent, Uzbekistan. Explore AstroSpectrum, interactive light studies and the work of Sardor Sunatullayev.">
+<link rel="icon" href="/mark.svg"><link rel="preload" href="/ridge.webp" as="image">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8" stroke="currentColor" stroke-width="1.45" fill="none"/></symbol>
+<symbol id="logo" viewBox="0 0 44 38"><path fill="currentColor" d="M14 1h30l-7 10H7zm-8 12h21l10 12H16zm1 14h30l-7 10H0z"/></symbol>
+</defs></svg>
+<header>
+<a href="#home" class="brand"><svg><use href="#logo"/></svg>Sardor Sunatullayev</a>
+<div class="clock micro"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18M3 5h14M3 15h14"/></svg>Tashkent, UZ <time></time></div>
+<div class="actions"><button id="sound" aria-pressed="false"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>Sound <b>off</b></span></button>
+<button id="menu" aria-haspopup="dialog">Menu <span class="bars"></span></button></div>
+</header>
+<dialog aria-label="Navigation"><button id="close">Close ×</button><nav>
+<a href="#home">Index</a><a href="#work">Selected work</a><a href="#light">Light studies</a><a href="#about">About</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
+</nav></dialog>
+<main>
+<section id="home" aria-label="Introduction">
+<div class="landscape">
+<div class="plate"><img src="/ridge.webp" alt="A beam of orange light cuts through a volcanic ridge" fetchpriority="high"><div class="glow"></div></div>
+<div class="plate"><img src="/solar.webp" alt="A vermilion sun behind black dunes"></div>
+<div class="plate"><img src="/mass.webp" alt="A concrete cube suspended above a glowing cliff"></div>
+</div>
+<div class="intro">
+<div class="micro kicker"><span class="sun"></span>Personal Portfolio <span class="line"></span> 2026</div>
+<h1><span>Between</span><span>Code <em>&amp; Light</em></span></h1>
+<p>Software engineer &amp; photographer<br>based in Tashkent, Uzbekistan.</p>
+</div>
+<div class="rail micro">
+<a href="#work"><span class="circle"><svg class="down"><use href="#arrow"/></svg></span>Scroll to explore</a>
+<div class="frames"><span aria-live="polite" id="count">01</span><div class="ticks"></div>03</div>
+<div class="controls"><button class="circle prev" aria-label="Previous landscape"><svg><use href="#arrow"/></svg></button><button class="circle next" aria-label="Next landscape"><svg><use href="#arrow"/></svg></button></div>
+</div>
+</section>
+<section id="work" class="chapter">
+<div class="micro label">01 / Selected work <span>2026</span></div>
+<h2><a class="project-title" href="https://astrospectrum.uz/" target="_blank" rel="noopener">Astro<em>Spectrum</em></a></h2>
+<a class="poster" href="https://astrospectrum.uz/" target="_blank" rel="noopener">
+<img src="/solar.webp" alt="Black sand dunes under an orange sun" loading="lazy">
+<span class="micro">Landscape photography</span><strong>astrospectrum.uz <svg><use href="#arrow"/></svg></strong></a>
+<div class="split"><div class="micro">Creator &amp; full-stack developer</div>
+<div><p>I built AstroSpectrum so landscape photographers could share a frame, find other people’s work and talk about what makes an image worth keeping.</p>
+<details><summary>Identity &amp; access</summary>Photographers can sign in with Google, Telegram or a one-time email code. Role-based permissions separate everyday account features from moderation tools.</details>
+<details><summary>Publishing a photograph</summary>Upload limits encourage a smaller selection of photographs. Automated checks screen submissions for inappropriate content before they reach the public gallery.</details>
+<details><summary>Discovery &amp; critique</summary>Structured metadata makes the gallery searchable. Filters narrow the results, pagination keeps them manageable and five-star ratings sit alongside written feedback.</details></div></div>
+</section>
+<section id="light" class="chapter">
+<div class="micro label">02 / Light studies <span>Interactive</span></div>
+<h2>After<em>image</em></h2>
+<div class="study"><canvas aria-label="Interactive particle reconstruction of the selected landscape"></canvas>
+<button class="circle prev" aria-label="Previous study"><svg><use href="#arrow"/></svg></button><button class="circle next" aria-label="Next study"><svg><use href="#arrow"/></svg></button></div>
+<div class="settings micro"><span id="title" aria-live="polite">01 / Fault line</span><label>Dispersion <input aria-label="Particle dispersion" type="range" min="0" max="100" value="22"></label></div>
+<p class="credit">Three AI-generated landscapes, reconstructed in code. Move across the image to scatter the light.</p>
+</section>
+<div class="orbit" aria-hidden="true"></div>
+<section id="about" class="chapter">
+<div class="micro label">03 / About <span>Tashkent, Uzbekistan</span></div>
+<div class="bio">
+<h2>Sardor<br><em>Sunatullayev</em></h2>
+<figure class="portraits" aria-label="Portraits of Sardor" aria-roledescription="carousel">
+  <div class="portrait-frame">
+    <img src="/sardor-tree.webp" width="1200" height="1600" loading="lazy" alt="Sardor leaning against a tree in a brown jacket">
+    <img src="/sardor-chair.webp" width="640" height="640" loading="lazy" hidden alt="Sardor seated outdoors looking to the side">
+    <img src="/sardor-lake.webp" width="640" height="640" loading="lazy" hidden alt="Sardor looking across a mountain lake">
+    <img src="/sardor-glasses.webp" width="1600" height="1210" loading="lazy" hidden data-focus="0.68" alt="Sardor wearing glasses in a close-up mirror portrait">
+    <img src="/sardor-mirror.webp" width="1600" height="1194" loading="lazy" hidden alt="Sardor making a peace sign in a mirror">
+    <canvas aria-hidden="true" hidden></canvas>
+    <div class="finder" aria-hidden="true"></div>
+  </div>
+  <figcaption>
+    <span class="micro" aria-live="polite">Frame 01 / 05</span>
+    <button class="portrait-color micro" aria-label="Original color" aria-pressed="false">Color</button>
+    <button class="circle" aria-label="Previous portrait"><svg><use href="#arrow"/></svg></button>
+    <button class="circle" aria-label="Next portrait"><svg><use href="#arrow"/></svg></button>
+  </figcaption>
+</figure>
+<div class="split"><div><p>When I photograph a landscape, I’m looking for the moment light changes the shape of a place. When I build software, I’m usually working on the parts you can’t see.</p>
+<p>My focus is backend engineering, from how people sign in to how their images are stored, reviewed and found.</p>
+<div class="row">Unicon Soft <small>Software development</small></div>
+<a class="row project-link" href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum <small>Creator ↗</small></a><a href="/shelf" class="shelf-link">The Shelf <small>What I watch &amp; play ↗</small></a></div></div></div>
+</section>
+</main>
+<footer class="chapter" id="contact">
+<div class="micro label">04 / Contact <span>© 2026 Sardor Sunatullayev</span></div>
+<a href="https://t.me/astro_spectrum" target="_blank" rel="noopener" aria-label="Let’s talk on Telegram"><h2>Let’s <em>talk</em> <svg><use href="#arrow"/></svg></h2></a>
+<div class="contact-links">
+  <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener"><span class="micro">Telegram</span>@astro_spectrum ↗</a>
+  <a href="tel:+998990991112"><span class="micro">Phone</span>+998-99-099-11-12</a>
+  <a href="https://www.linkedin.com/in/astrospectrum/" target="_blank" rel="noopener"><span class="micro">LinkedIn</span>Sardor Sunatullayev ↗</a>
+</div>
+<a class="micro top" href="#home">Back to top ↑</a>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

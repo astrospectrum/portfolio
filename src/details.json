@@ -1,0 +1,1114 @@
+{
+  "Dexter": {
+    "year": 2006,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "By day, Dexter Morgan reads blood patterns for Miami police. At night, he follows a private code that even his detective sister knows nothing about.",
+    "trailer": "YQeUmSD1c3g"
+  },
+  "Oldboy": {
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "After fifteen years in a locked room, Oh Dae-su is set free with five days to discover who imprisoned him and why.",
+    "trailer": "tAaBkFChaRg"
+  },
+  "Shutter Island": {
+    "year": 2010,
+    "genres": [
+      "Mystery",
+      "Thriller"
+    ],
+    "description": "A U.S. marshal arrives at an island hospital to investigate a disappearance. A storm cuts off the mainland as the case begins to touch his own past.",
+    "trailer": "qdPw9x9h5CY"
+  },
+  "I Saw the Devil": {
+    "year": 2010,
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "description": "When his fiancée is murdered, an intelligence agent tracks down the killer and draws him into a devastating cycle of revenge.",
+    "trailer": "xwWgp1bqVwE"
+  },
+  "The Number 23": {
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "description": "Walter finds a thriller that reads like his own life. Soon the number threaded through its pages starts turning up everywhere he looks.",
+    "trailer": "TUTlOC4mVQ8"
+  },
+  "Missing You": {
+    "year": 2016,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "description": "Fifteen years after her father’s murder, a young woman watches the suspect walk free. A new series of killings draws her back into the case.",
+    "trailer": "sLfYbWfxsmM"
+  },
+  "Inception": {
+    "year": 2010,
+    "genres": [
+      "Adventure",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "description": "A thief who slips into dreams must pull off the reverse of his usual job. To get home, he has to make a stranger believe a planted idea is his own.",
+    "trailer": "cdx31ak4KbQ"
+  },
+  "Alice in Borderland": {
+    "year": 2020,
+    "genres": [
+      "Action",
+      "Drama",
+      "Horror"
+    ],
+    "description": "A gamer and his friends find Tokyo deserted. The only way to stay alive is to compete in games with rules that become increasingly cruel.",
+    "trailer": "EEJ7nUvXUYA"
+  },
+  "The Butterfly Effect": {
+    "year": 2004,
+    "genres": [
+      "Drama",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "description": "Reading his childhood journals lets Evan revisit missing pieces of his past. Each attempt to repair an old wound reshapes the lives of everyone around him.",
+    "trailer": "KctopagSGJE"
+  },
+  "The Prestige": {
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Mystery",
+      "Sci-Fi"
+    ],
+    "description": "Two magicians in Victorian London stake their careers, friendships and families on the secret behind a seemingly impossible illusion.",
+    "trailer": "ObGVA1WOqyE"
+  },
+  "Fight Club": {
+    "year": 1999,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "description": "An insomniac and a charismatic soap salesman start an underground fight club. Its growing membership has plans of its own.",
+    "trailer": "BdJKm16Co6M"
+  },
+  "Se7en": {
+    "year": 1995,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "A detective approaching retirement joins his young replacement on the trail of a killer staging crimes around the seven deadly sins.",
+    "trailer": "Z86bQ-Arguc"
+  },
+  "Prisoners": {
+    "year": 2013,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "Two girls vanish on Thanksgiving. As the investigation stalls, one father takes the search into his own hands.",
+    "trailer": "yszyHq-S9W8"
+  },
+  "Memories of Murder": {
+    "year": 2003,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "In rural South Korea, two local detectives and an investigator from Seoul clash over how to catch a serial killer.",
+    "trailer": "0n_HQwQU8ls"
+  },
+  "Parasite": {
+    "year": 2019,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "description": "A tutoring job gives the Kim family a foothold in a wealthy household. One by one, they find ways to put the rest of the family on the payroll.",
+    "trailer": "SEUXfv87Wpk"
+  },
+  "Zodiac": {
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "A cartoonist, a reporter and a detective spend years trying to identify the killer who sends coded letters to Bay Area newspapers.",
+    "trailer": "yNncHPl1UXg"
+  },
+  "Interstellar": {
+    "year": 2014,
+    "genres": [
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "description": "With crops failing on Earth, a former pilot leaves his children behind to search for a habitable world beyond a wormhole.",
+    "trailer": "LY19rHKAaAg"
+  },
+  "The Sixth Sense": {
+    "year": 1999,
+    "genres": [
+      "Drama",
+      "Mystery",
+      "Thriller"
+    ],
+    "description": "A psychologist tries to earn the trust of a boy terrified by visitors no one else can see.",
+    "trailer": "HXG4HTIlc1U"
+  },
+  "The Flash": {
+    "year": 2023,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "description": "Barry Allen travels back to save his mother and returns to a world missing the heroes he needs most.",
+    "trailer": "jprhe-cWKGs"
+  },
+  "Tenet": {
+    "year": 2020,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "description": "An agent recruited into a covert operation encounters objects moving backward through time and a threat that reaches into the future.",
+    "trailer": "L3pk_TBkihU"
+  },
+  "The New Avengers*": {
+    "year": 2025,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Crime"
+    ],
+    "description": "A group of expendable operatives find themselves trapped on the same mission. Their best chance of escaping is to trust the people sent to eliminate them.",
+    "trailer": "hUUszE29jS0"
+  },
+  "Avatar": {
+    "year": 2009,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "description": "On Pandora, a former Marine inhabits a new body and finds his loyalties divided between his employers and the people who welcome him.",
+    "trailer": "5PSNL1qE6VY"
+  },
+  "Obsession": {
+    "year": 2026,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "description": "A young man wishes his closest friend would fall for him. When the wish takes hold, he discovers how frightening absolute devotion can be.",
+    "trailer": "gMC8kkwbIQQ"
+  },
+  "The Batman": {
+    "year": 2022,
+    "genres": [
+      "Action",
+      "Crime",
+      "Mystery"
+    ],
+    "description": "A string of riddles left at crime scenes leads Batman through Gotham’s political underworld and into his own family history.",
+    "trailer": "vc7_mH2PWHs"
+  },
+  "The Fantastic Four: First Steps": {
+    "year": 2025,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "description": "The Fantastic Four balance their new responsibilities as a family with the arrival of a cosmic visitor who has marked Earth for destruction.",
+    "trailer": "18QQWa5MEcs"
+  },
+  "Taken": {
+    "year": 2008,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "description": "A former intelligence officer follows a phone call to Paris in a desperate search for his kidnapped daughter.",
+    "trailer": "ZxKDnpiJaVc"
+  },
+  "Spider-Man: Brand New Day": {
+    "year": 2026,
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "description": "Years after the world forgot Peter Parker, a solitary Spider-Man faces a changing city and unsettling changes in his own body.",
+    "trailer": "P3uI5sLosKU"
+  },
+  "Shang-Chi and the Legend of the Ten Rings": {
+    "year": 2021,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "description": "Shang-Chi has built a quiet life in San Francisco. A confrontation on a bus brings his father’s organization back into it.",
+    "trailer": "8YjFbMbfXaQ"
+  },
+  "Loki": {
+    "year": 2021,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "description": "An escape with the Tesseract lands Loki in the custody of an agency charged with keeping history on a single path.",
+    "trailer": "nW948Va-l10"
+  },
+  "Weapons": {
+    "year": 2025,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "description": "Almost every child in one classroom leaves home at the same hour. The adults left behind piece together what happened from very different angles.",
+    "trailer": "QKHySfXqN0I"
+  },
+  "The Hunt": {
+    "year": 2012,
+    "genres": [
+      "Drama"
+    ],
+    "description": "Lucas, a kindergarten teacher in a small Danish town, finds his friends and neighbors turning against him after a child’s remark is taken as an accusation.",
+    "trailer": "BSVDnUgJVYY"
+  },
+  "Ant-Man": {
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "description": "Scott Lang gets a second chance when a scientist recruits him for a heist that requires shrinking to the size of an insect.",
+    "trailer": "cx3joJnXydc"
+  },
+  "Ant-Man and the Wasp": {
+    "year": 2018,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "Scott and Hope race to reach the quantum realm, where a family member lost decades earlier may still be alive.",
+    "trailer": "UUkn-enk2RU"
+  },
+  "Ant-Man and the Wasp: Quantumania": {
+    "year": 2023,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "An experiment strands Scott’s family in a hidden universe ruled by a man with a dangerous offer.",
+    "trailer": "5WfTEZJnv_8"
+  },
+  "Truth or Dare": {
+    "year": 2018,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Thriller"
+    ],
+    "description": "A party game follows a group of friends home from vacation, with deadly consequences for anyone who refuses a turn.",
+    "trailer": "BjRNY3u3bUw"
+  },
+  "Back to the Future": {
+    "year": 1985,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "description": "Marty lands in 1955 and accidentally gets in the way of his parents’ first meeting. Now his trip home depends on getting them together.",
+    "trailer": "ez6WQ7IX72U"
+  },
+  "Back to the Future Part II": {
+    "year": 1989,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "description": "A quick trip to the future leaves Marty and Doc facing an altered present and another visit to a very familiar night in 1955.",
+    "trailer": "MdENmefJRpw"
+  },
+  "Back to the Future Part III": {
+    "year": 1990,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "description": "Marty follows Doc into the Old West, where a gunslinger and a schoolteacher complicate their return to the future.",
+    "trailer": "DTdBq1fQOBU"
+  },
+  "Eternal Sunshine of the Spotless Mind": {
+    "year": 2004,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Sci-Fi"
+    ],
+    "description": "As a procedure erases his memories of a relationship, Joel starts hiding the moments he suddenly wants to keep.",
+    "trailer": "c2e-bj6qy8Y"
+  },
+  "Kingsman": {
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A veteran spy recruits a talented young Londoner for an elite training program while a billionaire prepares a radical plan.",
+    "trailer": "Th_KrhqmHk8"
+  },
+  "Big Hero 6": {
+    "year": 2014,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A robotics prodigy teams up with a gentle healthcare robot and a group of student inventors to investigate a mysterious masked figure.",
+    "trailer": "8IdMPpKMdcc"
+  },
+  "Cloudy with a Chance of Meatballs": {
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "Flint invents a machine that makes food fall from the sky. The town loves it until the portions get out of control.",
+    "trailer": "BPH0ct2oXBg"
+  },
+  "Cars 2": {
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A world racing tour puts Lightning McQueen on the international stage while Mater stumbles into a spy operation.",
+    "trailer": "lg5hj2c5Nkk"
+  },
+  "The Lego Movie": {
+    "year": 2014,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "An ordinary construction worker is mistaken for the master builder destined to save a world where every brick has its place.",
+    "trailer": "fZ_JOBCLF-I"
+  },
+  "The Lego Batman Movie": {
+    "year": 2017,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "Batman has a plan for every emergency in Gotham except the arrival of a new family and a very needy archrival.",
+    "trailer": "rGQUKzSDhrg"
+  },
+  "Lego DC Comics Super Heroes: The Flash": {
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Action",
+      "Sci-Fi"
+    ],
+    "description": "When a rival speedster traps the Flash in a repeating day, Barry has to find a way back to the Justice League.",
+    "trailer": "AGKDZNU_HNo"
+  },
+  "Gravity Falls": {
+    "year": 2012,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "Twins Dipper and Mabel spend the summer at their great-uncle’s tourist trap, where a hidden journal points to real mysteries in the woods.",
+    "trailer": "yfUDIPUETUg"
+  },
+  "The Incredibles": {
+    "year": 2004,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A retired superhero secretly takes a new assignment, pulling his entire family back into action.",
+    "trailer": "sJCjKQQOqT0"
+  },
+  "Incredibles 2": {
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "Helen takes the lead on a campaign to restore public trust in superheroes while Bob discovers just how many powers a baby can have.",
+    "trailer": "i5qOzqD9Rms"
+  },
+  "Zootopia": {
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A rookie rabbit officer and a resourceful fox investigate a string of disappearances in a city built for every kind of animal.",
+    "trailer": "jWM0ct-OLsM"
+  },
+  "Moana": {
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A young navigator sails beyond her island’s reef to find a reluctant demigod and restore the balance of the ocean.",
+    "trailer": "LKFuXETZUsI"
+  },
+  "WALL-E": {
+    "year": 2008,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Family"
+    ],
+    "description": "A small robot cleaning an abandoned Earth finds a living plant and follows a visiting probe into space.",
+    "trailer": "Tbr_L9Gap_M"
+  },
+  "Soul": {
+    "year": 2020,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A jazz pianist finally lands his dream gig, then finds himself trying to persuade an unborn soul that life is worth the trip.",
+    "trailer": "Gs--6c7Hn_A"
+  },
+  "Cars 3": {
+    "year": 2017,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A new generation of racers leaves Lightning McQueen struggling to keep up. An ambitious trainer gives him a different perspective on winning.",
+    "trailer": "ZuaseSovWDY"
+  },
+  "Megamind": {
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "After finally defeating his rival, a supervillain discovers how hard it is to find a purpose in a city without a hero.",
+    "trailer": "bixkC-ZrH34"
+  },
+  "Astro Boy": {
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A robot boy with extraordinary abilities leaves a floating city in search of a place where he belongs.",
+    "trailer": "HIzvNSXXQWg"
+  },
+  "The Lorax": {
+    "year": 2012,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "Looking for a real tree, a boy tracks down the man who cut the forest down and hears about the creature who spoke for it.",
+    "trailer": "XbGnmKPSq9k"
+  },
+  "Kung Fu Panda": {
+    "year": 2008,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A noodle seller’s son is chosen to defend the valley alongside the martial artists he has admired all his life.",
+    "trailer": "TD0YUZw_oHY"
+  },
+  "Kung Fu Panda 2": {
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A peacock armed with a new weapon threatens kung fu and holds a clue to Po’s earliest memories.",
+    "trailer": "FQ63rqSRrEI"
+  },
+  "Kung Fu Panda 3": {
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "Po meets his father and must train an entire village of pandas to face a warrior stealing the powers of kung fu masters.",
+    "trailer": "yqN7nHM1YTA"
+  },
+  "Kung Fu Panda 4": {
+    "year": 2024,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "Po searches for a successor and joins forces with a streetwise fox to confront a sorceress who can borrow any form.",
+    "trailer": "_inKs4eeHiI"
+  },
+  "Spider-Man: Into the Spider-Verse": {
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A Brooklyn teenager learning to use his powers meets a group of Spider-people stranded far from their own worlds.",
+    "trailer": "tg52up16eq0"
+  },
+  "Spider-Man: Across the Spider-Verse": {
+    "year": 2023,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "Miles follows Gwen into a network of parallel worlds and challenges the rules that supposedly define every Spider-Man’s story.",
+    "trailer": "shW9i6k8cB0"
+  },
+  "Rango": {
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A pet chameleon wanders into a desert town and talks his way into a job as sheriff just as the water runs out.",
+    "trailer": "_gQys92pTqM"
+  },
+  "Meet the Robinsons": {
+    "year": 2007,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A young inventor travels into the future with a mysterious boy and meets a family that treats every failed experiment as progress.",
+    "trailer": "S396-fnLldk"
+  },
+  "Toy Story 5": {
+    "year": 2026,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A new electronic toy takes over playtime, forcing Buzz, Jessie and their friends to rethink what children need from them.",
+    "trailer": "QftAW9TTmuQ"
+  },
+  "All Dogs Go to Heaven": {
+    "year": 1989,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A dog slips out of heaven to settle an old score and meets an orphan who can talk to animals.",
+    "trailer": "fhRvSKLbM-0"
+  },
+  "The Boy, the Mole, the Fox and the Horse": {
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Short",
+      "Adventure"
+    ],
+    "description": "Four unlikely companions cross a snowy landscape together, trading small discoveries about kindness, fear and finding home.",
+    "trailer": "609A7IGdoEc"
+  },
+  "Coraline": {
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Family"
+    ],
+    "description": "A hidden door leads Coraline to a brighter version of her home, where her other mother has one troubling condition for staying.",
+    "trailer": "T6iQnnHNF50"
+  },
+  "Rise of the Guardians": {
+    "year": 2012,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "Jack Frost joins a team of childhood legends to stop a nightmare maker from replacing wonder with fear.",
+    "trailer": "aPLiBxhoug0"
+  },
+  "Corpse Bride": {
+    "year": 2005,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Drama"
+    ],
+    "description": "A nervous groom rehearses his vows in the woods and accidentally marries a bride from the land of the dead.",
+    "trailer": "BgwJEpmPKk8"
+  },
+  "The Nightmare Before Christmas": {
+    "year": 1993,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Family"
+    ],
+    "description": "Halloween Town’s restless king discovers Christmas and decides to bring the holiday home with a few personal touches.",
+    "trailer": "IoYahD_xNR0"
+  },
+  "I Want to Eat Your Pancreas": {
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Romance"
+    ],
+    "description": "A reserved student finds a classmate’s private diary and becomes the unexpected keeper of a secret about her health.",
+    "trailer": "MONVPR1dnRQ"
+  },
+  "A Silent Voice": {
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Drama"
+    ],
+    "description": "Years after bullying a deaf classmate, a lonely teenager seeks her out to make amends.",
+    "trailer": "TQK9By9qQiw"
+  },
+  "The Quintessential Quintuplets": {
+    "year": 2019,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Drama"
+    ],
+    "description": "A gifted student takes a tutoring job and discovers that his five new pupils are sisters with very different reasons to avoid studying.",
+    "trailer": "cYhQRTmU0aA"
+  },
+  "The Tunnel to Summer": {
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Fantasy"
+    ],
+    "description": "Two students investigate a tunnel said to grant a wish in exchange for time passing outside.",
+    "trailer": "gBa7pP9mgGI"
+  },
+  "Weathering with You": {
+    "year": 2019,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Fantasy"
+    ],
+    "description": "A runaway in rainy Tokyo meets a girl who can clear the sky. Together they turn brief moments of sunshine into a business.",
+    "trailer": "gVFDCLSSQVM"
+  },
+  "Suzume": {
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Drama"
+    ],
+    "description": "A teenager follows a stranger through Japan, closing doors that connect abandoned places to a source of catastrophe.",
+    "trailer": "g0JMPkn7Wuo"
+  },
+  "The Girl Who Leapt Through Time": {
+    "year": 2006,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A high school student uses her newfound ability to replay moments until she discovers that every leap has a limit.",
+    "trailer": "boZINHGDxMw"
+  },
+  "Josee, the Tiger and the Fish": {
+    "year": 2020,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Romance"
+    ],
+    "description": "A student dreaming of diving abroad becomes a caregiver to an artist who longs to see the ocean for herself.",
+    "trailer": "w6IsHL91aXo"
+  },
+  "The Garden of Words": {
+    "year": 2013,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Romance"
+    ],
+    "description": "A young shoemaker and a mysterious woman share a garden shelter on rainy mornings in Tokyo.",
+    "trailer": "FMabhvDoolc"
+  },
+  "Your Name": {
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Fantasy"
+    ],
+    "description": "Two teenagers begin waking up in each other’s lives. Notes left on their phones become a lifeline when the exchanges suddenly stop.",
+    "trailer": "TYku4P7MHdo"
+  },
+  "5 Centimeters per Second": {
+    "year": 2007,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Family"
+    ],
+    "description": "Three chapters follow two childhood friends as train journeys, missed messages and the passing years widen the distance between them.",
+    "trailer": "iPsu_sk-e7Q"
+  },
+  "Yosuga no Sora": {
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Romance"
+    ],
+    "description": "After losing their parents, twins return to their grandparents’ rural home and reconnect with friends from childhood.",
+    "trailer": "GWASk2j2CAc"
+  },
+  "The Fragrant Flower Blooms with Dignity": {
+    "year": 2025,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Drama"
+    ],
+    "description": "Students from rival schools meet at a family bakery and discover how little the stories about their classmates prepared them for each other.",
+    "trailer": "1FcVJxxPWh4"
+  },
+  "Wolf Children": {
+    "year": 2012,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Family"
+    ],
+    "description": "A mother moves to the countryside to give her two children room to grow up between the human and wolf worlds.",
+    "trailer": "SmhtOXCmTSY"
+  },
+  "Grave of the Fireflies": {
+    "year": 1988,
+    "genres": [
+      "Animation",
+      "Drama",
+      "War"
+    ],
+    "description": "A brother and his younger sister struggle to find food and shelter in Japan during the final months of World War II.",
+    "trailer": "QZbcx0WNrMU"
+  },
+  "Spirited Away": {
+    "year": 2001,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Family"
+    ],
+    "description": "When her parents are transformed, Chihiro takes a job at a bathhouse for spirits to find a way back to the human world.",
+    "trailer": "GAp2_0JJskk"
+  },
+  "The Anthem of the Heart": {
+    "year": 2015,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Fantasy"
+    ],
+    "description": "A girl who struggles to speak joins a school committee tasked with putting on a musical.",
+    "trailer": "mnOKdfEwNMQ"
+  },
+  "Hello World": {
+    "year": 2019,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Drama"
+    ],
+    "description": "A quiet student in Kyoto meets a visitor claiming to be his future self and asking for help saving a classmate.",
+    "trailer": "FCwSpUGU7ZE"
+  },
+  "The Wind Rises": {
+    "year": 2013,
+    "genres": [
+      "Animation",
+      "Biography",
+      "Drama"
+    ],
+    "description": "A young engineer dreams of building beautiful airplanes as Japan moves toward war.",
+    "trailer": "q3kdZpeVbLM"
+  },
+  "Maquia: When the Promised Flower Blooms": {
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Drama"
+    ],
+    "description": "A girl from a long-lived people raises a human child and watches his life unfold at a different pace from her own.",
+    "trailer": "I5ke_BwozoI"
+  },
+  "DARLING in the FRANXX": {
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Action",
+      "Drama"
+    ],
+    "description": "In a world of moving fortresses, a struggling pilot finds an extraordinary partner in a girl feared by the other recruits.",
+    "trailer": "yp2XNVDyMO0"
+  },
+  "Princess Mononoke": {
+    "year": 1997,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Fantasy"
+    ],
+    "description": "A prince searching for a cure finds a forest caught between the people of an ironworks and the gods defending their home.",
+    "trailer": "I1dHzoRl0sQ"
+  },
+  "Violet Evergarden": {
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Fantasy"
+    ],
+    "description": "A former soldier takes a job writing letters for strangers as she tries to understand the last words she heard from her commander.",
+    "trailer": "g5xWqjFglsk"
+  },
+  "Howl’s Moving Castle": {
+    "year": 2004,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Family"
+    ],
+    "description": "A curse turns Sophie into an old woman. She finds work in a wandering castle shared by a wizard, his apprentice and a fire demon.",
+    "trailer": "ARCQf2CEr8k"
+  },
+  "Anohana": {
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Drama"
+    ],
+    "description": "A childhood friend reappears to one member of a scattered group, asking him to help grant a forgotten wish.",
+    "trailer": "oDWkt8wcYh8"
+  },
+  "Ponyo": {
+    "year": 2008,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "A little fish escapes her father’s underwater home and befriends a boy who lives on a cliff above the sea.",
+    "trailer": "h6XP82TyFWw"
+  },
+  "Rascal Does Not Dream of Bunny Girl Senpai": {
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Fantasy"
+    ],
+    "description": "A student encounters a famous actress in a library and realizes that everyone else seems unable to see her.",
+    "trailer": "o0TZj_d3Yfg"
+  },
+  "Summer Ghost": {
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "Three teenagers meet at an abandoned airfield to test a rumor about a ghost who appears when fireworks are lit.",
+    "trailer": "2grWP4ts8RU"
+  },
+  "Takopi’s Original Sin": {
+    "year": 2025,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Sci-Fi"
+    ],
+    "description": "An alien determined to spread happiness befriends a lonely schoolgirl and learns that his gadgets cannot easily fix her troubles.",
+    "trailer": "j7dxZjwIhu0"
+  },
+  "Erased": {
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Crime",
+      "Drama"
+    ],
+    "description": "A man who can rewind moments before disaster finds himself back in elementary school with a chance to prevent a classmate’s disappearance.",
+    "trailer": "TZzMOC-4k6M"
+  },
+  "K-On!": {
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Drama"
+    ],
+    "description": "Four students rescue their school’s light music club, starting with a guitarist who has never played before.",
+    "trailer": "ofsLQINVA9I"
+  },
+  "Frieren": {
+    "year": 2023,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "description": "Decades after her party defeats the Demon King, an elven mage retraces their journey to understand the friends she outlived.",
+    "trailer": "01WEqntM1NI"
+  },
+  "Cyberpunk: Edgerunners": {
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Action",
+      "Adventure"
+    ],
+    "description": "A teenager in Night City joins a crew of mercenaries after a piece of military technology changes what his body can do.",
+    "trailer": "ax5YUmkWf_Y"
+  },
+  "Death Note": {
+    "year": 2006,
+    "genres": [
+      "Animation",
+      "Crime",
+      "Drama"
+    ],
+    "description": "A student discovers a notebook that can kill anyone whose name he writes inside. A detective known only as L sets out to find him.",
+    "trailer": "NlJZ-YgAt-c"
+  },
+  "Grand Theft Auto V": {
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "description": "Three reluctant partners plan a series of heists across Los Santos, switching between very different lives on either side of the city.",
+    "trailer": "hvoD7ehZPcM"
+  },
+  "Red Dead Redemption 2": {
+    "year": 2018,
+    "genres": [
+      "Western",
+      "Adventure"
+    ],
+    "description": "As the frontier closes in, Arthur Morgan must decide how far his loyalty to a struggling outlaw gang can take him.",
+    "trailer": "gmA6MrX81z4"
+  },
+  "Detroit: Become Human": {
+    "year": 2018,
+    "genres": [
+      "Drama",
+      "Adventure"
+    ],
+    "description": "Follow three androids through a divided Detroit, where a single choice can change who survives the next chapter.",
+    "trailer": "8a-EObAhYrg"
+  },
+  "Fortnite": {
+    "year": 2017,
+    "genres": [
+      "Battle royale",
+      "Survival"
+    ],
+    "description": "Drop onto a shifting island, gather supplies and outlast other players as the storm closes in.",
+    "trailer": "GFsnKORnfF8"
+  },
+  "Minecraft": {
+    "year": 2011,
+    "genres": [
+      "Sandbox",
+      "Survival"
+    ],
+    "description": "Build a shelter before nightfall, explore underground worlds or reshape an entire landscape one block at a time.",
+    "trailer": "MmB9b5njVbA"
+  },
+  "Among Us": {
+    "year": 2018,
+    "genres": [
+      "Social deduction",
+      "Party"
+    ],
+    "description": "Keep a spaceship running while impostors sabotage the crew. Emergency meetings give everyone a chance to argue their case.",
+    "trailer": "NSJ4cESNQfE"
+  },
+  "Resident Evil Requiem": {
+    "year": 2026,
+    "genres": [
+      "Survival horror",
+      "Action"
+    ],
+    "description": "Grace Ashcroft and Leon Kennedy follow separate leads into a mystery tied to the ruins of Raccoon City.",
+    "trailer": "9lrThxCoznw"
+  }
+}
