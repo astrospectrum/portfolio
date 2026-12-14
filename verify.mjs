@@ -20,10 +20,11 @@ try {
   await p.click("#menu");
   await p.click('nav a[href="#light"]');
   await p.waitForTimeout(1200);
-  await p.click(".study .next");
-  await p.locator("input").press("End");
-  assert.equal(await p.inputValue("input"), "100");
-  assert.match(await p.textContent("#title"), /Solstice/);
+  await p.click(".lens-controls .next");
+  assert.equal(
+    await p.locator(".proofs button").nth(1).getAttribute("aria-current"),
+    "true",
+  );
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.goto(p.url().split("#")[0] + "?reduced");
   for (const [width, height] of [

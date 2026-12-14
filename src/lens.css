@@ -1,0 +1,337 @@
+#light.chapter {
+  padding: 0;
+  scroll-margin: 0;
+  color: var(--paper);
+}
+.lens-track {
+  position: relative;
+  background: #10100f;
+}
+.viewfinder {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 320px;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  padding: max(98px, 14svh) var(--pad) max(36px, 6svh);
+  text-shadow: 0 2px 24px #0005;
+}
+.viewfinder:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: -4px;
+}
+.negative,
+.negative img,
+.negative canvas,
+.viewfinder:before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.negative {
+  z-index: -2;
+  pointer-events: none;
+}
+.negative img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.65s;
+}
+.negative img.active {
+  opacity: 1;
+}
+.negative canvas {
+  aspect-ratio: auto;
+}
+.negative canvas[hidden] {
+  display: none;
+}
+.viewfinder:before {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      #0606047d,
+      transparent 53%,
+      #0707050a 58%,
+      #080804c9
+    ),
+    radial-gradient(ellipse at 5% 25%, #08080668, transparent 55%);
+}
+.lens-heading {
+  grid-column: 1/-1;
+  align-self: start;
+}
+.lens-heading .micro,
+.lens-caption .micro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lens-heading i {
+  width: 7px;
+  height: 7px;
+  background: var(--orange);
+}
+#lens-heading {
+  font-size: min(8.65vw, 14svh);
+  margin: 0.24em 0 0 -0.055em;
+}
+.lens-caption > *,
+.viewfinder .expand-photo,
+.lens-controls,
+.lens-heading {
+  opacity: var(--details, 1);
+}
+.viewfinder .expand-photo:focus-visible,
+.lens-controls:has(:focus-visible) {
+  opacity: 1;
+}
+.lens-caption h3 {
+  font-size: clamp(36px, 4.3vw, 90px);
+  font-weight: 460;
+  letter-spacing: -0.065em;
+  line-height: 1;
+  margin: 15px 0 10px;
+}
+.lens-caption p {
+  margin: 0;
+  font-size: clamp(13px, 1.1vw, 20px);
+  font-weight: 420;
+  letter-spacing: -0.015em;
+}
+.lens-caption .micro:after {
+  content: "";
+  width: 38px;
+  height: 1px;
+  background: currentColor;
+}
+.lens-controls,
+.proofs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lens-controls .circle {
+  background: #1112;
+  backdrop-filter: blur(12px);
+}
+.lens-controls .circle:hover {
+  background: var(--orange);
+}
+.proofs {
+  gap: 6px;
+}
+.proofs button {
+  position: relative;
+  width: clamp(60px, 6vw, 108px);
+  height: clamp(46px, 4vw, 76px);
+  padding: 3px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  transition:
+    border-color 0.4s,
+    transform 0.4s;
+}
+.proofs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  opacity: 0.72;
+}
+.proofs button[aria-current],
+.proofs button:hover {
+  border-color: currentColor;
+}
+.proofs button[aria-current] img,
+.proofs button:hover img {
+  opacity: 1;
+}
+.manifesto {
+  position: relative;
+  text-align: center;
+  padding: clamp(80px, 12vw, 220px) var(--pad) 6vw;
+  background: var(--paper);
+  color: var(--ink);
+}
+.cinematic .manifesto {
+  background: transparent;
+}
+.manifesto p {
+  margin: 0 auto 1em;
+  font-size: clamp(32px, 5vw, 110px);
+  font-weight: 440;
+  line-height: 1.09;
+  letter-spacing: -0.065em;
+}
+.manifesto p span {
+  display: block;
+  text-wrap: balance;
+}
+.manifesto em {
+  color: #cf3a00;
+}
+.manifesto a {
+  min-height: 46px;
+  border-bottom: 1px solid;
+  letter-spacing: -0.025em;
+}
+.manifesto a svg {
+  rotate: -45deg;
+  transition: translate 0.4s;
+}
+.manifesto a:hover svg {
+  translate: 3px -3px;
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .viewfinder {
+    grid-template-columns: 100%;
+    grid-template-rows: 1fr auto auto;
+    padding-block: max(84px, 12svh) max(24px, env(safe-area-inset-bottom), 4svh);
+  }
+  #lens-heading {
+    font-size: min(12.8vw, 10svh);
+    margin-top: 0.32em;
+  }
+  .lens-controls {
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 24px;
+  }
+  .lens-controls .circle {
+    width: 44px;
+    flex: none;
+  }
+  .proofs {
+    gap: 2px;
+    min-width: 0;
+  }
+  .proofs button {
+    width: min(11.5vw, 84px);
+    min-width: 0;
+    height: clamp(44px, 12vw, 65px);
+  }
+  .lens-caption h3 {
+    font-size: clamp(36px, 10vw, 65px);
+  }
+  .manifesto p {
+    font-size: 7.2vw;
+    line-height: 1.15;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .viewfinder {
+    padding-block: 88px 16px;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr auto;
+  }
+  #lens-heading {
+    font-size: 12svh;
+  }
+  .lens-caption h3 {
+    font-size: 28px;
+    margin: 6px 0;
+  }
+  .lens-controls {
+    margin: 0;
+    gap: 6px;
+  }
+  .proofs button {
+    width: 48px;
+    height: 44px;
+  }
+}
+@media (max-width: 680px) {
+  .compact .current-section {
+    font-size: 13px;
+    letter-spacing: -0.04em;
+  }
+  .proofs button {
+    padding: 2px;
+  }
+}
+@media (max-width: 350px) {
+  .compact .current-section {
+    font-size: 12px;
+  }
+  .compact .actions {
+    gap: 0;
+  }
+  .compact #menu {
+    gap: 5px;
+  }
+  .compact .bars {
+    width: 16px;
+  }
+}
+.expand-photo,
+.full-photo button {
+  position: absolute;
+  right: var(--pad);
+  background: #17161559;
+  backdrop-filter: blur(12px);
+  color: var(--paper);
+}
+.expand-photo {
+  top: max(98px, 14svh);
+}
+dialog.full-photo {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  background: #0c0c0b;
+  cursor: zoom-out;
+  animation: none;
+}
+.full-photo img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+.full-photo button {
+  top: max(20px, env(safe-area-inset-top));
+  font-size: 26px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .full-photo[open] img {
+    animation: print-in 0.55s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  @keyframes print-in {
+    from {
+      scale: 1.08;
+      opacity: 0.25;
+    }
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .expand-photo {
+    top: auto;
+    bottom: calc(
+      max(24px, env(safe-area-inset-bottom), 4svh) + clamp(44px, 12vw, 65px) +
+        76px
+    );
+    width: 44px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .expand-photo {
+    bottom: auto;
+    top: 88px;
+  }
+  .lens-caption p {
+    display: none;
+  }
+  .proofs button {
+    width: clamp(34px, 7vw, 50px);
+  }
+}

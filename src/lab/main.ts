@@ -1,3 +1,4 @@
+import { orbits } from "./physics";
 import { opening, setupOpening } from "../opening";
 import { createEngine, state as s } from "./engine";
 import { scenes, symbols, planets } from "./scenes";
@@ -70,6 +71,7 @@ function playback() {
 }
 function togglePlay() {
   s.paused = !s.paused;
+  setRate(rate);
   playback();
   syncAudio();
   dirty = true;
@@ -151,10 +153,59 @@ document.addEventListener("visibilitychange", () => {
 });
 planets.forEach((name, i) => planet.add(new Option(name, String(i))));
 planet.onchange = () => {
-  s.planet = +planet.value;
+  const target = +planet.value;
+  if (target !== s.planet) engine?.change(!reduced);
+  s.planet = target;
+  $("#hint").textContent = target
+    ? "Drag to rotate. Tap to return to the solar system."
+    : scenes[6][1];
   s.zoom = 1;
   dirty = true;
 };
+const mode = $<HTMLButtonElement>("#mode");
+const options = [
+  "Doppler color",
+  "Twin cores",
+  "Standing waves",
+  "Repel",
+  "Flood",
+  "Free ink",
+];
+const rates = Array.from(
+  document.querySelectorAll<HTMLButtonElement>("[data-rate]"),
+);
+let rate = 1,
+  stepping = false;
+let velocityX = 0,
+  velocityY = 0,
+  lastMove = 0;
+function setRate(value: number) {
+  rate = value;
+  for (const b of rates)
+    b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === value));
+}
+for (const b of rates)
+  b.onclick = () => {
+    setRate(+b.dataset.rate!);
+    if (s.paused) togglePlay();
+  };
+$("#step").onclick = () => {
+  if (!s.paused) togglePlay();
+  for (const b of rates) b.setAttribute("aria-pressed", "false");
+  stepping = true;
+  dirty = true;
+};
+function updateMode() {
+  mode.hidden = s.scene >= options.length;
+  mode.textContent = options[s.scene] ?? "";
+  mode.setAttribute("aria-pressed", String(s.mode));
+}
+mode.onclick = () => {
+  s.mode = !s.mode;
+  updateMode();
+  dirty = true;
+};
+
 const presets = scenes.map(() => [0.5, 0.5, 0.5]);
 function controls() {
   const [, , description, ...labels] = scenes[s.scene];
@@ -180,16 +231,26 @@ function controls() {
 }
 function reset() {
   s.drag = [0, 0];
+  s.previousStroke = [0.5, 0.5];
   s.mouse = [0.5, 0.5];
   s.time = 0;
+  s.phase = 0;
+  s.pulse = 0;
+  s.mode = false;
+  s.beat = 0.34;
+  velocityX = velocityY = 0;
+  stepping = false;
+  updateMode();
   s.zoom = 1;
   s.down = false;
   planet.value = "0";
   s.planet = 0;
+  if (s.scene === 6) $("#hint").textContent = scenes[6][1];
   dirty = true;
   syncAudio();
 }
 $("#reset").onclick = () => {
+  setRate(1);
   s.knobs.fill(0.5);
   reset();
   engine?.change(false);
@@ -325,20 +386,71 @@ function point(e: PointerEvent) {
   dirty = true;
   if (s.scene === 2 && soundOn) audio?.tune(s.scene, s.mouse[0], s.mouse[1]);
 }
+let tap: number[] | undefined;
+function pickPlanet(x: number, y: number) {
+  if (s.planet) {
+    planet.value = "0";
+    planet.dispatchEvent(new Event("change"));
+    return;
+  }
+  const w = innerWidth,
+    h = innerHeight;
+  const t = Math.min(1, Math.max(0, (h / w - 0.65) / 0.67));
+  const portrait = t * t * (3 - 2 * t);
+  const unit = Math.min(w * (0.58 + 0.12 * portrait), h * 0.95) * s.zoom;
+  const tilt = Math.max(0.28, Math.min(0.97, 0.58 + s.drag[1]));
+  const angle = -s.drag[0] * 0.8 - 0.16;
+  const coords = orbits(s.phase);
+  let nearest = Math.max(23, 0.045 * unit),
+    hit = 0;
+  for (let i = 0; i < 8; i++) {
+    const a = coords[4 * i],
+      b = coords[4 * i + 1] * tilt;
+    const px = w * 0.5 + unit * (a * Math.cos(angle) - b * Math.sin(angle));
+    const py =
+      h * (0.45 - 0.045 * portrait) -
+      unit * (a * Math.sin(angle) + b * Math.cos(angle));
+    const distance = Math.hypot(x - px, y - py);
+    if (distance < nearest) {
+      nearest = distance;
+      hit = i + 1;
+    }
+  }
+  if (hit) {
+    planet.value = String(hit);
+    planet.dispatchEvent(new Event("change"));
+  }
+}
 canvas.onpointerdown = (e) => {
   touches.set(e.pointerId, [e.clientX, e.clientY]);
   canvas.setPointerCapture(e.pointerId);
   s.down = true;
   point(e);
+  velocityX = velocityY = 0;
+  lastMove = e.timeStamp;
+  tap = touches.size === 1 ? [e.clientX, e.clientY] : undefined;
+  s.pressedAt = [...s.mouse];
+  s.previousStroke = [...s.mouse];
+  if (!s.paused) s.pulse = 1;
 };
 canvas.onpointermove = (e) => {
   const old = touches.get(e.pointerId);
   if (!old) return;
   const before = touches.size === 2 ? distance() : 0;
   touches.set(e.pointerId, [e.clientX, e.clientY]);
-  if (before > 0) zoom(distance() / before);
-  else {
-    s.drag[0] += (e.clientX - old[0]) / Math.min(innerWidth, innerHeight);
+  if (tap && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 7)
+    tap = undefined;
+  if (before > 0) {
+    if (s.scene !== 5) zoom(distance() / before);
+  } else {
+    const scale = Math.min(innerWidth, innerHeight);
+    const seconds = Math.max(0.008, (e.timeStamp - lastMove) / 1000);
+    lastMove = e.timeStamp;
+    const speed = (delta: number) =>
+      Math.min(2, Math.max(-2, delta / scale / seconds));
+    velocityX = 0.45 * velocityX + 0.55 * speed(e.clientX - old[0]);
+    velocityY = 0.45 * velocityY + 0.55 * speed(e.clientY - old[1]);
+    s.drag[0] += (e.clientX - old[0]) / scale;
     s.drag[1] = Math.min(
       1,
       Math.max(
@@ -348,6 +460,11 @@ canvas.onpointermove = (e) => {
     );
   }
   point(e);
+};
+canvas.onpointerup = (e) => {
+  if (tap && s.scene === 6) pickPlanet(e.clientX, e.clientY);
+  tap = undefined;
+  if (e.timeStamp - lastMove > 90) velocityX = velocityY = 0;
 };
 canvas.onlostpointercapture = (e) => {
   touches.delete(e.pointerId);
@@ -363,6 +480,7 @@ canvas.onwheel = (e) => {
 window.onresize = () => (dirty = true);
 canvas.addEventListener("dblclick", () => {
   s.zoom = 1;
+  velocityX = velocityY = 0;
   s.drag = [0, 0];
   dirty = true;
 });
@@ -381,8 +499,21 @@ function loop(now: number) {
     (!dirty && s.paused)
   )
     return;
-  const dt = s.paused ? 0 : Math.min(0.048, elapsed);
+  const dt = stepping ? 1 / 60 : s.paused ? 0 : Math.min(0.048, elapsed) * rate;
+  stepping = false;
   s.time += dt;
+  s.phase += dt * s.knobs[0] * (s.scene === 2 ? 2 ** (s.mouse[0] - 0.5) : 1);
+  s.pulse *= Math.exp(-dt * 2.25);
+  if (!s.down && !reduced && dt > 0 && s.scene !== 3 && s.scene !== 5) {
+    const decay = Math.exp(-dt * 4.2);
+    s.drag[0] += (velocityX * (1 - decay)) / 4.2;
+    s.drag[1] = Math.max(
+      -1,
+      Math.min(1, s.drag[1] + (velocityY * (1 - decay)) / 4.2),
+    );
+    velocityX *= decay;
+    velocityY *= decay;
+  }
   if (dt)
     s.beat =
       soundOn && audio

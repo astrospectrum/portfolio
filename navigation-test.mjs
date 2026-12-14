@@ -14,11 +14,13 @@ try {
   for (const width of [1220, 390, 320, 700]) {
     await page.setViewportSize({ width, height: 800 });
     await page.evaluate(() =>
-      document.querySelector("#work").scrollIntoView({ behavior: "instant" }),
+      document.querySelector("#light").scrollIntoView({ behavior: "instant" }),
     );
     await page.waitForTimeout(850);
     await page.screenshot({ path: "/tmp/nav" + width + ".png" });
     assert(await page.isVisible("header.compact #menu"));
+    assert.equal(await page.getAttribute(".rail a", "href"), "#light");
+    assert.equal(await page.getAttribute(".shortcuts [aria-current]", "href"), "#light");
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
     if (width > 680) await page.click('.shortcuts [href="#about"]');
     else {

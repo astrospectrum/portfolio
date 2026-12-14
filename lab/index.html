@@ -14,8 +14,8 @@
     <meta name="theme-color" content="#070708" />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/lab/style.css" />
-  <link rel="stylesheet" href="/src/opening/intro.css">
-</head>
+    <link rel="stylesheet" href="/src/opening/intro.css" />
+  </head>
   <body>
     <svg class="defs" aria-hidden="true">
       <defs>
@@ -85,6 +85,7 @@
         <p id="hint"></p>
       </section>
       <div class="special">
+        <button id="mode" aria-pressed="false" hidden></button>
         <button id="camera" hidden>Enable camera</button>
         <select id="planet" hidden aria-label="Explore a planet"></select>
       </div>
@@ -141,11 +142,18 @@
       </div>
       <p id="description"></p>
       <div id="params"></div>
+      <div class="transport" role="group" aria-label="Simulation speed">
+        <button data-rate="0.25">¼×</button>
+        <button data-rate="0.5">½×</button>
+        <button data-rate="1" aria-pressed="true">1×</button>
+        <button data-rate="2">2×</button>
+        <button id="step" title="Pause and advance one frame">Step →</button>
+      </div>
       <div class="panel-bottom">
         <button id="reset">Reset</button><button id="save">Save frame ↓</button>
       </div>
     </dialog>
     <!-- opening -->
-<script type="module" src="/src/lab/main.ts"></script>
+    <script type="module" src="/src/lab/main.ts"></script>
   </body>
 </html>

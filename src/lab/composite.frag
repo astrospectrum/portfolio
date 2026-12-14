@@ -1,6 +1,6 @@
 in vec2 uv;
 out vec4 pixel;
-uniform sampler2D oldFrame;
+uniform sampler2D oldFrame,bloom;
 uniform float transition;
 void main(){
  vec3 c=texture(field,uv).rgb;
@@ -14,6 +14,10 @@ void main(){
   vec3 next=texture(field,.5+q).rgb;
   vec3 prev=texture(oldFrame,.5+d*(1.-transition*.5)).rgb;
   c=mix(prev,next,mask)+vec3(1.,.27,.055)*flash*exp(-abs(front)*12.);
+ }
+ if(scene!=7){
+   vec3 light=texture(bloom,uv).rgb;
+   c+=light*(1.-c)*transition*(scene==0?.38:.72);
  }
  float vignette=smoothstep(.29,.78,length(uv-.5));
  pixel=vec4(c*(1.-.47*vignette)+.022*(hash(gl_FragCoord.xy)-.5),1.);

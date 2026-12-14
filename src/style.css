@@ -65,8 +65,6 @@ header,
 .kicker,
 .label,
 .row,
-.settings,
-label,
 .wave {
   display: flex;
   align-items: center;
@@ -74,8 +72,7 @@ label,
 header,
 .rail,
 .label,
-.row,
-.settings {
+.row {
   justify-content: space-between;
 }
 header,
@@ -347,37 +344,10 @@ h2 {
   font-size: 12vw;
   margin: 0.5em 0 0.45em -0.05em;
 }
-.poster,
-.study {
-  display: block;
-  position: relative;
-  overflow: hidden;
-}
-.poster img,
 canvas {
   display: block;
   width: 100%;
 }
-.poster img {
-  transition: transform 1.2s;
-}
-.poster span,
-.poster strong {
-  position: absolute;
-  left: 5%;
-  top: 9%;
-  color: var(--ink);
-}
-.poster strong {
-  top: auto;
-  bottom: 9%;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: white;
-  font-size: clamp(20px, 3vw, 50px);
-}
-.poster svg,
 footer svg {
   width: 1em;
   height: 1em;
@@ -394,78 +364,15 @@ footer svg {
   letter-spacing: -0.045em;
   margin: 0 0 1.4em;
 }
-details,
-.row {
-  border-top: 1px solid #8887;
-  font-size: clamp(18px, 1.5vw, 32px);
-  line-height: 1.55;
-}
-details {
-  padding-bottom: 1em;
-  color: #bbb;
-}
-summary,
-.row {
-  padding: 1em 0;
-  color: var(--paper);
-  cursor: pointer;
-  list-style: none;
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-summary:after {
-  content: "+";
-  float: right;
-  color: var(--orange);
-}
-details[open] summary:after {
-  content: "−";
-}
-details:not([open]) {
-  padding: 0;
-}
-#light,
 #about {
   background: var(--paper);
   color: var(--ink);
 }
-.study {
-  background: #101010;
-}
-canvas {
-  aspect-ratio: 1.9;
-  touch-action: pan-y;
-}
-.study .circle {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  color: white;
-  background: #1117;
-}
-.study .prev {
-  left: 3%;
-}
-.study .next {
-  right: 3%;
-}
-.settings {
-  margin-top: 24px;
-}
-label {
-  gap: 18px;
-}
-input {
-  accent-color: var(--orange);
-  cursor: pointer;
-}
-.credit {
-  font-size: 14px;
-  color: #555;
-  letter-spacing: -0.015em;
-}
 .row {
+  border-top: 1px solid #8887;
+  font-size: clamp(18px, 1.5vw, 32px);
+  line-height: 1.55;
+  padding: 1em 0;
   color: inherit;
   cursor: auto;
 }
@@ -530,15 +437,11 @@ nav a {
   header button:hover,
   nav a:hover,
   footer a:hover,
-  summary:hover,
   #close:hover {
     color: var(--orange);
   }
   nav a:hover {
     transform: translateX(2vw);
-  }
-  .poster:hover img {
-    transform: scale(1.05);
   }
 }
 @media (max-aspect-ratio: 6/5) {
@@ -639,34 +542,8 @@ nav a {
     font-size: 15vw;
     margin-block: 0.65em;
   }
-  canvas {
-    aspect-ratio: 1.1;
-  }
-  .study .circle {
-    top: auto;
-    bottom: 5%;
-    transform: none;
-  }
-  input {
-    width: 23vw;
-  }
-  label {
-    gap: 7px;
-  }
-  .settings,
   .label {
     font-size: 10px;
-  }
-  .poster {
-    height: 60vw;
-  }
-  .poster img {
-    height: 100%;
-    object-fit: cover;
-    object-position: right;
-  }
-  .poster span {
-    font-size: 9px;
   }
 }
 @media (max-height: 640px) and (orientation: landscape) {
@@ -741,9 +618,7 @@ nav a {
   z-index: -1;
 }
 .cinematic #home,
-.cinematic #light,
-.cinematic #about,
-.cinematic .study {
+.cinematic #about {
   background: transparent;
 }
 .cinematic .landscape,
@@ -755,10 +630,8 @@ nav a {
   height: clamp(220px, 34vw, 64svh);
   margin-block: -4vw;
 }
-.cinematic #light,
 .cinematic #about,
-.cinematic footer,
-.cinematic #work {
+.cinematic footer {
   padding-block: max(9svh, 8vw);
 }
 .cinematic footer {
@@ -784,12 +657,6 @@ nav a {
       transform: rotate(360deg);
     }
   }
-  .poster img {
-    scale: 1.16;
-  }
-  .poster {
-    will-change: clip-path;
-  }
   .chapter {
     overflow: clip;
   }
@@ -798,15 +665,6 @@ nav a {
   }
   .chapter h2 em {
     display: inline-block;
-  }
-  details[open]::details-content {
-    animation: expand 0.45s ease-out;
-  }
-  @keyframes expand {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
   }
 }
 .cinematic footer {
@@ -832,10 +690,8 @@ nav a {
 .shelf-link:hover{color:#bd3800}
 @view-transition {navigation:auto}
 
-.project-title { display: inline; }
 .row.project-link { cursor: pointer; }
 .project-link:hover { color: #bd3800; }
-.project-title:hover { color: var(--orange); }
 .contact-links {
   display: flex;
   flex-wrap: wrap;
@@ -928,7 +784,7 @@ header .brand {position:relative;min-height:44px}
 .progress-ring, .shortcuts, .current-section {display:none}
 header.compact {
   top: max(16px, env(safe-area-inset-top));
-  width:min(590px,94vw);
+  width:min(528px,94vw);
   padding:7px 22px 7px 10px;
   font-size:14px;
   color:var(--paper);

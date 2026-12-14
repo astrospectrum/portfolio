@@ -2,7 +2,7 @@ import { opening, setupOpening, audioContext } from "./opening";
 import { portraits } from "./portrait";
 import { cinema } from "./cinema";
 import gsap from "gsap";
-import { study } from "./study";
+import { lens } from "./lens";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
@@ -144,7 +144,6 @@ if (!reduced) {
   };
   // Link typography and the camera to the same native scroll position.
 
-  const poster = $(".poster");
   const ease = (x: number) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
   function compose() {
     const h = innerHeight;
@@ -153,6 +152,7 @@ if (!reduced) {
     $(".intro").style.opacity = String(1 - ease(exit * 1.4));
     $(".rail").style.opacity = String(1 - ease(exit * 2));
     for (const chapter of chapters) {
+      if (chapter.id === "light") continue;
       const bounds = chapter.getBoundingClientRect();
       if (bounds.top > h || bounds.bottom < 0) continue;
       const title = chapter.querySelector("h2")!;
@@ -167,15 +167,7 @@ if (!reduced) {
       label.style.clipPath =
         "inset(0 " + (1 - ease((h - bounds.top) / (h * 0.46))) * 100 + "% 0 0)";
     }
-    const rect = poster.getBoundingClientRect();
-    const ratio = (h - rect.top) / (h + rect.height);
-    if (ratio >= 0 && ratio <= 1) {
-      const cut = (1 - ease(ratio * 2.7)) * 24;
-      poster.style.clipPath = "inset(0 " + cut + "%)";
-      $("img.poster-art").style.translate = "0 " + (ratio - 0.5) * 14 + "%";
-    }
   }
-  poster.querySelector("img")!.classList.add("poster-art");
   compose();
   window.addEventListener("scroll", compose, { passive: true });
   window.addEventListener("resize", compose);
@@ -193,7 +185,7 @@ if (!reduced) {
       }
   });
   document
-    .querySelectorAll(".split p,details,.row")
+    .querySelectorAll(".split p,.row")
     .forEach((el) => reveal.observe(el));
 }
 
@@ -238,13 +230,12 @@ sound.onclick = async () => {
 };
 setupOpening(sound, reduced);
 const images = plates.map((p) => p.querySelector("img")!);
-if (reduced) study(images, true);
-else
+lens(reduced, chime);
+if (!reduced)
   cinema(images, () => frame)
     .then((change) => (transition = change))
     .catch((error) => {
-      console.warn("Using canvas fallback", error);
-      study(images, false);
+      console.warn("Using static hero fallback", error);
     });
 
 portraits(reduced);

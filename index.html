@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sardor Sunatullayev — Between Code &amp; Light</title>
-<meta name="description" content="Software engineer and photographer in Tashkent, Uzbekistan. Explore AstroSpectrum, interactive light studies and the work of Sardor Sunatullayev.">
+<meta name="description" content="Software engineer and photographer in Tashkent, Uzbekistan. Explore AstroSpectrum, landscape photography and the work of Sardor Sunatullayev.">
 <link rel="icon" href="/mark.svg"><link rel="preload" href="/ridge.webp" as="image">
 <link rel="stylesheet" href="/src/style.css">
 <link rel="stylesheet" href="/src/opening/intro.css">
@@ -20,7 +20,7 @@
   <span>Sardor Sunatullayev</span>
 </a>
 <div class="shortcuts" role="navigation" aria-label="Sections">
-  <a href="#work">Work</a><a href="#light">Light studies</a><a href="#about">About</a><a href="#contact">Contact</a>
+  <a href="#light">Through My Lens</a><a href="#about">About</a><a href="#contact">Contact</a>
 </div>
 <span class="current-section" aria-hidden="true"></span>
 <div class="clock micro"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18M3 5h14M3 15h14"/></svg>Tashkent, UZ <time></time></div>
@@ -28,7 +28,7 @@
 <button id="menu" aria-haspopup="dialog" aria-controls="navigation" aria-expanded="false">Menu <span class="bars"></span></button></div>
 </header>
 <dialog id="navigation" aria-label="Navigation"><button id="close">Close ×</button><nav>
-<a href="#home">Index</a><a href="#work">Selected work</a><a href="#light">Light studies</a><a href="#about">About</a><a href="/lab">The Lab</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
+<a href="#home">Index</a><a href="#light">Through My Lens</a><a href="#about">About</a><a href="/lab">The Lab</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
 </nav></dialog>
 <main>
 <section id="home" aria-label="Introduction">
@@ -43,35 +43,49 @@
 <p>Software engineer &amp; photographer<br>based in Tashkent, Uzbekistan.</p>
 </div>
 <div class="rail micro">
-<a href="#work"><span class="circle"><svg class="down"><use href="#arrow"/></svg></span>Scroll to explore</a>
+<a href="#light"><span class="circle"><svg class="down"><use href="#arrow"/></svg></span>Scroll to explore</a>
 <div class="frames"><span aria-live="polite" id="count">01</span><div class="ticks"></div>03</div>
 <div class="controls"><button class="circle prev" aria-label="Previous landscape"><svg><use href="#arrow"/></svg></button><button class="circle next" aria-label="Next landscape"><svg><use href="#arrow"/></svg></button></div>
 </div>
 </section>
-<section id="work" class="chapter">
-<div class="micro label">01 / Selected work <span>2026</span></div>
-<h2><a class="project-title" href="https://astrospectrum.uz/" target="_blank" rel="noopener">Astro<em>Spectrum</em></a></h2>
-<a class="poster" href="https://astrospectrum.uz/" target="_blank" rel="noopener">
-<img src="/solar.webp" alt="Black sand dunes under an orange sun" loading="lazy">
-<span class="micro">Landscape photography</span><strong>astrospectrum.uz <svg><use href="#arrow"/></svg></strong></a>
-<div class="split"><div class="micro">Creator &amp; full-stack developer</div>
-<div><p>I built AstroSpectrum so landscape photographers could share a frame, find other people’s work and talk about what makes an image worth keeping.</p>
-<details><summary>Identity &amp; access</summary>Photographers can sign in with Google, Telegram or a one-time email code. Role-based permissions separate everyday account features from moderation tools.</details>
-<details><summary>Publishing a photograph</summary>Upload limits encourage a smaller selection of photographs. Automated checks screen submissions for inappropriate content before they reach the public gallery.</details>
-<details><summary>Discovery &amp; critique</summary>Structured metadata makes the gallery searchable. Filters narrow the results, pagination keeps them manageable and five-star ratings sit alongside written feedback.</details></div></div>
-</section>
-<section id="light" class="chapter">
-<div class="micro label">02 / Light studies <span>Interactive</span></div>
-<h2>After<em>image</em></h2>
-<div class="study"><canvas aria-label="Interactive particle reconstruction of the selected landscape"></canvas>
-<button class="circle prev" aria-label="Previous study"><svg><use href="#arrow"/></svg></button><button class="circle next" aria-label="Next study"><svg><use href="#arrow"/></svg></button></div>
-<div class="settings micro"><span id="title" aria-live="polite">01 / Fault line</span><label>Dispersion <input aria-label="Particle dispersion" type="range" min="0" max="100" value="22"></label></div>
-<p class="credit">Three AI-generated landscapes, reconstructed in code. Move across the image to scatter the light.</p>
-<a class="shelf-link" href="/lab">The Lab <small>Explore eight experiments ↗</small></a>
+<section id="light" class="chapter" aria-labelledby="lens-heading">
+  <div id="work" class="lens-track">
+    <div class="viewfinder" role="region" aria-roledescription="carousel" aria-label="Photographs" tabindex="0">
+      <div class="negative"><canvas aria-hidden="true" hidden></canvas></div>
+      <div class="lens-heading">
+        <div class="micro"><i></i>01 / Photography</div>
+        <h2 id="lens-heading">Through <em>My Lens</em></h2>
+      </div>
+      <button class="expand-photo circle" aria-label="View full photograph" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg>
+      </button>
+      <div class="lens-caption" aria-live="polite" aria-atomic="true">
+        <span class="micro"></span>
+        <h3></h3>
+        <p></p>
+      </div>
+      <div class="lens-controls">
+        <button class="circle prev" aria-label="Previous photograph"><svg><use href="#arrow"/></svg></button>
+        <div class="proofs"></div>
+        <button class="circle next" aria-label="Next photograph"><svg><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <dialog class="full-photo" aria-label="Full photograph">
+    <img alt="">
+    <button class="circle" aria-label="Close photograph">×</button>
+  </dialog>
+  <div class="manifesto">
+    <p><span>I write code to build things.</span>
+    <span>I take photographs to remember things.</span>
+    <span>Somewhere between the two,</span>
+    <span>I found <em>myself.</em></span></p>
+    <a href="https://astrospectrum.uz/photos" target="_blank" rel="noopener">Explore AstroSpectrum <svg><use href="#arrow"/></svg></a>
+  </div>
 </section>
 <div class="orbit" aria-hidden="true"></div>
 <section id="about" class="chapter">
-<div class="micro label">03 / About <span>Tashkent, Uzbekistan</span></div>
+<div class="micro label">02 / About <span>Tashkent, Uzbekistan</span></div>
 <div class="bio">
 <h2>Sardor<br><em>Sunatullayev</em></h2>
 <figure class="portraits" aria-label="Portraits of Sardor" aria-roledescription="carousel">
@@ -94,11 +108,11 @@
 <div class="split"><div><p>When I photograph a landscape, I’m looking for the moment light changes the shape of a place. When I build software, I’m usually working on the parts you can’t see.</p>
 <p>My focus is backend engineering, from how people sign in to how their images are stored, reviewed and found.</p>
 <div class="row">Unicon Soft <small>Software development</small></div>
-<a class="row project-link" href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum <small>Creator ↗</small></a><a href="/shelf" class="shelf-link">The Shelf <small>What I watch &amp; play ↗</small></a></div></div></div>
+<a class="row project-link" href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum <small>Creator ↗</small></a><a class="shelf-link" href="/lab">The Lab <small>Explore eight experiments ↗</small></a><a href="/shelf" class="shelf-link">The Shelf <small>What I watch &amp; play ↗</small></a></div></div></div>
 </section>
 </main>
 <footer class="chapter" id="contact">
-<div class="micro label">04 / Contact <span>© 2026 Sardor Sunatullayev</span></div>
+<div class="micro label">03 / Contact <span>© 2026 Sardor Sunatullayev</span></div>
 <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener" aria-label="Let’s talk on Telegram"><h2>Let’s <em>talk</em> <svg><use href="#arrow"/></svg></h2></a>
 <div class="contact-links">
   <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener"><span class="micro">Telegram</span>@astro_spectrum ↗</a>

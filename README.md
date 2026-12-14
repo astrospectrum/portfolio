@@ -19,6 +19,12 @@ Import this directory as one Vercel project, or run the Vercel CLI from the root
 - Store artwork in `public/posters/` and `public/backdrops/`.
 - The dev and preview middleware in `vite.config.ts` uses the same API handler as Vercel.
 
+## Through My Lens
+
+The photography chapter keeps the original `/#light` anchor. Edit `src/photos.ts` to change the sequence, captions and focal points. Store optimized images in `public/lens/`. Focus coordinates range from 0 to 1, measured from the top left. The full-frame button shows the entire image without cropping.
+
+Run `node lens-test.mjs` with the development server on port 5174, or set `SITE_URL` to its origin.
+
 ## The Lab
 
 Open `/lab` to explore the eight browser-based experiments. The arrow keys cycle through them, 1–8 select directly and F hides the interface. Each scene has a shareable URL fragment such as `/lab#solar-atlas`. Controls includes an image export without the interface.

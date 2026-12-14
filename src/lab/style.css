@@ -260,7 +260,7 @@ p {
   display: flex;
   align-items: center;
 }
-.special:has([hidden] + [hidden]) {
+.special:not(:has(> :not([hidden]))) {
   display: none;
 }
 .special select {
@@ -718,5 +718,98 @@ input {
   #tune,
   .special {
     right: var(--pad);
+  }
+}
+
+#mode::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+#mode[aria-pressed="true"]::before {
+  background: var(--fire);
+  border-color: var(--fire);
+  box-shadow: 0 0 10px #ff6018;
+}
+.special:has(#mode[aria-pressed="true"]) {
+  border-color: #ff814b99;
+}
+#mode {
+  min-height: 42px;
+}
+.transport {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 1.6fr;
+  margin: 0 0 20px;
+  gap: 3px;
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 15px;
+}
+.transport button {
+  border-radius: 11px;
+  min-height: 41px;
+  font-size: 14px;
+}
+.transport [aria-pressed="true"] {
+  background: #fff2;
+  color: #ff9060;
+}
+#step {
+  background: #ffffff0b;
+}
+#panel {
+  overscroll-behavior: contain;
+  overflow: auto;
+}
+#panel input {
+  touch-action: pan-y;
+}
+#panel #params {
+  margin: 18px 0;
+  gap: 9px;
+}
+#panel .dialog-top {
+  margin-bottom: 12px;
+}
+#panel .panel-bottom {
+  gap: 8px;
+}
+#panel .panel-bottom button {
+  flex: 1;
+}
+@media (max-width: 620px) {
+  #panel {
+    max-height: min(78dvh, 540px);
+  }
+  #panel .transport {
+    margin-bottom: 12px;
+  }
+  #panel .dialog-top button {
+    height: 40px;
+    width: 40px;
+  }
+  #panel #params {
+    margin: 12px 0;
+    gap: 6px;
+  }
+  #tune,
+  .special {
+    min-height: 44px;
+  }
+}
+@media (max-width: 840px) and (orientation: landscape) {
+  .special {
+    top: 62px;
+    bottom: auto;
+    right: var(--pad);
+    left: auto;
+    height: 44px;
+  }
+  #tune {
+    top: auto;
+    bottom: 64px;
   }
 }

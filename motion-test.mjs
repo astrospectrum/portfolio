@@ -11,7 +11,7 @@ try {
   page.on("console", (m) => {
     if (m.type() === "warning" || m.type() === "error") console.log(m.text());
   });
-  await page.goto("http://127.0.0.1:5174/");
+  await page.goto(process.env.SITE_URL || "http://localhost:5174/");
   await page.click("#opening [value=off]");
   await page.waitForSelector("#opening", { state: "hidden" });
   await page.waitForSelector("#cinema", { timeout: 6000 });
@@ -20,11 +20,11 @@ try {
     [0, "#home", 0],
     [1, "#home", 0.51],
     [2, "#light", -0.47],
-    [3, ".study", -0.11],
+    [3, ".viewfinder", -0.11],
     [4, ".orbit", -0.24],
     [5, "#contact", 0],
     [6, "#home", 0],
-    [7, ".study", -0.19],
+    [7, ".viewfinder", -0.19],
   ]) {
     if (i === 6) await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(

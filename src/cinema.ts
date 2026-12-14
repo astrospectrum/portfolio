@@ -2,11 +2,9 @@ import { program } from "./webgl";
 import gsap from "gsap";
 import fragment from "./scene.frag?raw";
 import vertices from "./particles.vert?raw";
-import { study } from "./study";
 
 const get = (s: string) => document.querySelector<HTMLElement>(s)!;
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const names = ["01 / Fault line", "02 / Solstice", "03 / Gravity"];
+
 export async function cinema(
   images: HTMLImageElement[],
   current: () => number,
@@ -46,16 +44,13 @@ export async function cinema(
   });
   const home = get("#home"),
     land = get(".landscape"),
-    light = get("#light"),
+    light = get(".manifesto"),
     footer = get("footer"),
-    panel = get(".study"),
-    orbit = get(".orbit"),
-    slider = document.querySelector("input")!;
+    orbit = get(".orbit");
   const mouse = { x: 0.5, y: 0.5 },
     target = { ...mouse };
   const exposure = { from: current(), to: current(), mix: 1, reverse: 0 };
-  const cloud = { from: 0, to: 0, mix: 1, reverse: 0 };
-  const swap = (state: typeof cloud, to: number, step: number) => {
+  const swap = (state: typeof exposure, to: number, step: number) => {
     state.from = state.mix > 0.5 ? state.to : state.from;
     state.to = to;
     state.mix = 0;
@@ -67,24 +62,7 @@ export async function cinema(
       ease: "power2.inOut",
     });
   };
-  document
-    .querySelectorAll<HTMLButtonElement>(".study button")
-    .forEach((button, i) => {
-      button.onclick = () => {
-        swap(cloud, (cloud.to + (i ? 1 : 2)) % 3, i ? 1 : -1);
-        get("#title").textContent = names[cloud.to];
-      };
-    });
-  let pointerActive = false;
-  document.documentElement.addEventListener(
-    "pointerleave",
-    () => (pointerActive = false),
-  );
-  window.addEventListener("pointerup", (e) => {
-    if (e.pointerType === "touch") pointerActive = false;
-  });
   window.addEventListener("pointermove", (e) => {
-    pointerActive = true;
     target.x = e.clientX / innerWidth;
     target.y = e.clientY / innerHeight;
   });
@@ -94,7 +72,7 @@ export async function cinema(
   let previous = 0,
     scale = 1,
     request = 0;
-  function field(node: HTMLElement, ribbon: boolean, time: number) {
+  function field(node: HTMLElement, time: number) {
     const r = node.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;
     const w = Math.round(r.width * scale),
@@ -104,35 +82,20 @@ export async function cinema(
     gpu.viewport(left, bottom, w, h);
     gpu.enable(gpu.SCISSOR_TEST);
     gpu.scissor(left, bottom, w, h);
-    if (!ribbon) {
-      gpu.clearColor(0.05, 0.05, 0.05, 1);
-      gpu.clear(gpu.COLOR_BUFFER_BIT);
-    }
     points.use();
     const u = points.u;
-    gpu.uniform1i(u("orbit"), +ribbon);
-    gpu.uniform1i(u("first"), cloud.from);
-    gpu.uniform1i(u("second"), cloud.to);
     gpu.uniform1f(u("time"), time);
     gpu.uniform1f(u("density"), Math.max(1, scale));
     const position = (innerHeight - r.top) / (innerHeight + r.height);
-    const burst = clamp((Math.abs(position - 0.5) - 0.22) * 3.6);
-    gpu.uniform1f(u("progress"), ribbon ? position : burst);
-    if (!pointerActive && !ribbon) gpu.uniform2f(u("cursor"), -1, -1);
-    else
-      gpu.uniform2f(
-        u("cursor"),
-        (mouse.x * innerWidth - r.x) / r.width,
-        (mouse.y * innerHeight - r.y) / r.height,
-      );
-    gpu.uniform4f(u("field"), w / h, +slider.value / 100, cloud.mix, 0);
-    const step = Math.max(2.2 * scale, Math.sqrt((w * h) / 190000));
-    const cols = Math.floor(w / step),
-      rows = Math.floor(h / step);
-    gpu.uniform2f(u("grid"), cols, rows);
+    gpu.uniform1f(u("progress"), position);
+    gpu.uniform2f(
+      u("cursor"),
+      (mouse.x * innerWidth - r.x) / r.width,
+      (mouse.y * innerHeight - r.y) / r.height,
+    );
     gpu.enable(gpu.BLEND);
-    gpu.blendFunc(gpu.SRC_ALPHA, ribbon ? gpu.ONE_MINUS_SRC_ALPHA : gpu.ONE);
-    gpu.drawArrays(gpu.POINTS, 0, ribbon ? 640 * 96 : cols * rows);
+    gpu.blendFunc(gpu.SRC_ALPHA, gpu.ONE_MINUS_SRC_ALPHA);
+    gpu.drawArrays(gpu.POINTS, 0, 640 * 96);
     gpu.disable(gpu.BLEND);
     gpu.disable(gpu.SCISSOR_TEST);
   }
@@ -167,7 +130,6 @@ export async function cinema(
       layout === lastLayout &&
       scrollY >= homeHeight &&
       dusk > h &&
-      !inView(panel) &&
       !inView(orbit)
     )
       return;
@@ -202,14 +164,12 @@ export async function cinema(
       exposure.reverse,
     );
     gpu.drawArrays(gpu.TRIANGLES, 0, 3);
-    field(panel, false, time);
-    field(orbit, true, time);
+    field(orbit, time);
   }
   canvas.addEventListener("webglcontextlost", () => {
     cancelAnimationFrame(request);
     document.body.classList.remove("cinematic");
     canvas.remove();
-    study(images, false, cloud.to);
   });
   render(performance.now());
   return (to: number, step: number) => swap(exposure, to, step);

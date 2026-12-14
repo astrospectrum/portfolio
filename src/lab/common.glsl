@@ -4,7 +4,9 @@ uniform vec3 knobs;
 uniform float time,zoom,held,beat;
 uniform int scene,planet;
 uniform sampler2D field,video,alphabet;
-uniform bool live;
+uniform bool live,mode;
+uniform float phase,pulse;
+uniform vec2 pressedAt;
 const float PI=3.14159265;
 mat2 spin(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
 float hash(vec2 p){

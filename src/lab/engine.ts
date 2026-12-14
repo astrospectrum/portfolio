@@ -1,3 +1,5 @@
+import bloom from "./bloom.frag?raw";
+import { fluid, orbits } from "./physics";
 import { program } from "../webgl";
 import common from "./common.glsl?raw";
 import space from "./space.frag?raw";
@@ -8,6 +10,11 @@ import composite from "./composite.frag?raw";
 export const state = {
   scene: 0,
   time: 0,
+  phase: 0,
+  mode: false,
+  pulse: 0,
+  pressedAt: [0.5, 0.5],
+  previousStroke: [0.5, 0.5],
   drag: [0, 0],
   mouse: [0.5, 0.5],
   zoom: 1,
@@ -30,38 +37,54 @@ function gravity() {
   const data = new Float32Array(count * 2),
     vel = new Float32Array(data.length),
     packed = new Float32Array(count * 4);
+  let seedValue = 98765;
+  function random() {
+    seedValue = (Math.imul(seedValue, 1664525) + 1013904223) >>> 0;
+    return seedValue / 4294967296;
+  }
   function seed(i: number) {
-    const a = Math.random() * 2 * Math.PI,
-      r = 0.09 + 0.36 * Math.random(),
-      speed = Math.sqrt(0.026 / r);
+    const a = random() * 2 * Math.PI,
+      r = 0.09 + 0.36 * random(),
+      speed = Math.sqrt((0.026 * r * r) / Math.pow(r * r + 0.001, 1.5));
     data[i] = Math.cos(a) * r;
     data[i + 1] = Math.sin(a) * r;
     vel[i] = -Math.sin(a) * speed;
     vel[i + 1] = Math.cos(a) * speed;
   }
   for (let i = 0; i < data.length; i += 2) seed(i);
-  return (dt: number, w: number, h: number) => {
+  let pending = 0;
+  return (elapsed: number, w: number, h: number) => {
+    pending += elapsed;
+    const dt = 1 / 120;
     const t = Math.min(1, Math.max(0, (h / w - 0.65) / 0.67));
     const unit =
       Math.min(w * (0.58 + 0.36 * t * t * (3 - 2 * t)), h * 0.95) * state.zoom;
     const mx = ((state.mouse[0] - 0.5) * w) / unit,
       my = ((state.mouse[1] - 0.55 - 0.045 * t * t * (3 - 2 * t)) * h) / unit;
     const [strength, friction, pull] = state.knobs;
+    const drag = Math.exp(-friction * friction * dt * 0.17);
+    // Fixed symplectic steps keep close passes stable on slower displays.
+    while (pending >= dt) {
+      pending -= dt;
+      for (let i = 0; i < data.length; i += 2) {
+        const x = data[i],
+          y = data[i + 1],
+          r2 = x * x + y * y + 0.001;
+        const k = (dt * (0.004 + strength * 0.044)) / (r2 * Math.sqrt(r2));
+        const dx = mx - x,
+          dy = my - y,
+          d = dx * dx + dy * dy + 0.005;
+        const f = state.down
+          ? ((state.mode ? -1 : 1) * dt * (0.02 + pull * 0.2)) /
+            (d * Math.sqrt(d))
+          : 0;
+
+        data[i] += dt * (vel[i] = (vel[i] - x * k + dx * f) * drag);
+        data[i + 1] += dt * (vel[i + 1] = (vel[i + 1] - y * k + dy * f) * drag);
+        if (r2 > 1.1 || r2 < 0.00108) seed(i);
+      }
+    }
     for (let i = 0; i < data.length; i += 2) {
-      const x = data[i],
-        y = data[i + 1],
-        r2 = x * x + y * y + 0.001;
-      const k = (dt * (0.004 + strength * 0.044)) / (r2 * Math.sqrt(r2));
-      const dx = mx - x,
-        dy = my - y,
-        d = dx * dx + dy * dy + 0.005;
-      const f = state.down
-        ? (dt * (0.02 + pull * 0.2)) / (d * Math.sqrt(d))
-        : 0;
-      const drag = 1 - friction * friction * dt * 0.17;
-      data[i] += dt * (vel[i] = (vel[i] - x * k + dx * f) * drag);
-      data[i + 1] += dt * (vel[i + 1] = (vel[i + 1] - y * k + dy * f) * drag);
-      if (r2 > 1.1 || r2 < 0.00108) seed(i);
       packed[2 * i] = data[i];
       packed[2 * i + 1] = data[i + 1];
       packed[2 * i + 2] = vel[i];
@@ -81,6 +104,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
   const gpu = gl;
   const main = program(gl, quad, head + space);
   const dye = program(gl, quad, head + ink);
+  const blur = program(gl, quad, head + bloom);
   const final = program(gl, quad, head + composite);
   const points = program(
     gl,
@@ -128,6 +152,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
     );
     return { tex, fbo };
   }
+  const glow = [target(), target()];
   const image = target(),
     last = target();
   let read = target(),
@@ -145,6 +170,8 @@ export function createEngine(canvas: HTMLCanvasElement) {
   texture(2);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, chars);
   texture(3);
+  const velocity = texture(4);
+  let liquid: ReturnType<typeof fluid> | undefined;
   let updateGravity = gravity();
   let w = 0,
     h = 0,
@@ -152,7 +179,6 @@ export function createEngine(canvas: HTMLCanvasElement) {
     ih = 0;
   let fresh = true,
     transition = 1,
-    previous = [0.5, 0.5],
     quality = 1,
     slow = 0;
   function resize() {
@@ -186,6 +212,20 @@ export function createEngine(canvas: HTMLCanvasElement) {
         null,
       );
     }
+    for (const t of glow) {
+      gpu.bindTexture(gpu.TEXTURE_2D, t.tex);
+      gpu.texImage2D(
+        gpu.TEXTURE_2D,
+        0,
+        gpu.RGBA,
+        w >> 2,
+        h >> 2,
+        0,
+        gpu.RGBA,
+        gpu.UNSIGNED_BYTE,
+        null,
+      );
+    }
     transition = 1;
     fresh = true;
   }
@@ -198,6 +238,10 @@ export function createEngine(canvas: HTMLCanvasElement) {
     gpu.uniform3fv(u("knobs"), state.knobs);
     gpu.uniform1f(u("zoom"), state.zoom);
     gpu.uniform1f(u("time"), state.time);
+    gpu.uniform1f(u("phase"), state.phase);
+    gpu.uniform1i(u("mode"), +state.mode);
+    gpu.uniform1f(u("pulse"), state.pulse);
+    gpu.uniform2fv(u("pressedAt"), state.pressedAt);
     gpu.uniform1f(u("held"), +state.down);
     gpu.uniform1f(u("beat"), state.beat);
     gpu.uniform1i(u("scene"), state.scene);
@@ -216,26 +260,49 @@ export function createEngine(canvas: HTMLCanvasElement) {
     const n = state.scene;
     gpu.activeTexture(gpu.TEXTURE0);
     if (n === 5 && (fresh || dt > 0 || state.down)) {
+      if (fresh || !liquid) liquid = fluid(w / h);
+      const motion = state.mouse.map((v, i) => v - state.previousStroke[i]);
+      const pixels = liquid.step(
+        dt,
+        state.time,
+        state.mouse,
+        motion,
+        state.down,
+        state.knobs[1],
+        state.mode ? 0 : state.knobs[0] * 2,
+      );
+      gpu.activeTexture(gpu.TEXTURE4);
+      gpu.bindTexture(gpu.TEXTURE_2D, velocity);
+      gpu.texImage2D(
+        gpu.TEXTURE_2D,
+        0,
+        gpu.RGBA,
+        liquid.w,
+        liquid.h,
+        0,
+        gpu.RGBA,
+        gpu.UNSIGNED_BYTE,
+        pixels,
+      );
+      gpu.activeTexture(gpu.TEXTURE0);
       gpu.bindFramebuffer(gpu.FRAMEBUFFER, write.fbo);
       gpu.viewport(0, 0, iw, ih);
       gpu.bindTexture(gpu.TEXTURE_2D, read.tex);
       const u = use(dye);
+      gpu.uniform1i(u("velocity"), 4);
       gpu.uniform1f(u("dt"), dt);
       gpu.uniform1i(u("fresh"), +fresh);
-      gpu.uniform2f(
-        u("motion"),
-        state.mouse[0] - previous[0],
-        state.mouse[1] - previous[1],
-      );
+      gpu.uniform2fv(u("motion"), motion);
       gpu.drawArrays(gpu.TRIANGLES, 0, 3);
       [read, write] = [write, read];
       fresh = false;
     }
-    previous = [...state.mouse];
+    state.previousStroke = [...state.mouse];
     gpu.viewport(0, 0, w, h);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER, image.fbo);
     gpu.bindTexture(gpu.TEXTURE_2D, read.tex);
     const u = use(main);
+    if (n === 6) gpu.uniform4fv(u("orbits[0]"), orbits(state.phase));
     const camera =
       n === 7 && !!state.video.srcObject && state.video.readyState >= 2;
     if (camera) {
@@ -270,6 +337,22 @@ export function createEngine(canvas: HTMLCanvasElement) {
       gpu.disable(gpu.BLEND);
       gpu.disableVertexAttribArray(0);
     }
+    // Blur a quarter-resolution highlight buffer, keeping the main image sharp.
+    if (n !== 7) {
+      gpu.activeTexture(gpu.TEXTURE0);
+      gpu.viewport(0, 0, w >> 2, h >> 2);
+      blur.use();
+      for (let pass = 0; pass < 2; pass++) {
+        gpu.bindFramebuffer(gpu.FRAMEBUFFER, glow[pass].fbo);
+        gpu.bindTexture(gpu.TEXTURE_2D, pass ? glow[0].tex : image.tex);
+        gpu.uniform2f(blur.u("axis"), pass ? 0 : 4 / w, pass ? 4 / h : 0);
+        gpu.uniform1i(blur.u("extractLight"), +(pass === 0));
+        gpu.drawArrays(gpu.TRIANGLES, 0, 3);
+      }
+      gpu.viewport(0, 0, w, h);
+    }
+    gpu.activeTexture(gpu.TEXTURE5);
+    gpu.bindTexture(gpu.TEXTURE_2D, glow[1].tex);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER, null);
     gpu.activeTexture(gpu.TEXTURE1);
     gpu.bindTexture(gpu.TEXTURE_2D, last.tex);
@@ -278,6 +361,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
     const post = use(final);
     transition = Math.min(1, transition + elapsed * 1.02);
     gpu.uniform1i(post("oldFrame"), 1);
+    gpu.uniform1i(post("bloom"), 5);
     gpu.uniform1f(
       post("transition"),
       transition * transition * (3 - 2 * transition),
@@ -288,6 +372,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
   return {
     render,
     change(animate: boolean) {
+      if (!animate) transition = 1;
       if (w && animate) {
         gpu.bindFramebuffer(gpu.READ_FRAMEBUFFER, image.fbo);
         gpu.bindFramebuffer(gpu.DRAW_FRAMEBUFFER, last.fbo);
