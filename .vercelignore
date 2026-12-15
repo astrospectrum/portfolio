@@ -3,8 +3,7 @@ certificates.docx
 public/*.docx
 dist/
 node_modules/
-*-test.mjs
-verify.mjs
+tests/
 
 .env
 .env.*

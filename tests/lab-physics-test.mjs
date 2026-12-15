@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { fluid, orbits } from "./src/lab/physics.ts";
+import { fluid, orbits } from "../src/lab/physics.ts";
 
 for (let i = 0; i < 8; i++) {
   const at = (t) => orbits(t).slice(i * 4, i * 4 + 4);
@@ -48,7 +48,7 @@ try {
   });
   p.setDefaultTimeout(8500);
   await p.goto(
-    (process.env.SITE_URL || "http://localhost:5174") + "/lab#event-horizon",
+    (process.env.SITE_URL || "http://127.0.0.1:5174") + "/lab#event-horizon",
   );
   const frame = () =>
     p.evaluate(() => document.querySelector("#stage").toDataURL().slice(-9000));

@@ -1,13 +1,13 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { collection } from "./src/collection.ts";
-import details from "./src/details.json" with { type: "json" };
+import { collection } from "../src/collection.ts";
+import details from "../src/details.json" with { type: "json" };
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e));
-  await page.goto("http://127.0.0.1:5174/shelf");
+  await page.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/shelf");
   const titles = Object.values(collection)
     .flat()
     .map((x) => x[0]);

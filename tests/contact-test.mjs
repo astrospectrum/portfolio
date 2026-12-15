@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch({channel:"chrome"});
 try {
  const page = await browser.newPage();
- await page.goto((process.env.SITE_URL || "http://localhost:5174") + "/#contact");
+ await page.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/#contact");
  await page.evaluate(()=>document.fonts.ready);
  for(const [url,count] of [["https://astrospectrum.uz/",1],["https://astrospectrum.uz/photos",1],["https://t.me/astro_spectrum",2],["https://www.instagram.com/astro_spectrum/",1],["tel:+998990991112",1]]) assert.equal(await page.locator('a[href="'+url+'"]').count(),count);
  for(const width of [1366,390,320]){

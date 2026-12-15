@@ -1,3 +1,4 @@
+import { reduced } from "./preferences";
 import {
   matches,
   record,
@@ -29,7 +30,6 @@ for (const tab of savedTabs)
     render(true);
   };
 function inList(item: (typeof items)[number], filter: string) {
-  if (filter === "mine") return matches(item.title, savedFilter);
   if (filter === "masterpiece") return item.rating === 10;
   if (filter === "favorites") return (item.rating ?? 0) >= 9.7;
   if (filter === "watching") return watching.includes(item.title);
@@ -57,22 +57,33 @@ for (const tab of tabs)
     render(true);
   };
 empty.querySelector("button")!.onclick = () => tabs[0].click();
+// Public lists only change when the catalog is rebuilt.
+const publicItems = new Map(
+  publicLists.map((filter) => [
+    filter,
+    items.filter((item) => inList(item, filter)),
+  ]),
+);
+const counts = new Map<HTMLButtonElement, HTMLElement>();
+for (const tab of tabs) {
+  if (tab.value === "all") continue;
+  const count = span(String(publicItems.get(tab.value)?.length ?? 0), "count");
+  counts.set(tab, count);
+  tab.append(count);
+}
 function updateTabs() {
   mine.hidden = activeList !== "mine";
   for (const tab of savedTabs)
     tab.setAttribute("aria-pressed", String(tab.value === savedFilter));
   for (const tab of tabs) {
     tab.setAttribute("aria-pressed", String(tab.value === activeList));
-    if (tab.value === "all") continue;
-    const count = items.filter((x) =>
-      tab.value === "mine" ? matches(x.title, "all") : inList(x, tab.value),
-    ).length;
-    tab.querySelector(".count")?.remove();
-    tab.append(span(String(count), "count"));
+    if (tab.value === "mine")
+      counts.get(tab)!.textContent = String(
+        items.filter((item) => matches(item.title, "all")).length,
+      );
   }
 }
 document.querySelector("#viewer")!.addEventListener("close", () => {
-  updateTabs();
   if (activeList === "mine") {
     const previous = document.activeElement?.closest("li")?.dataset.poster;
     render();
@@ -85,12 +96,14 @@ document.querySelector("#viewer")!.addEventListener("close", () => {
         document.querySelector<HTMLButtonElement>(".lists [aria-pressed=true]");
       focus?.focus({ preventScroll: true });
     }
-  } else
+  } else {
+    updateTabs();
     for (const row of list.querySelectorAll<HTMLElement>("li")) syncRow(row);
+  }
 });
 function syncRow(row: HTMLElement) {
   const title = row.dataset.poster!;
-  const status = record(title).status;
+  const { status, favorite, rating } = record(title);
   const save = row.querySelector<HTMLButtonElement>(".bookmark");
   if (save) {
     save.setAttribute("aria-pressed", String(!!status));
@@ -105,10 +118,8 @@ function syncRow(row: HTMLElement) {
   row.querySelector(".saved-state")?.remove();
   const state = [
     activeList === "mine" ? progressName(title) : published(title),
-    record(title).favorite ? "♥" : "",
-    activeList === "mine" && record(title).rating
-      ? "You · " + record(title).rating + "/10"
-      : "",
+    favorite ? "♥" : "",
+    activeList === "mine" && rating ? "You · " + rating + "/10" : "",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -116,11 +127,6 @@ function syncRow(row: HTMLElement) {
 }
 const views = document.querySelectorAll<HTMLButtonElement>(".views button");
 const tools = document.querySelector<HTMLElement>(".tools")!;
-const reduced = {
-  matches:
-    document.documentElement.classList.contains("lite") ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches,
-};
 let preferredLayout: string;
 function applyLayout(layout: string) {
   preferredLayout = layout;
@@ -155,7 +161,7 @@ for (const button of views) {
         localStorage.setItem("shelf-layout", button.value);
       } catch {}
     };
-    if (!reduced.matches && document.startViewTransition) {
+    if (!reduced && document.startViewTransition) {
       document.startViewTransition(change);
     } else change();
   };
@@ -185,25 +191,27 @@ const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 function render(animate = false) {
   const showcase = activeList === "masterpiece";
   document.body.classList.toggle("showcase", showcase);
-  tools.hidden = showcase && items.filter((item) => item.rating === 10).length === 1;
+  const visible =
+    activeList === "mine"
+      ? items.filter((item) => matches(item.title, savedFilter))
+      : (publicItems.get(activeList) ?? items);
+  tools.hidden = showcase && visible.length === 1;
   list.dataset.view = showcase ? "showcase" : preferredLayout;
   updateTabs();
+  const totals = new Map<string, number>();
+  for (const { category } of visible)
+    totals.set(category, (totals.get(category) ?? 0) + 1);
   for (const b of filters.querySelectorAll("button")) {
     b.setAttribute("aria-pressed", String(b.value === selected));
     b.querySelector("span")!.textContent = String(
-      items.filter(
-        (item) =>
-          inList(item, activeList) &&
-          (b.value === "All" || b.value === item.category),
-      ).length,
+      b.value === "All" ? visible.length : (totals.get(b.value) ?? 0),
     );
   }
   const q = normalize(search.value);
-  const data = items.filter(
+  const data = visible.filter(
     (x) =>
-      inList(x, activeList) &&
       (selected === "All" || selected === x.category) &&
-      normalize(x.title + " " + (x.note ?? "")).includes(q),
+      (!q || normalize(x.title + " " + (x.note ?? "")).includes(q)),
   );
   if (order.value === "name")
     data.sort((a, b) => a.title.localeCompare(b.title));
@@ -215,8 +223,7 @@ function render(animate = false) {
         : sign * (a.rating - b.rating),
     );
   }
-  const noSaved =
-    activeList !== "all" && !items.some((x) => inList(x, activeList));
+  const noSaved = activeList !== "all" && !visible.length;
   empty.hidden = !noSaved;
   if (noSaved)
     empty.querySelector("p")!.textContent =
@@ -268,7 +275,7 @@ function render(animate = false) {
         row.append(save);
       }
       syncRow(row);
-      if (animate && !reduced.matches && i < 12) {
+      if (animate && !reduced && i < 12) {
         row.classList.add("enter-row");
         row.style.animationDelay = i * 14 + "ms";
       }

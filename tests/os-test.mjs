@@ -26,7 +26,7 @@ try {
     p.on("response", (r) => {
       if (r.status() > 399) errors.push([r.status(), r.url()]);
     });
-    await p.goto((process.env.SITE_URL || "http://localhost:5174") + "/os", {
+    await p.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/os", {
       waitUntil: "networkidle",
     });
     await p.evaluate(() => document.fonts.ready);
@@ -51,7 +51,7 @@ try {
         );
     };
     await dock("games").click();
-    await games.waitFor();
+    await games.locator("[data-game]").first().waitFor();
     await waitForWindow();
     assert.equal(await games.locator("[data-game]").count(), 3);
     await shot("Games");

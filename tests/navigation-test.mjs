@@ -11,7 +11,7 @@ try {
   page.setDefaultTimeout(6000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e));
-  await page.goto((process.env.SITE_URL || "http://localhost:5174") + "/#work");
+  await page.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/#work");
   await page.evaluate(() => document.fonts.ready);
   async function checkMenuOrigin() {
     const { offset, keyframe } = await page.evaluate(() => {

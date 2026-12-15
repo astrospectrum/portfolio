@@ -12,7 +12,7 @@ try {
   page.on("console", (m) => {
     if (m.type() === "warning" || m.type() === "error") console.log(m.text());
   });
-  await page.goto(process.env.SITE_URL || "http://localhost:5174/");
+  await page.goto(process.env.SITE_URL || "http://127.0.0.1:5174/");
   await page.waitForSelector("#opening", { state: "hidden" });
   await page.waitForSelector("#cinema", { timeout: 6000 });
   await page.waitForTimeout(1500);

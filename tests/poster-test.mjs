@@ -1,12 +1,12 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { collection } from "./src/collection.ts";
+import { collection } from "../src/collection.ts";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ viewport: { width: 1280, height: 850 } });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e));
-  const url = (process.env.SITE_URL || "http://localhost:5174") + "/shelf";
+  const url = (process.env.SITE_URL || "http://127.0.0.1:5174") + "/shelf";
   await p.goto(url);
   await p.click('.views [value="list"]');
   await p.waitForSelector('ol[data-view="list"]');
@@ -74,6 +74,7 @@ try {
   });
   await m.goto(url);
   await m.getByRole("button", { name: /Games/ }).tap();
+  const nextGame = await m.locator("li").nth(1).getAttribute("data-poster");
   await m.locator(".title").first().tap();
   await m.waitForSelector("#viewer img");
   await m.waitForTimeout(650);
@@ -88,7 +89,7 @@ try {
       type,
       touchPoints: x ? [{ x, y: 350 }] : [],
     });
-  assert.equal(await m.textContent("#caption"), "Red Dead Redemption 2");
+  assert.equal(await m.textContent("#caption"), nextGame);
   await m.locator(".dismiss").tap();
   assert.equal(await m.locator("dialog[open]").count(), 0);
   assert.deepEqual(errors, []);

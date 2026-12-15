@@ -32,12 +32,17 @@ const pages = {
   lab: "lab/index.html",
 };
 
+// Use the build inputs for local routing, 404 handling and the sitemap.
+const pageFiles = new Set(Object.values(pages).map((file) => "/" + file));
+const routes = Object.values(pages)
+  .filter((file) => file.endsWith("/index.html"))
+  .map((file) => file.slice(0, -"/index.html".length));
+const pageRoute = new RegExp("^/(" + routes.join("|") + ")/?(?=\\?|$)");
+
 function sitemap() {
   const paths = [
     "",
-    ...Object.values(pages)
-      .filter((file) => file.endsWith("/index.html") && file !== pages.admin)
-      .map((file) => file.slice(0, -"/index.html".length)),
+    ...routes.filter((route) => route !== "admin"),
     ...Array.from(bySlug.keys(), (id) => "shelf/" + id),
   ];
   const entries = paths.map((path) => {
@@ -52,36 +57,31 @@ ${entries.join("\n")}
 }
 
 function serverEnv(mode: string) {
-  const env = loadEnv(mode, process.cwd(), [
+  const keys = [
     "DATABASE_URL",
     "POSTGRES_URL",
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
     "ADMIN_ORIGIN",
-  ]);
-  for (const key of [
-    "DATABASE_URL",
-    "POSTGRES_URL",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET",
-    "ADMIN_ORIGIN",
-  ])
-    if (env[key]) process.env[key] ??= env[key];
+  ];
+  const env = loadEnv(mode, process.cwd(), keys);
+  for (const key of keys) if (env[key]) process.env[key] ??= env[key];
 }
 const appRoutes =
   (preview: boolean): Connect.NextHandleFunction =>
   (req, res, next) => {
-    if (!preview && req.url?.split("?")[0] === "/sitemap.xml") {
+    const path = req.url?.split("?")[0];
+    if (!preview && path === "/sitemap.xml") {
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
       res.end(sitemap());
       return;
     }
-    if (req.url?.split("?")[0] === "/api/admin") return admin(req, res);
-    if (req.url?.split("?")[0] === "/api/guestbook") {
+    if (path === "/api/admin") return admin(req, res);
+    if (path === "/api/guestbook") {
       process.env.PORTFOLIO_LOCAL = "1";
       return guestbook(req, res);
     }
-    if (req.url?.split("?")[0] === "/api/shelf") {
+    if (path === "/api/shelf") {
       return shelf(req, res);
     }
     const image = req.url?.match(
@@ -104,10 +104,7 @@ const appRoutes =
       );
       return next();
     }
-    req.url = req.url?.replace(
-      /^\/(admin|art|os|photography|journal|archive|uses|guestbook|contact|stats|shelf|lab|projects|credentials|now|map)\/?(?=\?|$)/,
-      "/$1/index.html",
-    );
+    req.url = req.url?.replace(pageRoute, "/$1/index.html");
     next();
   };
 
@@ -116,13 +113,12 @@ function missingPage(
   transform?: (html: string) => Promise<string>,
 ): Connect.NextHandleFunction {
   return (req, res, next) => {
+    const path = req.url?.split("?")[0] ?? "/";
     if (
+      path === "/" ||
+      pageFiles.has(path) ||
       bySlug.has(
-        req.url?.match(/^\/shelf\/([a-z0-9-]+)\/index\.html(?:\?|$)/)?.[1] ??
-          "",
-      ) ||
-      /^\/(?:(?:(?:admin|art|os|photography|journal|archive|uses|guestbook|contact|stats|lab|shelf|projects|credentials|now|map)\/)?index\.html|404\.html)?$/.test(
-        req.url?.split("?")[0] ?? "",
+        path.match(/^\/shelf\/([a-z0-9-]+)\/index\.html$/)?.[1] ?? "",
       ) ||
       !["GET", "HEAD"].includes(req.method ?? "") ||
       !req.headers.accept?.includes("text/html")
@@ -144,7 +140,11 @@ export default defineConfig({
     {
       name: "app-routes",
       generateBundle() {
-        this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
+        this.emitFile({
+          type: "asset",
+          fileName: "sitemap.xml",
+          source: sitemap(),
+        });
       },
       writeBundle: generatePages,
       transformIndexHtml: {

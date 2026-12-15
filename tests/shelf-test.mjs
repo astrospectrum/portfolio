@@ -1,3 +1,5 @@
+import { catalog } from "../src/catalog.ts";
+import { collection, watchlist, watching } from "../src/collection.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -15,7 +17,11 @@ try {
       width,
     );
   }
-  for (const [i, n] of [128, 40, 38, 42, 8].entries()) {
+  const sizes = [
+    catalog.length,
+    ...Object.values(collection).map((entries) => entries.length),
+  ];
+  for (const [i, n] of sizes.entries()) {
     await p.locator("#filters button").nth(i).click();
     assert.equal(await p.locator("li").count(), n);
   }
@@ -28,11 +34,19 @@ try {
   await p.fill("input", "nonsense");
   await p.click("#reset");
   await p.selectOption(".fields select", "low");
-  assert.match(await p.locator("li").first().textContent(), /Quintessential/);
+  assert.equal(
+    await p.locator("li").first().getAttribute("data-poster"),
+    catalog
+      .filter((item) => item.rating !== undefined)
+      .sort((a, b) => a.rating - b.rating)[0].title,
+  );
   await p.fill("input", "K-On");
   assert.match(await p.locator("li").first().textContent(), /Season 1 only/);
   await p.click(".lists [value=favorites]");
-  assert.equal(await p.locator("li").count(), 14);
+  assert.equal(
+    await p.locator("li").count(),
+    catalog.filter((t) => t.rating >= 9.7).length,
+  );
   await p.click(".lists [value=masterpiece]");
   assert.equal(await p.locator("li").count(), 1);
   assert.equal(await p.locator("li").getAttribute("data-poster"), "Death Note");
@@ -44,14 +58,14 @@ try {
     await p
       .locator("li")
       .evaluateAll((rows) => rows.map((row) => row.dataset.poster)),
-    ["Clannad", "Code Geass", "Attack on Titan"],
+    catalog.filter((t) => watching.includes(t.title)).map((t) => t.title),
   );
   await p.click(".lists [value=watchlist]");
-  assert.equal(await p.locator("li").count(), 11);
+  assert.equal(await p.locator("li").count(), watchlist.length);
   await p.click("#filters [value=Anime]");
-  const eligible = await p.locator("li").evaluateAll((rows) =>
-    rows.map((row) => row.dataset.poster),
-  );
+  const eligible = await p
+    .locator("li")
+    .evaluateAll((rows) => rows.map((row) => row.dataset.poster));
   await p.click("#pick");
   const first = await p.textContent("#caption");
   assert.match(await p.textContent("#subtitle"), /Anime/);

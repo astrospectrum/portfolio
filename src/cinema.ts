@@ -62,11 +62,26 @@ export async function cinema(
   const menu = get("#navigation");
   let previous = 0,
     request = 0;
-  let lastLayout = "";
+  // The middle chapters only need a redraw when their layout changes.
+  const events = new AbortController();
+  const wake = () => {
+    if (!request) request = requestAnimationFrame(render);
+  };
+  const observer = new ResizeObserver(wake);
+  observer.observe(document.body);
+  for (const event of ["resize", "scroll", "pageshow"]) {
+    window.addEventListener(event, wake, {
+      passive: true,
+      signal: events.signal,
+    });
+  }
+  for (const dialog of [opening, menu])
+    dialog?.addEventListener("close", wake, { signal: events.signal });
+  opening?.addEventListener("submit", wake, { signal: events.signal });
   function render(now: number) {
-    request = requestAnimationFrame(render);
-    if (opening?.open && !opening.returnValue) return;
-    if (menu.hasAttribute("open")) return;
+    request = 0;
+    if ((opening?.open && !opening.returnValue) || menu.hasAttribute("open"))
+      return;
     const time = now * 0.001;
     const follow = 1 - Math.exp(-Math.min(now - previous, 64) / 155);
     previous = now;
@@ -74,7 +89,11 @@ export async function cinema(
     mouse.y += (target.y - mouse.y) * follow;
     const w = document.documentElement.clientWidth,
       h = innerHeight;
-    const scale = Math.min(devicePixelRatio, 1.75, Math.sqrt(2400000 / (w * h)));
+    const scale = Math.min(
+      devicePixelRatio,
+      1.75,
+      Math.sqrt(2400000 / (w * h)),
+    );
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
     if (canvas.width !== width || canvas.height !== height) {
@@ -84,10 +103,7 @@ export async function cinema(
     const homeHeight = home.offsetHeight;
     const dawn = about.getBoundingClientRect().top;
     const dusk = footer.getBoundingClientRect().top;
-    const layout = [width, height, scrollY, dawn, dusk].join("/");
-    // Idle on static stretches of the page.
-    if (layout === lastLayout && scrollY >= homeHeight && dusk > h) return;
-    lastLayout = layout;
+    if (scrollY < homeHeight || dusk <= h) wake();
     gpu.viewport(0, 0, width, height);
     scene.use();
     const u = scene.u;
@@ -121,6 +137,8 @@ export async function cinema(
   }
   canvas.addEventListener("webglcontextlost", () => {
     cancelAnimationFrame(request);
+    observer.disconnect();
+    events.abort();
     document.body.classList.remove("cinematic");
     canvas.remove();
   });

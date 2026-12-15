@@ -16,7 +16,7 @@ try {
       console.log(m.text().slice(0, 360));
   });
   p.setDefaultTimeout(9000);
-  const url = (process.env.SITE_URL || "http://localhost:5173") + "/art";
+  const url = (process.env.SITE_URL || "http://127.0.0.1:5174") + "/art";
   await p.goto(url);
   await p.waitForSelector("#wall canvas:visible");
   assert.equal(await p.locator("main section").count(), 5);

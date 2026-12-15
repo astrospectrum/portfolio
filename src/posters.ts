@@ -1,3 +1,5 @@
+import gsap from "gsap";
+import { reduced } from "./preferences";
 import { slug } from "./catalog";
 import { editTitle } from "./tracker";
 // A static build can still display details if the server is unreachable.
@@ -15,23 +17,10 @@ async function loadDetails(): Promise<typeof import("./details.json")> {
     return (await import("./details.json")).default;
   }
 }
-import gsap from "gsap";
 
 type Item = { title: string; category: string; rating?: number };
 const source = (title: string, kind = "posters") =>
-  "/" +
-  kind +
-  "/" +
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") +
-  ".webp";
-const reduced = {
-  matches:
-    document.documentElement.classList.contains("lite") ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches,
-};
+  "/" + kind + "/" + slug(title) + ".webp";
 export function posters(list: HTMLOListElement) {
   const floating = document.querySelector<HTMLElement>(".floating-art")!;
   const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
@@ -96,7 +85,7 @@ export function posters(list: HTMLOListElement) {
     if (id !== sceneId) return;
     const last = scenery.lastElementChild;
     scenery.replaceChildren(img);
-    if (!reduced.matches) {
+    if (!reduced) {
       if (last) {
         scenery.prepend(last);
         last.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -153,14 +142,14 @@ export function posters(list: HTMLOListElement) {
     if (container.dataset.title !== title) return;
     const last = container.lastElementChild;
     container.replaceChildren(img);
-    if (last && !reduced.matches) {
+    if (last && !reduced) {
       container.prepend(last);
       last.animate([{ opacity: 1 }, { opacity: 0 }], {
         duration: 400,
         fill: "forwards",
       }).onfinish = () => last.remove();
     }
-    if (!reduced.matches)
+    if (!reduced)
       img.animate(
         [
           {
@@ -190,7 +179,7 @@ export function posters(list: HTMLOListElement) {
     gsap.to(floating, {
       autoAlpha: 0,
       scale: 0.94,
-      duration: reduced.matches ? 0 : 0.19,
+      duration: reduced ? 0 : 0.19,
       overwrite: "auto",
     });
   }
@@ -209,7 +198,7 @@ export function posters(list: HTMLOListElement) {
       -6,
       Math.min(6, e.movementY * 0.16 + (px > e.clientX ? 3 : -3)),
     );
-    if (reduced.matches) {
+    if (reduced) {
       gsap.set(floating, {
         x: px,
         y: py,
@@ -233,7 +222,7 @@ export function posters(list: HTMLOListElement) {
     gsap.to(floating, {
       autoAlpha: 1,
       scale: 1,
-      duration: reduced.matches ? 0 : 0.25,
+      duration: reduced ? 0 : 0.25,
       overwrite: "auto",
     });
   }
@@ -295,7 +284,7 @@ export function posters(list: HTMLOListElement) {
       outOf.textContent = " / 10";
       rating.append(outOf);
     }
-    if (!reduced.matches) {
+    if (!reduced) {
       viewer.querySelectorAll<HTMLElement>(".story > *").forEach((el, i) => {
         el.getAnimations().forEach((a) => a.cancel());
         el.animate(

@@ -2,23 +2,25 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { once } from "node:events";
-import details from "./src/details.json" with { type: "json" };
+import details from "../src/details.json" with { type: "json" };
 
 async function check(base) {
   for (const [path, title] of [
     ["/", "Between Code"],
-    ["/lab","The Lab"],
+    ["/lab", "The Lab"],
+    ["/art", "Five Ways of Seeing"],
+    ["/os", "SardorOS"],
     ["/shelf", "The Shelf"],
-    ["/now","Now"],
-    ["/photography","Photography"],
-    ["/guestbook","Guestbook"],
-    ["/journal","Journal"],
-    ["/stats","Shelf stats"],
-    ["/archive","Archive"],
-    ["/uses","Uses"],
-    ["/contact","Contact card"],
-    ["/shelf/wuthering-waves","Wuthering Waves"],
-    ["/map","Photo map"],
+    ["/now", "Now"],
+    ["/photography", "Photography"],
+    ["/guestbook", "Guestbook"],
+    ["/journal", "Journal"],
+    ["/stats", "Shelf stats"],
+    ["/archive", "Archive"],
+    ["/uses", "Uses"],
+    ["/contact", "Contact card"],
+    ["/shelf/wuthering-waves", "Wuthering Waves"],
+    ["/map", "Photo map"],
     ["/projects", "Projects"],
     ["/credentials", "Credentials"],
   ]) {
@@ -36,8 +38,17 @@ async function check(base) {
       assert(resume, "Missing résumé download");
       const pdf = await fetch(base + resume);
       assert.equal(pdf.status, 200);
-      assert.equal(Buffer.from(await pdf.arrayBuffer()).toString("ascii", 0, 5), "%PDF-");
+      assert.equal(
+        Buffer.from(await pdf.arrayBuffer()).toString("ascii", 0, 5),
+        "%PDF-",
+      );
     }
+  }
+  for (const path of ["/not-found", "/shelf/not-a-title"]) {
+    const missing = await fetch(base + path, {
+      headers: { Accept: "text/html" },
+    });
+    assert.equal(missing.status, 404);
   }
   const api = base + "/api/shelf";
   assert.deepEqual(await (await fetch(api)).json(), details);

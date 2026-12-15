@@ -15,7 +15,7 @@ try {
     const errors = [];
     p.on("pageerror", (err) => errors.push(err));
     await p.goto(
-      (process.env.SITE_URL || "http://localhost:5174") + "/#about",
+      (process.env.SITE_URL || "http://127.0.0.1:5174") + "/#about",
       { waitUntil: "networkidle" },
     );
     await p.waitForTimeout(950);

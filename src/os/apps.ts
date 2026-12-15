@@ -1,4 +1,3 @@
-import { games } from "./games";
 import { photos } from "../photos";
 import { catalog } from "../catalog";
 import { icon, type App } from "./icons";
@@ -29,7 +28,15 @@ export function mount(host: HTMLElement, id: App, os: System, index?: number) {
   host.className = "content " + id;
   switch (id) {
     case "games":
-      games(host);
+      host.textContent = "Loading games…";
+      import("./games")
+        .then(({ games }) => {
+          if (host.isConnected) games(host);
+        })
+        .catch(() => {
+          host.textContent =
+            "Couldn’t load games. Close this window and try again.";
+        });
       break;
     case "files":
       host.innerHTML =

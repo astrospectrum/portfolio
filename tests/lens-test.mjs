@@ -26,7 +26,7 @@ try {
     p.on("console", (m) => {
       if (m.type() === "warning") console.log(m.text().slice(0, 180));
     });
-    await p.goto((process.env.SITE_URL || "http://localhost:5174") + "/#light");
+    await p.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/#light");
     await p.evaluate(() => document.fonts.ready);
     await p.evaluate(() =>
       document.querySelector("#light").scrollIntoView({ behavior: "instant" }),

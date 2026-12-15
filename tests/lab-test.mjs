@@ -30,7 +30,7 @@ try {
       return media;
     };
   });
-  await page.goto((process.env.SITE_URL || "http://localhost:5174") + "/lab");
+  await page.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/lab");
   await page.waitForSelector("#opening", { state: "hidden" });
   await page.waitForTimeout(1600);
   console.log(await page.title(), await page.locator("#message").innerText());

@@ -12,6 +12,7 @@ const escape = (s: string) =>
 export function titlePage(html: string, id: string) {
   const item = bySlug.get(id)!;
   const info = details[item.title as keyof typeof details];
+  if (!info) throw Error("Missing Shelf metadata for " + item.title);
   const title = escape(item.title + " · The Shelf — Sardor Sunatullayev");
   const desc = escape(
     [item.category, info.year, item.rating ? item.rating + "/10" : null]

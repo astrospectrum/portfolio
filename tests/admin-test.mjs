@@ -1,13 +1,13 @@
 import { neon } from "@neondatabase/serverless";
 import { PGlite } from "@electric-sql/pglite";
-import admin from "./api/admin.js";
+import admin from "../api/admin.js";
 import {
   connection,
   createStore,
   database,
   databaseReason,
-} from "./scripts/database.js";
-import { verifiedAccount, isAllowed } from "./scripts/google.js";
+} from "../scripts/database.js";
+import { verifiedAccount, isAllowed } from "../scripts/google.js";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 // No external services or production credentials are used in this test.

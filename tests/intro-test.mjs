@@ -5,7 +5,7 @@ const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-unsafe-swiftshader"],
 });
-const site = process.env.SITE_URL || "http://localhost:5174";
+const site = process.env.SITE_URL || "http://127.0.0.1:5174";
 try {
   const p = await browser.newPage();
   p.setDefaultTimeout(7500);

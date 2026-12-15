@@ -1,5 +1,5 @@
 import { worlds } from "./worlds";
-import { lite } from "./preferences";
+import { reduced } from "./preferences";
 import { opening, setupOpening, audioContext } from "./opening";
 import { portraits } from "./portrait";
 import { cinema } from "./cinema";
@@ -8,7 +8,6 @@ import { lens } from "./lens";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
-const reduced = lite || matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Direct fragment loads must settle before the pinned gallery starts tracking scroll.
 document.addEventListener(
   "click",

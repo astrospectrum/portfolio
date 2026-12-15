@@ -129,7 +129,7 @@ The [guestbook](guestbook/index.html) queues messages in Neon PostgreSQL until a
 
 Set `DATABASE_URL` (or `POSTGRES_URL`) and `GOOGLE_CLIENT_SECRET` on the server. The OAuth client ID is preconfigured and can be overridden with `GOOGLE_CLIENT_ID`. The database role must be able to create the three portfolio tables in the public schema on first use. For a different canonical domain, set `ADMIN_ORIGIN` to its HTTPS origin and register that origin’s OAuth callback in Google Cloud. Keep credentials out of Git and browser code.
 
-For local development, use a separate Neon branch and put server variables in an ignored `.env.local` file. Without a database the local public form uses files outside the project, and Google review is disabled. Run `node guestbook-test.mjs` and `node admin-test.mjs` for isolated checks.
+For local development, use a separate Neon branch and put server variables in an ignored `.env.local` file. Without a database the local public form uses files outside the project, and Google review is disabled. Run `node tests/guestbook-test.mjs` and `node tests/admin-test.mjs` for isolated checks.
 
 </details>
 
@@ -139,16 +139,20 @@ For local development, use a separate Neon branch and put server variables in an
 With the dev server running on port 5174, run these checks in a second terminal. The browser tests use Playwright with Google Chrome installed.
 
 ```sh
-node navigation-test.mjs
-node portrait-test.mjs
-node lens-test.mjs
-node mobile-test.mjs
-node features-test.mjs
-node secrets-test.mjs
-node guestbook-test.mjs
-node shelf-test.mjs
-node grid-test.mjs
-node lab-test.mjs
+node tests/navigation-test.mjs
+node tests/worlds-test.mjs
+node tests/os-test.mjs
+node tests/art-test.mjs
+node tests/poster-test.mjs
+node tests/portrait-test.mjs
+node tests/lens-test.mjs
+node tests/mobile-test.mjs
+node tests/features-test.mjs
+node tests/secrets-test.mjs
+node tests/guestbook-test.mjs
+node tests/shelf-test.mjs
+node tests/grid-test.mjs
+node tests/lab-test.mjs
 ```
 
 For a production preview, run the type check and build first.
@@ -162,7 +166,7 @@ To check the main routes and the Shelf API against that preview, set `SITE_URL` 
 
 ```powershell
 $env:SITE_URL = "http://localhost:4173"
-node server-test.mjs
+node tests/server-test.mjs
 ```
 
 Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and maps `/now`, `/map`, `/projects`, `/credentials`, `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf and guestbook APIs as Node.js functions.

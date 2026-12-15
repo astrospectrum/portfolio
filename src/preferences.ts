@@ -3,6 +3,8 @@ export let lite = false;
 try {
   lite = localStorage.getItem(key) === "on";
 } catch {}
+export const reduced =
+  lite || matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.classList.toggle("lite", lite);
 for (const button of document.querySelectorAll<HTMLButtonElement>(
   "[data-lite]",

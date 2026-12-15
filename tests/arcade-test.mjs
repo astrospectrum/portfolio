@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Snake, Bricks, Pairs, height, width, cell } from "./src/os/arcade.ts";
+import { Snake, Bricks, Pairs, height, width, cell } from "../src/os/arcade.ts";
 
 test("Snake rejects a reversal, grows and stops at a wall", () => {
   const game = new Snake();
