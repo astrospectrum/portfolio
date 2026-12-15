@@ -128,7 +128,7 @@ export const collection: Record<string, Entry[]> = {
     ["Summer Ghost", 9],
     ["Takopi’s Original Sin", 4.7],
     ["Erased", 8.7],
-    ["K-On!", 5, "Season 1 only"],
+    ["K-On!", 2, "Season 1 only"],
     ["Frieren", 7.7],
     ["Cyberpunk: Edgerunners", 8],
     ["Death Note", 10],
