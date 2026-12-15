@@ -81,7 +81,7 @@ export const collection: Record<string, Entry[]> = {
     ["Rango", 9],
     ["Meet the Robinsons", 9.8],
     ["Toy Story 5", 8],
-    ["All Dogs Go to Heaven", 7.5,
+    ["All Dogs Go to Heaven", 7.5],
     ["The Boy, the Mole, the Fox and the Horse", 9.5],
     ["Coraline", 9.7],
     ["Rise of the Guardians", 7],
