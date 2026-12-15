@@ -14,6 +14,9 @@ export function windows(system: System) {
   function sync() {
     const front = top()?.[1];
     for (const w of opened.values()) {
+      if (w !== front && w.classList.contains("front")) {
+        w.dispatchEvent(new Event("deactivate"));
+      }
       w.classList.toggle("front", w === front);
       w.inert = compact.matches && w !== front;
     }
@@ -61,10 +64,12 @@ export function windows(system: System) {
   function hide(id: App, remove = false) {
     const w = opened.get(id);
     if (!w) return;
+    w.dispatchEvent(new Event("deactivate"));
     if (remove && id === "music") stopTape();
     const finish = () => {
       w.hidden = true;
       if (remove) {
+        w.dispatchEvent(new Event("dispose"));
         opened.delete(id);
         w.remove();
       }

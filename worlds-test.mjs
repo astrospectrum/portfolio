@@ -36,6 +36,11 @@ try {
     );
     await p.waitForTimeout(600);
     const items = p.locator(".world-item button");
+    assert.equal(await p.locator("#worlds-title").innerText(), "Explore my world");
+    assert.equal(await p.locator("#worlds-title").locator("*").count(), 0);
+    assert.equal(await p.getAttribute(".world-screen .current", "href"), "/shelf");
+    assert.equal(await items.first().getAttribute("aria-pressed"), "true");
+    assert.equal(await p.locator(".world-item a").first().getAttribute("href"), "/shelf");
     if (width === 1440) await items.nth(1).hover();
     else {
       const rect = await p.locator(".world-screen").boundingBox();
@@ -62,6 +67,9 @@ try {
     );
     if (width === 1440) await items.nth(3).hover();
     else await items.nth(3).tap();
+    assert.equal(await p.getAttribute(".world-screen .current", "href"), "/os");
+    if (width === 1440) await items.first().hover();
+    else await items.first().tap();
     await p.waitForTimeout(790);
     await p.screenshot({ path: "/tmp/shelfPreview" + width + ".png" });
     assert.equal(

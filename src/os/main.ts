@@ -103,10 +103,10 @@ function apply() {
 function shortcuts() {
   const desktop: App[] = compact.matches
     ? ["projects", "photos", "readme", "shelf", "notes", "trash"]
-    : ["files", "projects", "photos", "readme"];
+    : ["files", "projects", "photos", "readme", "games"];
   const pinned: App[] = compact.matches
-    ? ["files", "terminal", "music", "settings"]
-    : ["files", "terminal", "music", "notes", "shelf", "settings", "trash"];
+    ? ["files", "terminal", "games", "music", "settings"]
+    : ["files", "terminal", "music", "notes", "games", "shelf", "settings", "trash"];
   icons.innerHTML = desktop.map(shortcut).join("");
   dock.innerHTML = pinned.map(shortcut).join("");
   dock.querySelectorAll("button").forEach((b) => {

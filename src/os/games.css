@@ -1,0 +1,353 @@
+.window[data-id="games"] {
+  width: 650px;
+  height: 600px;
+  background: #111329f7;
+}
+.content.games {
+  padding: 0;
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.games button:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: -3px;
+}
+.cartridges {
+  width: min(100%, 730px);
+  margin: auto;
+  min-height: 100%;
+  display: grid;
+  gap: clamp(8px, 2cqh, 15px);
+  padding: clamp(12px, 3cqw, 24px);
+  align-content: center;
+}
+.cartridges button {
+  background: #202442;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: 36% 1fr 22px;
+  gap: clamp(10px, 3cqw, 24px);
+  padding: clamp(10px, 2cqw, 16px);
+  min-height: clamp(100px, 28cqh, 168px);
+  transition: background 0.16s;
+}
+.cartridges button:hover,
+.cartridges button:focus-visible {
+  background: #2b3155;
+}
+.cartridges .glyph {
+  color: var(--peach);
+}
+.cartridge-name {
+  display: grid;
+  gap: 4px;
+}
+.cartridge-name strong {
+  font-size: clamp(19px, 4cqw, 29px);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+.cartridge-name > span {
+  font-size: clamp(12px, 2.25cqw, 15px);
+  color: #d1d5ee;
+  line-height: 1.4;
+}
+.cartridge-name small {
+  font: 12px var(--mono);
+  color: #83ebbf;
+}
+.cartridge-art {
+  display: grid;
+  place-items: center;
+  background: #0e1429;
+  aspect-ratio: 1.55;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.cartridge-art svg {
+  width: 100%;
+}
+.mini-cards {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.mini-cards span {
+  width: 26%;
+  aspect-ratio: 0.76;
+  display: grid;
+  place-items: center;
+  border-radius: 6%;
+  background: #eae4ff;
+  rotate: -13deg;
+}
+.mini-cards span:nth-child(2) {
+  rotate: 0deg;
+  translate: 0 -12%;
+  z-index: 1;
+  background: #ffcd96;
+}
+.mini-cards span:last-child {
+  rotate: 13deg;
+}
+.mini-cards .sprite {
+  width: 85%;
+  height: auto;
+}
+.arcade {
+  height: 100%;
+  min-height: 280px;
+  width: min(100%, 900px);
+  margin: auto;
+  padding: 0 clamp(10px, 3cqw, 22px) 12px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+}
+.game-bar,
+.scoreboard,
+.game-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.game-bar {
+  height: clamp(42px, 10cqh, 62px);
+}
+.game-bar h2 {
+  margin: 0;
+  font-size: clamp(16px, 4cqw, 22px);
+}
+.game-bar button {
+  font-size: 13px;
+  width: 74px;
+  min-height: 42px;
+  color: #eeeaff;
+}
+.library {
+  justify-content: start;
+}
+.restart {
+  justify-content: end;
+}
+.game-bar button:hover {
+  color: var(--peach);
+}
+.game-field {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.board {
+  position: relative;
+  width: min(100cqw, 133.333cqh);
+  aspect-ratio: 4/3;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px var(--line);
+  background: #0b0e20;
+}
+@container (aspect-ratio < 1/1) {
+  .board:has(.pairs-grid) {
+    width: min(100cqw, 75cqh);
+    aspect-ratio: 3/4;
+  }
+  .board .pairs-grid {
+    --columns: 3;
+    grid-template-rows: repeat(4, 1fr);
+  }
+  .arcade:not(:has(.pairs-grid)) {
+    height: min(100%, calc(72cqw + 258px));
+    margin-block: max(0px, (100cqh - 72cqw - 258px) / 2);
+  }
+}
+.board canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+  outline-offset: -2px;
+}
+.board canvas:focus-visible {
+  outline: 1px solid #aaa6fb66;
+}
+.intermission {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 4cqw, 18px);
+  background: #080c21b5;
+  text-align: center;
+  padding: 8px;
+}
+.intermission strong {
+  max-width: 25ch;
+  line-height: 1.25;
+  font-size: clamp(14px, 5cqw, 23px);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.intermission button {
+  background: var(--peach);
+  color: #1b1231;
+  font-weight: 650;
+  padding: 0 24px;
+  min-height: 42px;
+  border-radius: 6px;
+  box-shadow: 0 3px #ae5d65;
+}
+.intermission button:focus-visible {
+  outline-color: #541f29;
+}
+.scoreboard {
+  font: clamp(12px, 3.3cqw, 14px) var(--mono);
+  color: #8cf7bd;
+  padding: 10px 0;
+}
+.scoreboard span + span {
+  color: var(--peach);
+}
+.game-foot {
+  font-size: 13px;
+  line-height: 1.35;
+  color: #d7d7ea;
+}
+.game-foot button,
+.steer button {
+  min-height: 42px;
+  background: #2c3055;
+  color: white;
+  border-radius: 6px;
+  padding: 0 16px;
+}
+.game-foot button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.steer {
+  display: none;
+}
+.pairs-grid {
+  display: grid;
+  --columns: 4;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  height: 100%;
+  padding: 1.5%;
+  gap: 1.6cqw;
+}
+.pairs-grid button {
+  border-radius: 8%;
+  font: 500 clamp(18px, 6cqw, 32px) var(--mono);
+  color: #c4baff;
+  background: #39366a;
+  border: 1px solid #8e85cc7a;
+  box-shadow: inset 0 -3px #292053;
+  transition: background 0.15s;
+}
+.pairs-grid button:hover {
+  background: #534d8c;
+}
+.pairs-grid .flipped {
+  background: #ddd8ff;
+  box-shadow: inset 0 -3px #aca3de;
+}
+.pairs-grid .matched {
+  background: #89daac;
+  box-shadow: inset 0 -3px #478875;
+}
+.pairs-grid .sprite {
+  width: 62%;
+  height: auto;
+}
+@container (width < 470px) {
+  .cartridges button {
+    grid-template-columns: 31% 1fr 15px;
+    min-height: clamp(100px, 25cqh, 150px);
+  }
+  .cartridges .glyph {
+    width: 15px;
+  }
+  .cartridge-art {
+    aspect-ratio: 1;
+  }
+  .game-foot {
+    font-size: 12px;
+  }
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .steer {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .steer button {
+    font-size: 22px;
+    height: clamp(44px, 8cqh, 58px);
+  }
+}
+/* Leave room for the board when playing on a phone turned sideways. */
+@container (height < 395px) and (width > 510px) {
+  .arcade {
+    grid-template-columns: 1fr 165px;
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 14px;
+    min-height: 245px;
+  }
+  .game-bar {
+    grid-column: 1/-1;
+  }
+  .game-field {
+    grid-row: 2/-1;
+  }
+  .game-foot,
+  .scoreboard {
+    align-items: start;
+    flex-direction: column;
+  }
+  .steer {
+    grid-template-columns: repeat(2, 1fr);
+    align-self: end;
+  }
+  .steer button {
+    height: 38px;
+    min-height: 36px;
+  }
+  .cartridges {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .cartridges button {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cartridges .glyph {
+    display: none;
+  }
+  .cartridge-art {
+    max-height: 90px;
+    aspect-ratio: auto;
+  }
+  .cartridge-art > svg {
+    height: 85px;
+  }
+  .mini-cards {
+    max-width: 120px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .games button {
+    transition: none;
+  }
+}

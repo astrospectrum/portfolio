@@ -3,6 +3,7 @@ import { photos } from "../photos";
 
 export const names: Record<App, string> = {
   files: "Files",
+  games: "Games",
   projects: "Projects",
   photos: "Photos",
   readme: "Readme.txt",
@@ -21,6 +22,12 @@ export const projects = [
     url: "https://astrospectrum.uz/",
     image: "photography",
     text: "A place to share photography, with camera metadata, locations and a review queue.",
+  },
+  {
+    title: "Astro Meet",
+    url: "https://astro-meet.vercel.app/app",
+    image: "astro-meet",
+    text: "A video calling app for small groups. I worked on it at Unicon Soft.",
   },
   {
     title: "The Lab",

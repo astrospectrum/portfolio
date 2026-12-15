@@ -6,7 +6,7 @@
     <title>Projects — Sardor Sunatullayev</title>
     <meta
       name="description"
-      content="How I built AstroSpectrum, The Lab and The Shelf."
+      content="Explore AstroSpectrum, Astro Meet, The Lab and The Shelf."
     />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
@@ -20,7 +20,7 @@
     </header>
     <main>
       <h1>Projects</h1>
-      <article>
+      <article data-preview="photography">
         <img
           src="/previews/photography.webp"
           alt="Preview of the local photography gallery"
@@ -42,7 +42,26 @@
           <a href="https://astrospectrum.uz/photos">Browse the gallery ↗</a>
         </div>
       </article>
-      <article>
+      <article id="astro-meet">
+        <a class="project-cover" href="https://astro-meet.vercel.app/app" target="_blank" rel="noopener">
+          <img src="/previews/astro-meet.webp" loading="lazy" alt="Open Astro Meet" />
+        </a>
+        <div>
+          <h2>Astro Meet</h2>
+          <p>
+            I worked on Astro Meet during my internship at Unicon Soft.
+            It lets small groups make video calls directly in the browser.
+          </p>
+          <p>
+            When you join a room, the server checks your access and helps
+            the browsers connect. WebRTC then sends audio and video directly
+            between participants.
+          </p>
+          <small>Angular · NestJS · WebRTC · Socket.IO</small>
+          <a href="https://astro-meet.vercel.app/app" target="_blank" rel="noopener">Open Astro Meet ↗</a>
+        </div>
+      </article>
+      <article data-preview="lab">
         <img
           src="/previews/lab.webp"
           loading="lazy"
@@ -64,7 +83,7 @@
           <a href="/lab">Try the experiments ↗</a>
         </div>
       </article>
-      <article>
+      <article data-preview="shelf">
         <img loading="lazy" src="/previews/shelf.webp" alt="The Death Note detail page on the Shelf">
         <div>
           <h2>The Shelf</h2>

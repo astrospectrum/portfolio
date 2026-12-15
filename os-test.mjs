@@ -35,6 +35,65 @@ try {
       p.screenshot({ path: tmpdir() + "/os" + width + name + ".png" });
     await shot("");
     const dock = (id) => p.locator('#dock [data-open="' + id + '"]');
+    const games = p.locator(".content.games");
+    const play = async (selector) => {
+      const button = games.locator(selector);
+      if (width < 900) await button.tap();
+      else await button.click();
+    };
+    const waitForWindow = async () => {
+      await p
+        .locator(".window.front")
+        .evaluate((win) =>
+          Promise.all(
+            win.getAnimations().map((animation) => animation.finished),
+          ),
+        );
+    };
+    await dock("games").click();
+    await games.waitFor();
+    await waitForWindow();
+    assert.equal(await games.locator("[data-game]").count(), 3);
+    await shot("Games");
+    await play("[data-game=snake]");
+    const board = games.locator(".board");
+    assert((await board.boundingBox()).width > 160);
+    await play(".intermission button");
+    await games
+      .locator(".scoreboard")
+      .getByText("Score 1", { exact: true })
+      .waitFor();
+    if (width < 900) await play("[data-dir=up]");
+    else await p.keyboard.press("ArrowUp");
+    await p.keyboard.press("Escape");
+    await games.waitFor({ state: "hidden" });
+    await dock("games").click();
+    await games.getByText("Resume").waitFor();
+    await play(".intermission button");
+    await play(".pause");
+    await play(".restart");
+    assert.match(await games.innerText(), /Score 0/);
+    await play(".library");
+    await play("[data-game=bricks]");
+    await play(".intermission button");
+    await games
+      .locator(".scoreboard")
+      .getByText(/10 pts/)
+      .waitFor();
+    await play(".pause");
+    await shot("Bricks");
+    await play(".library");
+    await play("[data-game=pairs]");
+    await play(".pairs-grid button:first-child");
+    assert.equal(await games.locator(".pairs-grid .flipped").count(), 1);
+    assert.equal(await games.locator(".pairs-grid button").count(), 12);
+    const cards = games.locator(".pairs-grid button");
+    const first = await cards.first().boundingBox();
+    const nextRow = await cards.nth(width < 500 ? 3 : 4).boundingBox();
+    assert(nextRow.y > first.y);
+    await shot("Pairs");
+    await p.click(".front [data-action=close]");
+    await games.waitFor({ state: "detached" });
     if (width === 1440) {
       const drag = async (selector, dx, dy) => {
         const rect = await p.locator(selector).boundingBox();
@@ -79,6 +138,7 @@ try {
     await p.click("[data-menu=system]");
     await p.click("[data-action=desktop]");
     await dock("music").click();
+    await waitForWindow();
     await p.click("[aria-label=Play]");
     await p.waitForTimeout(500);
     await shot("music");

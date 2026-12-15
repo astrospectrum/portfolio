@@ -245,7 +245,7 @@ window.addEventListener(
       e.altKey ||
       document.querySelector("dialog:modal") ||
       (e.target instanceof Element &&
-        e.target.closest("textarea,input,select,[contenteditable]"))
+        e.target.closest('textarea,input,select,[contenteditable],.window[data-id="games"]'))
     ) {
       step = 0;
       code = "";

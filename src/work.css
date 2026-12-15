@@ -435,6 +435,12 @@
   position: relative;
   overflow: hidden;
 }
+.work article > .project-cover {
+  display: block;
+  margin: 0;
+  border: 0;
+}
+.project-cover > img,
 .preview-action > img {
   width: 100%;
   display: block;

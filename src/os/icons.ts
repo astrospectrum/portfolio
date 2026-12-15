@@ -86,7 +86,16 @@ const shelf =
   path(white, "M10 10h2v1h2v1h2v2h-2v1h-2v1h-2z") +
   path(ink, "M3 4h3V3h6V2h9v4h-8v1H7v1H3z") +
   path(white, "M4 5h3v2H4zm6-1h3v2h-3zm6-1h3v2h-3z");
+const games =
+  path(ink, "M5 5h14v1h2v2h1v3h1v8h-1v1h-4v-1h-2v-2h-1v-1H9v1H8v2H6v1H2v-1H1v-8h1V8h1V6h2z") +
+  path("8274bf", "M5 6h14v1h1v1h1v3h1v8h-4v-1h-1v-2h-1v-1H8v1H7v2H6v1H2v-8h1V8h1V7h1z") +
+  path("d2cbff", "M5 6h14v1h1v2h1v7h-1v1h-2v-2h-2v-1H8v1H6v2H3v-6h1V8h1z") +
+  path(white, "M5 6h14v1H5zM4 8h1v2H4z") +
+  path(ink, "M6 8h2v2h2v2H8v2H6v-2H4v-2h2zm5 4h2v1h-2zm3-1h3v3h-3zm3-3h3v3h-3z") +
+  path("fa6363", "M17 8h3v2h-3z") +
+  path("3971f9", "M14 11h3v2h-3z");
 const sprites = {
+  games,
   files: folder("b2edff", "57b5fa", "3772cc"),
   projects: folder("ffefac", "ffba51", "d97835"),
   photos: photo,

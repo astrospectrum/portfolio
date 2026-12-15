@@ -29,13 +29,7 @@ const frames = paintings.map((work, i) => {
   style.textContent = work.style;
   const heading = document.createElement("h1");
   heading.id = work.id + "-title";
-  const [first, ...rest] = work.title.split(" ");
-  heading.textContent = first;
-  if (rest.length) {
-    const em = document.createElement("em");
-    em.textContent = rest.join(" ");
-    heading.append(" ", em);
-  }
+  heading.textContent = work.title;
   const alt = document.createElement("span");
   alt.hidden = true;
   alt.id = work.id + "-alt";

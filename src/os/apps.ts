@@ -1,3 +1,4 @@
+import { games } from "./games";
 import { photos } from "../photos";
 import { catalog } from "../catalog";
 import { icon, type App } from "./icons";
@@ -27,6 +28,9 @@ export function shortcut(app: App) {
 export function mount(host: HTMLElement, id: App, os: System, index?: number) {
   host.className = "content " + id;
   switch (id) {
+    case "games":
+      games(host);
+      break;
     case "files":
       host.innerHTML =
         '<div class="path">Sardor HD &nbsp; / &nbsp; Home</div><div class="file-grid">' +
@@ -35,6 +39,7 @@ export function mount(host: HTMLElement, id: App, os: System, index?: number) {
             "projects",
             "photos",
             "shelf",
+            "games",
             "readme",
             "notes",
             "music",
@@ -206,7 +211,7 @@ export function mount(host: HTMLElement, id: App, os: System, index?: number) {
       break;
     case "help":
       host.innerHTML =
-        "<h2>SardorOS 1.0</h2><p>Tap an icon to launch an app. Use the title bar to move a window and its corner to resize. On phones, minimize to switch apps from the dock or Apps menu.</p><p><kbd>Esc</kbd> Minimize active window<br><kbd>Alt + Space</kbd> Find an app<br><kbd>/</kbd> Search the portfolio</p><p>This terminal runs commands inside a virtual filesystem. Notes and preferences stay in your browser.</p><h3>Secrets · " +
+        "<h2>SardorOS 1.0</h2><p>Tap an icon to launch an app. Use the title bar to move a window and its corner to resize. On phones, minimize to switch apps from the dock or Apps menu.</p><p><kbd>Esc</kbd> Minimize active window<br><kbd>Alt + Space</kbd> Find an app<br><kbd>/</kbd> Search the portfolio</p><p>This terminal runs commands inside a virtual filesystem. Notes, preferences and game records stay in your browser.</p><p>Open Games to play Snake, Brick Break or Pairs. You can pause with Space or minimize the window.</p><h3>Secrets · " +
         os.found.size +
         " / 3</h3>" +
         secrets
