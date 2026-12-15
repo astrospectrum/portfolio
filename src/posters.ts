@@ -201,13 +201,18 @@ export function posters(list: HTMLOListElement) {
       -6,
       Math.min(6, e.movementY * 0.16 + (px > e.clientX ? 3 : -3)),
     );
-    if (active === -1 || reduced.matches) {
-      gsap.killTweensOf(floating);
+    if (reduced.matches) {
       gsap.set(floating, {
         x: px,
         y: py,
-        rotation: reduced.matches ? 0 : angle,
+        rotation: 0,
       });
+    } else if (active === -1) {
+      // Reset both ends on entry. Killing the reusable quickTo tweens
+      // mid-flight would leave later pointer moves with nothing to animate.
+      x(px, px);
+      y(py, py);
+      tilt(angle, angle);
     } else {
       x(px);
       y(py);

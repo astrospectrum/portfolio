@@ -28,7 +28,7 @@
 <button id="menu" aria-haspopup="dialog" aria-controls="navigation" aria-expanded="false">Menu <span class="bars"></span></button></div>
 </header>
 <dialog id="navigation" aria-label="Navigation"><button id="close">Close ×</button><nav>
-<a href="#home">Index</a><a href="#light">Photography</a><a href="#about">About</a><a href="/projects">Projects</a><a href="/now">Now</a><a href="/credentials">Credentials</a><a href="/lab">The Lab</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
+<a href="#home">Index</a><a href="#light">Photography</a><a href="#about">About</a><a href="/projects">Projects</a><a href="/now">Now</a><a href="/credentials">Credentials</a><a href="/lab">The Lab</a><a href="/art">Art</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
 </nav>
 <button data-search>Search site ⌘ K</button>
 <button data-lite class="lite-toggle" aria-pressed="false">Lite mode</button></dialog>
@@ -97,23 +97,52 @@
     <button class="circle" aria-label="Next portrait"><svg><use href="#arrow"/></svg></button>
   </figcaption>
 </figure>
-<div class="split"><div><p>I'm Sardor, a software engineer from Tashkent, Uzbekistan.</p>
-<p>I’m an intern at Unicon Soft. I also build AstroSpectrum, where I work on the backend for photo submissions and the gallery.</p>
-<p>Outside of work, I enjoy photography, games, movies and anime.</p>
-<p class="language">English · IELTS Academic 6.5</p>
-<div class="experience">
-  <h3>Experience</h3>
-  <div class="row">Unicon Soft <small>Intern · Present</small></div>
-<p class="internship">I work through tasks the team assigns me and study the topics they recommend.</p>
-  <a class="row project-link" href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum <small>Creator ↗</small></a>
+<div class="split">
+  <p>I’m a software engineer and photographer based in Tashkent, Uzbekistan. Outside of work, I love games, movies and anime.</p>
+  <div class="experience">
+    <h3 class="micro">Experience</h3>
+    <div class="row">Unicon Soft <small>Intern · Present</small></div>
+    <p>I worked on <a href="https://astro-meet.vercel.app/" target="_blank" rel="noopener">Astro Meet ↗</a> during my internship.</p>
+    <a class="row project-link" href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum <small>Creator ↗</small></a>
+    <p>I built the backend that takes photo submissions through review and publishes approved shots in the gallery.</p>
+  </div>
+  <div class="selected">
+    <h3 class="micro">Selected work</h3>
+    <div>
+      <a href="/projects">View projects ↗</a>
+      <a class="resume" href="/Sardor-Sunatullayev.pdf" download>Download résumé <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
 </div>
-<a class="shelf-link" href="/now">Now <small>What I’m up to ↗</small></a>
-<a class="shelf-link" href="/projects">Projects <small>Selected work ↗</small></a>
-<a class="shelf-link" href="/credentials">Credentials <small>Courses &amp; badges ↗</small></a>
-<a class="shelf-link" href="/lab">The Lab <small>Explore eight experiments ↗</small></a>
-<a class="shelf-link" href="/shelf">The Shelf <small>What I watch &amp; play ↗</small></a>
-<a class="shelf-link" href="/Sardor-Sunatullayev.pdf" download>Résumé <small>Download PDF ↓</small></a>
-</div></div></div>
+</div>
+</section>
+<section class="worlds" aria-labelledby="worlds-title">
+  <h2 id="worlds-title">Explore my <em>world</em></h2>
+  <div class="world-screen">
+    <a href="/os" aria-label="Open SardorOS" class="current"><img loading="lazy" src="/os/dusk.webp" alt=""></a>
+    <a href="/art" aria-label="Open Art" inert><img loading="lazy" src="/art/night.webp" alt=""></a>
+    <a href="/lab" aria-label="Open The Lab" inert><img loading="lazy" src="/lab/0.webp" alt=""></a>
+    <a href="/shelf" aria-label="Open The Shelf" inert><span class="filmwall"><img loading="lazy" src="/posters/inception.webp" alt=""><img loading="lazy" src="/posters/your-name.webp" alt=""><img loading="lazy" src="/posters/death-note.webp" alt=""><img loading="lazy" src="/posters/interstellar.webp" alt=""><img loading="lazy" src="/posters/the-prestige.webp" alt=""><img loading="lazy" src="/posters/ponyo.webp" alt=""><img loading="lazy" src="/posters/tenet.webp" alt=""><img loading="lazy" src="/posters/princess-mononoke.webp" alt=""><img loading="lazy" src="/posters/parasite.webp" alt=""><img loading="lazy" src="/posters/suzume.webp" alt=""><img loading="lazy" src="/posters/wall-e.webp" alt=""><img loading="lazy" src="/posters/oldboy.webp" alt=""></span></a>
+    <span class="world-count micro" aria-live="polite">01 / 04</span>
+  </div>
+  <div class="world-list">
+    <div class="world-item current">
+      <button aria-pressed="true" aria-label="Preview SardorOS"><span class="micro">01</span>SardorOS<small>A personal desktop</small></button>
+      <a href="/os" aria-label="Open SardorOS"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="world-item">
+      <button aria-pressed="false" aria-label="Preview Art"><span class="micro">02</span>Art<small>Five ways of seeing</small></button>
+      <a href="/art" aria-label="Open Art"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="world-item">
+      <button aria-pressed="false" aria-label="Preview The Lab"><span class="micro">03</span>The Lab<small>Interactive experiments</small></button>
+      <a href="/lab" aria-label="Open The Lab"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="world-item">
+      <button aria-pressed="false" aria-label="Preview The Shelf"><span class="micro">04</span>The Shelf<small>What I watch and play</small></button>
+      <a href="/shelf" aria-label="Open The Shelf"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
 </section>
 </main>
 <footer class="chapter" id="contact">

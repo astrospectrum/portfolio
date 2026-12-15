@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#131530" />
+    <title>SardorOS — Sardor Sunatullayev</title>
+    <meta
+      name="description"
+      content="Explore Sardor Sunatullayev’s interactive pixel desktop, open the terminal, play a tape and discover hidden files."
+    />
+    <link rel="icon" href="/mark.svg" />
+
+    <link rel="stylesheet" href="/src/os/os.css" />
+  </head>
+  <body>
+    <main id="desktop" aria-label="SardorOS desktop">
+      <div class="sky">
+        <picture
+          ><source
+            media="(max-aspect-ratio: 4/5)"
+            srcset="/os/dusk-mobile.webp" />
+          <img src="/os/dusk.webp" alt="" fetchpriority="high" /></picture
+        ><canvas aria-hidden="true"></canvas>
+      </div>
+      <div class="clock">
+        <time id="digits"></time>
+        <span id="date"></span>
+      </div>
+      <nav id="bar" aria-label="Menu bar">
+        <button data-menu="system" class="brand">
+          <img src="/mark.svg" alt="" />SardorOS
+        </button>
+        <button data-menu="apps">Apps</button>
+        <button data-menu="view">View</button>
+        <button data-open="help">Help</button>
+        <button data-open="music" id="playing" hidden aria-label="Now playing">
+          <i></i><i></i><i></i><i></i>
+        </button>
+        <button data-menu="search" aria-label="Find an app"></button>
+        <button data-menu="sound" aria-label="Volume"></button>
+        <button data-open="settings" aria-label="Control center"></button>
+        <button id="zone" data-menu="time"></button>
+        <a
+          href="/"
+          class="exit"
+          title="Back to portfolio"
+          aria-label="Exit to portfolio"
+          >Exit</a
+        >
+      </nav>
+      <div id="icons" aria-label="Desktop shortcuts"></div>
+      <div id="windows"></div>
+      <nav id="dock" aria-label="Dock"></nav>
+      <div id="popup" hidden></div>
+      <div id="toast" role="status"></div>
+    </main>
+    <script type="module" src="/src/os/main.ts"></script>
+  </body>
+</html>

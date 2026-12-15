@@ -1,3 +1,4 @@
+import { worlds } from "./worlds";
 import { lite } from "./preferences";
 import { opening, setupOpening, audioContext } from "./opening";
 import { portraits } from "./portrait";
@@ -348,3 +349,4 @@ if (!reduced)
     });
 
 portraits();
+worlds(reduced, chime);

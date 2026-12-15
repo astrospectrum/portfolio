@@ -6,7 +6,10 @@ try {
   const p = await browser.newPage({ viewport: { width: 1280, height: 850 } });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e));
-  await p.goto("http://127.0.0.1:5174/shelf");
+  const url = (process.env.SITE_URL || "http://localhost:5174") + "/shelf";
+  await p.goto(url);
+  await p.click('.views [value="list"]');
+  await p.waitForSelector('ol[data-view="list"]');
   await p.waitForSelector("li");
   const names = await p
     .locator("li")
@@ -27,12 +30,31 @@ try {
   });
   await p.evaluate(() => window.scrollTo({ top: 550, behavior: "instant" }));
   await p.waitForTimeout(800);
-  await p.mouse.move(200, 335);
-  await p.waitForTimeout(650);
-  console.log(await p.locator(".floating-art").boundingBox());
-  await p.mouse.move(900, 520, { steps: 8 });
-  await p.waitForTimeout(650);
-  console.log(await p.locator(".floating-art").boundingBox());
+  const poster = p.locator(".floating-art");
+  async function checkFollow(x, y) {
+    await p.mouse.move(x, y, { steps: 8 });
+    await p.waitForTimeout(600);
+    const box = await poster.boundingBox();
+    const center = box.x + box.width / 2;
+    const expected =
+      x + 33 + (await poster.evaluate((el) => el.offsetWidth)) / 2;
+    assert(
+      Math.abs(center - expected) < 3,
+      "Poster stopped at " + center + ", expected " + expected,
+    );
+    assert(
+      Math.abs(box.y + box.height / 2 - y) < 3,
+      "Poster stopped tracking vertically",
+    );
+  }
+  await checkFollow(200, 335);
+  await checkFollow(610, 335);
+  await checkFollow(790, 520);
+  // Leave and return while the follower is still easing toward its target.
+  await p.mouse.move(370, 380);
+  await p.mouse.move(1, 380);
+  await p.mouse.move(210, 335);
+  await checkFollow(680, 510);
   await p.screenshot({ path: "/tmp/hover.jpg" });
   await p.mouse.move(1210, 770);
   await p.waitForTimeout(600);
@@ -50,7 +72,7 @@ try {
     hasTouch: true,
     isMobile: true,
   });
-  await m.goto(p.url());
+  await m.goto(url);
   await m.getByRole("button", { name: /Games/ }).tap();
   await m.locator(".title").first().tap();
   await m.waitForSelector("#viewer img");

@@ -1,3 +1,4 @@
+import { paintings } from "./art/paintings";
 import { catalog } from "./catalog";
 import { photos } from "./photos";
 import { scenes } from "./lab/scenes";
@@ -9,6 +10,9 @@ export const links = [
   ["Projects", "/projects", "AstroSpectrum"],
   ["Now", "/now", "Updates"],
   ["Credentials", "/credentials", "Courses"],
+  ["SardorOS", "/os", "Desktop · Terminal"],
+  ["Art", "/art", "Five ways of seeing"],
+  ...paintings.map((p) => [p.title, "/art#" + p.id, p.style]),
   ["The Lab", "/lab", "Experiments"],
   ["The Shelf", "/shelf", "Collection"],
   ["Shelf stats", "/stats", "Compare ratings"],

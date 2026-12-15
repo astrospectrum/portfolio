@@ -1,0 +1,240 @@
+import { paintings } from "./paintings";
+import { renderer } from "./renderer";
+
+const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
+  document.querySelector<T>(selector)!;
+const wall = get("#wall"),
+  canvas = get<HTMLCanvasElement>("#wall canvas");
+const notes = get<HTMLDialogElement>("#notes"),
+  print = get<HTMLDialogElement>("#print");
+const motion = get<HTMLButtonElement>("#motion");
+const number = (n: number) => String(n).padStart(2, "0");
+const media = matchMedia("(prefers-reduced-motion: reduce)");
+const minimal = () =>
+  media.matches || document.documentElement.classList.contains("lite");
+let active = -1,
+  paused = false;
+const frames = paintings.map((work, i) => {
+  const img = new Image();
+  img.src = "/art/" + work.id + ".webp";
+  img.alt = "";
+  img.hidden = i !== 0;
+  wall.append(img);
+  const section = document.createElement("section");
+  section.id = work.id;
+  section.setAttribute("aria-labelledby", work.id + "-title");
+  const caption = document.createElement("div");
+  caption.className = "caption";
+  const style = document.createElement("p");
+  style.textContent = work.style;
+  const heading = document.createElement("h1");
+  heading.id = work.id + "-title";
+  const [first, ...rest] = work.title.split(" ");
+  heading.textContent = first;
+  if (rest.length) {
+    const em = document.createElement("em");
+    em.textContent = rest.join(" ");
+    heading.append(" ", em);
+  }
+  const alt = document.createElement("span");
+  alt.hidden = true;
+  alt.id = work.id + "-alt";
+  alt.textContent = work.alt;
+  section.setAttribute("aria-describedby", alt.id);
+  caption.append(style, heading, alt);
+  section.append(caption);
+  get("#journey").append(section);
+  const button = document.createElement("button");
+  button.title = work.title;
+  button.setAttribute("aria-label", work.title);
+  button.onclick = () => go(i);
+  get("nav").append(button);
+  return { img, button, section, caption };
+});
+function go(i: number) {
+  frames[i]?.section.scrollIntoView({
+    behavior: minimal() ? "instant" : "smooth",
+  });
+}
+let previousPosition = -1,
+  previousStill = false;
+let draw: ReturnType<typeof renderer>,
+  frame = 0,
+  last = 0;
+function schedule() {
+  if (!frame && !document.hidden && !document.querySelector("dialog[open]"))
+    frame = requestAnimationFrame(render);
+}
+function render(now: number) {
+  frame = 0;
+  if (document.hidden || document.querySelector("dialog[open]")) return;
+  if (
+    now - last <
+      (Math.abs(scrollY - previousPosition * frames[0].section.offsetHeight) > 1
+        ? 14
+        : 30) &&
+    draw &&
+    !minimal() &&
+    !paused
+  ) {
+    schedule();
+    return;
+  }
+  const height = frames[0].section.getBoundingClientRect().height;
+  const target = Math.max(0, Math.min(frames.length, scrollY / height));
+  // Ease wheel ticks and touch flings without intercepting native scrolling.
+  const still = minimal() || paused || !draw;
+  const diff = target - previousPosition;
+  const pos =
+    still || previousPosition < 0 || Math.abs(diff) < 0.00008
+      ? target
+      : previousPosition +
+        diff * (1 - Math.exp(-Math.min(64, now - last) / 95));
+  const base = Math.min(frames.length - 1, Math.floor(pos));
+  const local = pos - base;
+  const mix =
+    base === frames.length - 1
+      ? 0
+      : Math.min(1, Math.max(0, (local - 0.42) / 0.58));
+  const index = base + Number(mix >= 0.5);
+  if (active !== index) {
+    const work = paintings[index];
+    frames.forEach(({ img, button }, i) => {
+      img.hidden = i !== index;
+      if (i === index) button.setAttribute("aria-current", "location");
+      else button.removeAttribute("aria-current");
+    });
+    if (active !== -1) history.replaceState(null, "", "#" + work.id);
+    active = index;
+    get(".count").textContent =
+      number(index + 1) + " / " + number(frames.length);
+    get("#notes h3").textContent = work.title + " · " + work.style;
+    get("#note").textContent = work.note;
+  }
+  if (canvas.hidden !== still) canvas.hidden = still;
+  if (motion.hidden !== (minimal() || !draw))
+    motion.hidden = minimal() || !draw;
+  if (previousPosition !== pos || previousStill !== still) {
+    const end = target >= frames.length - 0.02;
+    const next = get("#next");
+    if (next.dataset.end !== String(end)) {
+      next.dataset.end = String(end);
+      get("#next span").textContent = end ? "Back to top" : "Scroll";
+      get("#next svg").style.rotate = end ? "180deg" : "0deg";
+    }
+    previousPosition = pos;
+    previousStill = still;
+    frames.forEach(({ button, caption }, i) => {
+      const value =
+        i === frames.length - 1
+          ? (scrollY - frames[i].section.offsetTop) /
+            Math.max(
+              1,
+              document.documentElement.scrollHeight -
+                innerHeight -
+                frames[i].section.offsetTop,
+            )
+          : pos - i;
+      button.style.setProperty(
+        "--fill",
+        String(Math.min(1, Math.max(0, value))),
+      );
+      caption.style.opacity = String(
+        i === index ? (still ? 1 : Math.min(1, Math.abs(mix - 0.5) * 4)) : 0,
+      );
+    });
+  }
+  if (!still && draw) {
+    draw(base, mix, local, now);
+    last = now;
+    schedule();
+  }
+}
+const initial = paintings.findIndex((p) => p.id === location.hash.slice(1));
+if (initial >= 0)
+  frames[initial].section.scrollIntoView({ behavior: "instant" });
+render(performance.now());
+let initialized = false;
+async function initialize() {
+  schedule();
+  if (initialized || minimal()) return;
+  initialized = true;
+  try {
+    const images = paintings.map((work) => {
+      const img = new Image();
+      img.src = "/art/trail/" + work.id + ".webp";
+      return img;
+    });
+    await Promise.all(images.map((img) => img.decode()));
+    draw = renderer(canvas, images);
+    schedule();
+  } catch (error) {
+    console.warn("Using still paintings", error);
+  }
+}
+canvas.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  draw = undefined;
+  schedule();
+});
+canvas.addEventListener("webglcontextrestored", () => {
+  initialized = false;
+  void initialize();
+});
+void initialize();
+media.addEventListener("change", initialize);
+window.addEventListener("scroll", schedule, { passive: true });
+window.addEventListener("resize", schedule);
+document.addEventListener("visibilitychange", schedule);
+document.addEventListener("close", schedule, true);
+motion.onclick = () => {
+  paused = !paused;
+  const label = paused ? "Play motion" : "Pause motion";
+  motion.title = label;
+  motion.setAttribute("aria-label", label);
+  get("#motion path").setAttribute(
+    "d",
+    paused ? "M7 4v16l12-8Z" : "M8 5v14M16 5v14",
+  );
+  schedule();
+};
+get("#next").onclick = () => {
+  if (get("#next").dataset.end === "true") go(0);
+  else if (active === frames.length - 1)
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: minimal() ? "instant" : "smooth",
+    });
+  else go(active + 1);
+};
+get("#about").onclick = () => notes.showModal();
+get("#expand").onclick = () => {
+  const img = get<HTMLImageElement>("#print img");
+  img.src = frames[active].img.src;
+  img.alt = paintings[active].alt;
+  print.showModal();
+};
+print.onclick = () => print.close();
+notes.onclick = (e) => {
+  const r = notes.getBoundingClientRect();
+  if (
+    e.clientX < r.left ||
+    e.clientX > r.right ||
+    e.clientY < r.top ||
+    e.clientY > r.bottom
+  )
+    notes.close();
+};
+window.addEventListener("keydown", (e) => {
+  if (
+    document.querySelector("dialog[open]") ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey
+  )
+    return;
+  if (["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(e.key)) {
+    e.preventDefault();
+    go(active + (["ArrowDown", "ArrowRight"].includes(e.key) ? 1 : -1));
+  }
+});

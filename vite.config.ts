@@ -10,6 +10,47 @@ import { readFileSync } from "node:fs";
 import shelf from "./api/shelf.js";
 import { defineConfig, loadEnv, type Connect } from "vite";
 
+const site = "https://www.astrospectrum.art/";
+const pages = {
+  admin: "admin/index.html",
+  photography: "photography/index.html",
+  journal: "journal/index.html",
+  archive: "archive/index.html",
+  uses: "uses/index.html",
+  guestbook: "guestbook/index.html",
+  contact: "contact/index.html",
+  stats: "stats/index.html",
+  now: "now/index.html",
+  map: "map/index.html",
+  home: "index.html",
+  projects: "projects/index.html",
+  credentials: "credentials/index.html",
+  missing: "404.html",
+  shelf: "shelf/index.html",
+  art: "art/index.html",
+  os: "os/index.html",
+  lab: "lab/index.html",
+};
+
+function sitemap() {
+  const paths = [
+    "",
+    ...Object.values(pages)
+      .filter((file) => file.endsWith("/index.html") && file !== pages.admin)
+      .map((file) => file.slice(0, -"/index.html".length)),
+    ...Array.from(bySlug.keys(), (id) => "shelf/" + id),
+  ];
+  const entries = paths.map((path) => {
+    const url = new URL(path, site).href.replaceAll("&", "&amp;");
+    return `  <url><loc>${url}</loc></url>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.join("\n")}
+</urlset>
+`;
+}
+
 function serverEnv(mode: string) {
   const env = loadEnv(mode, process.cwd(), [
     "DATABASE_URL",
@@ -30,6 +71,11 @@ function serverEnv(mode: string) {
 const appRoutes =
   (preview: boolean): Connect.NextHandleFunction =>
   (req, res, next) => {
+    if (!preview && req.url?.split("?")[0] === "/sitemap.xml") {
+      res.setHeader("Content-Type", "application/xml; charset=utf-8");
+      res.end(sitemap());
+      return;
+    }
     if (req.url?.split("?")[0] === "/api/admin") return admin(req, res);
     if (req.url?.split("?")[0] === "/api/guestbook") {
       process.env.PORTFOLIO_LOCAL = "1";
@@ -59,7 +105,7 @@ const appRoutes =
       return next();
     }
     req.url = req.url?.replace(
-      /^\/(admin|photography|journal|archive|uses|guestbook|contact|stats|shelf|lab|projects|credentials|now|map)\/?(?=\?|$)/,
+      /^\/(admin|art|os|photography|journal|archive|uses|guestbook|contact|stats|shelf|lab|projects|credentials|now|map)\/?(?=\?|$)/,
       "/$1/index.html",
     );
     next();
@@ -75,7 +121,7 @@ function missingPage(
         req.url?.match(/^\/shelf\/([a-z0-9-]+)\/index\.html(?:\?|$)/)?.[1] ??
           "",
       ) ||
-      /^\/(?:(?:(?:admin|photography|journal|archive|uses|guestbook|contact|stats|lab|shelf|projects|credentials|now|map)\/)?index\.html|404\.html)?$/.test(
+      /^\/(?:(?:(?:admin|art|os|photography|journal|archive|uses|guestbook|contact|stats|lab|shelf|projects|credentials|now|map)\/)?index\.html|404\.html)?$/.test(
         req.url?.split("?")[0] ?? "",
       ) ||
       !["GET", "HEAD"].includes(req.method ?? "") ||
@@ -97,6 +143,9 @@ export default defineConfig({
   plugins: [
     {
       name: "app-routes",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() });
+      },
       writeBundle: generatePages,
       transformIndexHtml: {
         order: "pre",
@@ -110,7 +159,6 @@ export default defineConfig({
             .filter(Boolean)
             .filter((part) => part !== "index.html")
             .join("/");
-          const site = "https://www.astrospectrum.art/";
           const share =
             (
               {
@@ -185,24 +233,7 @@ export default defineConfig({
   ],
   build: {
     rolldownOptions: {
-      input: {
-        admin: "admin/index.html",
-        photography: "photography/index.html",
-        journal: "journal/index.html",
-        archive: "archive/index.html",
-        uses: "uses/index.html",
-        guestbook: "guestbook/index.html",
-        contact: "contact/index.html",
-        stats: "stats/index.html",
-        now: "now/index.html",
-        map: "map/index.html",
-        home: "index.html",
-        projects: "projects/index.html",
-        credentials: "credentials/index.html",
-        missing: "404.html",
-        shelf: "shelf/index.html",
-        lab: "lab/index.html",
-      },
+      input: pages,
     },
   },
 });

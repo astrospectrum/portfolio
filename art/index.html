@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Art — Five Ways of Seeing · Sardor Sunatullayev</title>
+    <meta
+      name="description"
+      content="Follow a traveler in red through five AI-generated interpretations of mountain landscapes, from Post-Impressionism to Chinese ink wash."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="preload" as="image" href="/art/night.webp" />
+    <link rel="stylesheet" href="/src/art/style.css" />
+  </head>
+  <body>
+    <main aria-label="Five ways of seeing" aria-roledescription="gallery">
+      <div id="wall" aria-hidden="true"><canvas hidden></canvas></div>
+      <header>
+        <a href="/" aria-label="Back to portfolio"
+          ><svg viewBox="0 0 44 38" fill="currentColor">
+            <path
+              d="M14 1h30l-7 10H7zm-8 12h21l10 12H16zm1 14h30l-7 10H0z"
+            /></svg
+          >Art</a
+        >
+        <button id="motion" aria-label="Pause motion" title="Pause motion">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+        </button>
+        <button id="about" aria-haspopup="dialog">Exhibition notes</button>
+        <button
+          id="expand"
+          aria-label="View full painting"
+          aria-haspopup="dialog"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" />
+          </svg>
+        </button>
+      </header>
+      <div id="journey"></div>
+      <div class="rail">
+        <div class="count"></div>
+        <nav aria-label="Go to chapter"></nav>
+        <button id="next">
+          <span>Scroll</span
+          ><svg viewBox="0 0 24 24"><path d="M12 3v18m-8-8 8 8 8-8" /></svg>
+        </button>
+      </div>
+    </main>
+    <dialog id="notes" aria-labelledby="series">
+      <form method="dialog"><button aria-label="Close notes">×</button></form>
+      <small>Digital exhibition</small>
+      <h2 id="series">Five ways of seeing</h2>
+      <p>
+        One traveler, five landscapes. A red coat holds your place as the world
+        changes around it.
+      </p>
+      <h3></h3>
+      <p id="note"></p>
+      <small>AI-generated studies · 2026</small>
+    </dialog>
+    <dialog id="print" aria-label="Full painting">
+      <img alt="" />
+      <form method="dialog">
+        <button aria-label="Close full painting">×</button>
+      </form>
+    </dialog>
+    <script type="module" src="/src/art/main.ts"></script>
+  </body>
+</html>
