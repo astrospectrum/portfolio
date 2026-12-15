@@ -121,8 +121,9 @@ const reduced = {
     document.documentElement.classList.contains("lite") ||
     matchMedia("(prefers-reduced-motion: reduce)").matches,
 };
+let preferredLayout: string;
 function applyLayout(layout: string) {
-  list.dataset.view = layout;
+  preferredLayout = layout;
   views.forEach((button) =>
     button.setAttribute("aria-pressed", String(button.value === layout)),
   );
@@ -182,6 +183,10 @@ for (const name of ["All", ...Object.keys(collection)]) {
 }
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 function render(animate = false) {
+  const showcase = activeList === "masterpiece";
+  document.body.classList.toggle("showcase", showcase);
+  tools.hidden = showcase && items.filter((item) => item.rating === 10).length === 1;
+  list.dataset.view = showcase ? "showcase" : preferredLayout;
   updateTabs();
   for (const b of filters.querySelectorAll("button")) {
     b.setAttribute("aria-pressed", String(b.value === selected));
@@ -230,6 +235,7 @@ function render(animate = false) {
       label.textContent = title;
       label.setAttribute("aria-label", "View details for " + title);
       label.setAttribute("aria-haspopup", "dialog");
+      row.classList.toggle("perfect", rating === 10);
       previews.attach(row, label, i);
       if (note) label.append(span(note, "note micro"));
       const score = span(rating === undefined ? "—" : String(rating), "score");
@@ -244,7 +250,8 @@ function render(animate = false) {
         span(category, "type micro"),
         score,
       );
-      if (list.dataset.view === "grid") {
+      if (showcase) row.append(span("View details ↗", "open-feature"));
+      if (list.dataset.view !== "list") {
         const save = document.createElement("button");
         save.className = "bookmark";
         save.innerHTML =

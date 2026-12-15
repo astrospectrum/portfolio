@@ -38,7 +38,21 @@
 <script>
   (() => {
     const opening = document.getElementById("opening");
-    if (new URLSearchParams(location.search).has("intro")) {
+    const replay = new URLSearchParams(location.search).has("intro");
+    const home = location.pathname === "/" || location.pathname === "/index.html";
+    try {
+      if (
+        home && !location.hash && !replay &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        localStorage.getItem("portfolio-lite") !== "on" &&
+        !localStorage.getItem("portfolio-sound") &&
+        !localStorage.getItem("portfolio-intro-seen")
+      ) {
+        localStorage.setItem("portfolio-intro-seen", "1");
+        opening.dataset.autoplay = "true";
+      }
+    } catch {}
+    if (replay || opening.dataset.autoplay) {
       opening.showModal();
       // A tap can beat the module download. Unlock audio inside that gesture.
       opening.addEventListener("submit", (event) => {

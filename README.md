@@ -86,7 +86,7 @@ npm ci
 npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 ```
 
-Open [the portfolio](http://127.0.0.1:5174/), [the Lab](http://127.0.0.1:5174/lab) or [the Shelf](http://127.0.0.1:5174/shelf). To watch the optional sunset and choose a sound setting, open [/?intro](http://127.0.0.1:5174/?intro).
+Open [the portfolio](http://127.0.0.1:5174/), [the Lab](http://127.0.0.1:5174/lab) or [the Shelf](http://127.0.0.1:5174/shelf). The sunset plays on the first homepage visit and continues silently after four seconds unless you choose sound. Section links, Lite mode and reduced motion skip autoplay. To replay the intro, open [/?intro](http://127.0.0.1:5174/?intro).
 
 <details>
 <summary><strong>Architecture and content guide</strong></summary>

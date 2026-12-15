@@ -46,8 +46,16 @@ export function posters(list: HTMLOListElement) {
     string,
     { year: number; genres: string[]; description: string; trailer: string }
   > = {};
+  function describeFeature(row: HTMLElement) {
+    const data = info[row.dataset.poster!];
+    if (!data) return;
+    row.querySelector(".feature-meta")!.textContent =
+      [data.year, ...data.genres].join("  ·  ");
+    row.querySelector(".feature-copy")!.textContent = data.description;
+  }
   loadDetails().then((details) => {
     info = details;
+    list.querySelectorAll<HTMLElement>(".feature-row").forEach(describeFeature);
     if (viewer.open) updateMetadata(entries[index]);
   });
   play.onclick = () => {
@@ -231,6 +239,7 @@ export function posters(list: HTMLOListElement) {
   }
   function updateMetadata(item: Item) {
     const data = info[item.title];
+    viewer.classList.toggle("perfect", item.rating === 10);
     viewer.querySelector("#caption")!.textContent = item.title;
     viewer.querySelector("#subtitle")!.textContent = [item.category, data?.year]
       .filter(Boolean)
@@ -372,7 +381,25 @@ export function posters(list: HTMLOListElement) {
     },
     attach(row: HTMLLIElement, button: HTMLButtonElement, i: number) {
       row.dataset.poster = entries[i].title;
-      if (list.dataset.view === "grid") {
+      if (list.dataset.view === "showcase") {
+        row.classList.add("feature-row");
+        const { title } = entries[i];
+        const art = new Image();
+        art.alt = "";
+        art.className = "feature-scene";
+        art.loading = i ? "lazy" : "eager";
+        art.onerror = () => {
+          art.onerror = null;
+          art.src = source(title);
+        };
+        art.src = source(title, "backdrops");
+        const meta = document.createElement("span");
+        meta.className = "feature-meta";
+        const copy = document.createElement("span");
+        copy.className = "feature-copy";
+        row.append(art, meta, copy);
+        describeFeature(row);
+      } else if (list.dataset.view === "grid") {
         const art = document.createElement("span");
         art.className = "tile-art";
         const img = new Image();

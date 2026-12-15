@@ -19,7 +19,13 @@ try {
       }
     };
   });
+  await p.goto(site + "/#about");
+  assert(!(await p.isVisible("#opening")));
   await p.goto(site);
+  await p.waitForSelector("#opening[open]");
+  await p.waitForSelector("#opening", { state: "hidden" });
+  assert(await p.evaluate(() => !window.testAudio));
+  await p.reload();
   assert(!(await p.isVisible("#opening")));
   await p.click(".hero-links a[href='/?intro']");
   await p.evaluate(() => document.fonts.ready);
@@ -63,6 +69,8 @@ try {
   await p.keyboard.press("Escape");
   await p.waitForSelector("#opening", { state: "hidden" });
   await p.evaluate(() => localStorage.clear());
+  await p.goto(site);
+  assert(!(await p.isVisible("#opening")));
   await p.goto(site + "/lab#solar-atlas");
   assert(!(await p.isVisible("#opening")));
   // Hold back the application module to simulate a tap on a slow connection.

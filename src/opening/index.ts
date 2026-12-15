@@ -69,7 +69,15 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
   if (document.readyState === "complete") ready();
   else window.addEventListener("load", ready, { once: true });
   sea(opening, reduced || document.documentElement.classList.contains("lite"));
-  opening.querySelector("form")!.onsubmit = (e) => {
+  const form = opening.querySelector("form")!;
+  if (opening.dataset.autoplay) {
+    const timer = window.setTimeout(() => {
+      if (opening.open && !opening.returnValue)
+        form.requestSubmit(form.querySelector<HTMLButtonElement>('[value="off"]')!);
+    }, 4000);
+    opening.addEventListener("close", () => clearTimeout(timer), { once: true });
+  }
+  form.onsubmit = (e) => {
     e.preventDefault();
     if (opening.returnValue) return;
     const value = (e.submitter as HTMLButtonElement)?.value || "off";
