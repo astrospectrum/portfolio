@@ -137,11 +137,11 @@ export const collection: Record<string, Entry[]> = {
     ["Grand Theft Auto V", 9.5, "GTA 5"],
     ["Red Dead Redemption 2", 9.8, "RDR2"],
     ["Detroit: Become Human", 9.9],
-    ["Fortnite", 9.7],
+    ["Fortnite", 9.9],
     ["Minecraft", 9.9],
     ["Among Us", 9.8],
     ["Resident Evil Requiem", 9, "RE:R"],
-    ["Wuthering Waves", 9.5, "WuWa"],
+    ["Wuthering Waves", 7, "WuWa"],
   ],
 };
 
