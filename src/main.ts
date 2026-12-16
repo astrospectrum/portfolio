@@ -339,7 +339,7 @@ $("#copy-phone").onclick = async () => {
   }
 };
 const images = plates.map((p) => p.querySelector("img")!);
-lens(reduced, chime);
+lens(reduced);
 if (!reduced)
   cinema(images, () => frame)
     .then((change) => (transition = change))

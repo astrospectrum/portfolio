@@ -1,113 +1,11 @@
 import gsap from "gsap";
-import { program } from "./webgl";
-import fragment from "./lens.frag?raw";
+import { projector } from "./camera/projector";
+import { cameraAudio } from "./camera/audio";
+import { printDialog } from "./camera/print";
 import { photos } from "./photos";
 import "./lens.css";
 
-function projector(canvas: HTMLCanvasElement, images: HTMLImageElement[]) {
-  const gl = canvas.getContext("webgl2", {
-    alpha: false,
-    depth: false,
-    antialias: false,
-  });
-  if (!gl) return;
-  const shader = program(
-    gl,
-    `#version 300 es
- out vec2 uv;
- void main(){
-   vec2 p=vec2(gl_VertexID==1?2.:0.,gl_VertexID==2?2.:0.);
-   uv=vec2(p.x,1.-p.y);
-   gl_Position=vec4(p*2.-1.,0.,1.);
- }`,
-    fragment,
-  );
-  shader.use();
-  const u = shader.u;
-  const textures = images.map((img) => {
-    const texture = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    return texture;
-  });
-  const bind = (unit: number, index: number) => {
-    const img = images[index];
-    const [x, y] = photos[index].focus;
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, textures[index]);
-    gl.uniform1i(u(unit ? "destination" : "origin"), unit);
-    gl.uniform3f(
-      u(unit ? "last" : "first"),
-      img.naturalWidth / img.naturalHeight,
-      x,
-      y,
-    );
-  };
-  const state = { from: 0, to: 0, phase: 1, direction: 1, x: 0, y: 0 };
-  const draw = () => {
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    bind(0, state.from);
-    bind(1, state.to);
-    gl.uniform1f(u("phase"), state.phase);
-    gl.uniform1f(u("direction"), state.direction);
-    gl.uniform1f(u("aspect"), canvas.width / canvas.height);
-    gl.uniform2f(u("pointer"), state.x, state.y);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-  // Pointer motion and a photo transition can update in the same GSAP tick.
-  let queued = false;
-  function requestDraw() {
-    if (queued) return;
-    queued = true;
-    queueMicrotask(() => {
-      queued = false;
-      if (!canvas.hidden) draw();
-    });
-  }
-  const motion = { duration: 0.55, ease: "power3.out", onUpdate: requestDraw };
-  const moveX = gsap.quickTo(state, "x", motion);
-  const moveY = gsap.quickTo(state, "y", motion);
-  canvas.hidden = false;
-  const resize = new ResizeObserver(() => {
-    const { clientWidth: w, clientHeight: h } = canvas;
-    const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(2400000 / (w * h)));
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    draw();
-  });
-  resize.observe(canvas);
-  canvas.addEventListener("webglcontextlost", () => {
-    canvas.hidden = true;
-    resize.disconnect();
-    gsap.killTweensOf(state);
-  });
-  return {
-    show(index: number, direction: number, instant = false) {
-      if (canvas.hidden) return;
-      state.from = state.phase > 0.5 ? state.to : state.from;
-      state.direction = direction;
-      state.to = index;
-      state.phase = 0;
-      gsap.to(state, {
-        phase: 1,
-        duration: instant ? 0 : 0.85,
-        ease: "power2.inOut",
-        overwrite: "auto",
-        onUpdate: requestDraw,
-      });
-    },
-    move(x: number, y: number) {
-      if (canvas.hidden) return;
-      moveX(x);
-      moveY(y);
-    },
-  };
-}
-
-export function lens(reduced: boolean, chime: (i: number) => void) {
+export function lens(reduced: boolean) {
   const track = document.querySelector<HTMLElement>(".lens-track")!;
   const stage = track.querySelector<HTMLElement>(".viewfinder")!;
   const holder = stage.querySelector<HTMLElement>(".negative")!;
@@ -117,6 +15,21 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
   const count = photos.length;
   let active = -1,
     renderer: ReturnType<typeof projector>;
+  const ui = stage.querySelector<HTMLElement>(".camera-ui")!;
+  const sheet = stage.querySelector<HTMLElement>(".contact-sheet")!;
+  const frames = sheet.querySelector<HTMLElement>(".sheet-frames")!;
+  const audio = cameraAudio(ui.querySelector(".shutter-sound")!);
+  const printFrame = printDialog(document.querySelector(".camera-print")!);
+  const finder = ui.querySelector<HTMLElement>(".finder-guides")!;
+  const box = stage.querySelector<HTMLElement>(".focus-box")!;
+  const guideToggle = ui.querySelector<HTMLButtonElement>(".toggle-guides")!;
+  const shutter = ui.querySelector<HTMLButtonElement>(".capture")!;
+  const curtain = stage.querySelector<HTMLElement>(".curtain")!;
+  const number = (n: number) => String(n).padStart(2, "0");
+  let sheetOpen = false,
+    returnIndex: number | undefined;
+  let focusTimer = 0,
+    shotTimer = 0;
   const images = photos.map((photo, i) => {
     const img = new Image();
     img.alt = photo.alt;
@@ -135,6 +48,14 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
     button.append(thumb);
     button.onclick = () => go(i);
     proofs.append(button);
+    const tile = document.createElement("button");
+    const label = document.createElement("span");
+    label.textContent = number(i + 1) + "   " + photo.title;
+    const frame = img.cloneNode() as HTMLImageElement;
+    frame.alt = "";
+    tile.append(frame, label);
+    tile.onclick = () => go(i);
+    frames.append(tile);
     return img;
   });
   const full = document.querySelector<HTMLDialogElement>(".full-photo")!;
@@ -187,6 +108,115 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
     )
       closePhoto();
   };
+  function focus(x: number, y: number, manual = false) {
+    clearTimeout(focusTimer);
+    box.style.left = x * 100 + "%";
+    box.style.top = y * 100 + "%";
+    if (!reduced) {
+      box.getAnimations().forEach((anim) => anim.cancel());
+      box.animate(
+        [
+          { scale: 1.55, opacity: 0.35 },
+          { scale: 0.94, opacity: 1, offset: 0.7 },
+          { scale: 1, opacity: 1 },
+        ],
+        { duration: 430, easing: "ease-out" },
+      );
+      renderer?.focus(x, y);
+    }
+    box.classList.remove("locked");
+    focusTimer = window.setTimeout(
+      () => {
+        box.classList.add("locked");
+        if (manual && !sheetOpen && inFrame()) audio.confirm();
+      },
+      reduced ? 0 : 290,
+    );
+  }
+  // Project the subject into the same cover crop used in lens.frag.
+  function autofocus() {
+    const {
+      width,
+      height,
+      focus: [x, y],
+    } = photos[active];
+    const ratio = (stage.clientWidth * height) / (stage.clientHeight * width);
+    const project = (point: number, crop: number) => {
+      const center = Math.max(crop / 2, Math.min(1 - crop / 2, point));
+      return 0.5 + (point - center) / (crop * 0.966);
+    };
+    focus(project(x, Math.min(1, ratio)), project(y, Math.min(1, 1 / ratio)));
+  }
+  function inFrame() {
+    const r = stage.getBoundingClientRect();
+    return (
+      r.top < innerHeight * 0.35 &&
+      r.bottom > innerHeight * 0.65 &&
+      !document.querySelector("dialog[open]")
+    );
+  }
+  let lastShot = -Infinity;
+  function expose(manual = false) {
+    if (!manual && performance.now() - lastShot < 470) return;
+    lastShot = performance.now();
+    audio.shutter();
+    if (reduced) return;
+    curtain.getAnimations().forEach((anim) => anim.cancel());
+    curtain.animate(
+      [
+        { transform: "translateY(-101%)" },
+        { transform: "translateY(0)", offset: 0.38 },
+        { transform: "translateY(0)", offset: 0.53 },
+        { transform: "translateY(101%)" },
+      ],
+      { duration: 178, easing: "ease-in-out" },
+    );
+    shutter.animate([{ scale: 1 }, { scale: 0.87 }, { scale: 1 }], {
+      duration: 250,
+    });
+  }
+  let printing = false;
+  function capture() {
+    if (printing || sheetOpen || document.querySelector("dialog[open]")) return;
+    printing = true;
+    clearTimeout(shotTimer);
+    const index = active;
+    expose(true);
+    if (!reduced) navigator.vibrate?.(12);
+    window.setTimeout(
+      () => {
+        printing = false;
+        if (!document.querySelector("dialog[open]")) void printFrame(index);
+      },
+      reduced ? 0 : 155,
+    );
+  }
+  shutter.onclick = capture;
+  guideToggle.onclick = () => {
+    finder.hidden = !finder.hidden;
+    guideToggle.setAttribute("aria-pressed", String(!finder.hidden));
+  };
+  window.addEventListener("keydown", (e) => {
+    if (
+      e.code !== "Space" ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      sheetOpen ||
+      !inFrame()
+    )
+      return;
+    if (
+      (e.target as Element)?.closest(
+        "button,a,input,textarea,select,[contenteditable]",
+      )
+    )
+      return;
+    e.preventDefault();
+    if (!e.repeat) capture();
+  });
+
   function show(index: number, direction: number) {
     if (active === index) return;
     const initial = active < 0;
@@ -199,45 +229,127 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
       if (i === index) proofs.children[i].setAttribute("aria-current", "true");
       else proofs.children[i].removeAttribute("aria-current");
     });
-    caption.querySelector("span")!.textContent = [index + 1, count]
-      .map((n) => String(n).padStart(2, "0"))
-      .join(" / ");
+    caption.querySelector("span")!.textContent =
+      number(index + 1) + " / " + number(count) + "  ·  Yusufxona, UZ";
     caption.querySelector("h3")!.textContent = photo.title;
     caption.querySelector("p")!.textContent = photo.note;
-    renderer?.show(index, direction);
-    if (!reduced && !initial) {
-      gsap.fromTo(
-        caption,
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.58, delay: 0.18, overwrite: true },
-      );
-      if (
-        stage.getBoundingClientRect().bottom > 0 &&
-        stage.getBoundingClientRect().top < innerHeight
-      )
-        chime(index % 3);
+    const visible = !sheetOpen && inFrame();
+    renderer?.show(index, direction, !visible);
+    clearTimeout(shotTimer);
+    if (initial || !visible || reduced) {
+      if (!initial && visible) audio.shutter();
+      if (reduced) autofocus();
+      return;
+    }
+    shotTimer = window.setTimeout(() => {
+      if (inFrame() && !sheetOpen) {
+        expose();
+        autofocus();
+      }
+    }, 275);
+    gsap.fromTo(
+      caption,
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.58, delay: 0.18, overwrite: true },
+    );
+  }
+
+  // The last part of the pinned scroll pulls back into the contact sheet.
+  const step = 68;
+  const roll = (count - 1) * step;
+  const length = roll + 88;
+  // Shrink the current frame to its actual tile, cropping as it travels.
+  // Measure the live grid so the same move works with two rows on phones.
+  const pullback = { amount: 0 };
+  let target = 0;
+  function paintSheet() {
+    const t = pullback.amount;
+    if (t > 0 && t < 1) {
+      const button = frames.children[active] as HTMLButtonElement;
+      const tile = button.querySelector("img")!;
+      const w = stage.clientWidth,
+        h = stage.clientHeight;
+      const tw = tile.offsetWidth,
+        th = tile.offsetHeight;
+      const dx = button.offsetLeft + tile.offsetLeft + (tw - w) / 2;
+      const dy = button.offsetTop + tile.offsetTop + (th - h) / 2;
+      const fit = Math.max(tw / w, th / h);
+      const scale = 1 + (fit - 1) * t;
+      const insetX = ((w - tw / fit) * t) / 2;
+      const insetY = ((h - th / fit) * t) / 2;
+      holder.style.transform = `translate(${dx * t}px, ${dy * t}px) scale(${scale})`;
+      holder.style.clipPath = `inset(${insetY}px ${insetX}px)`;
+    } else {
+      holder.style.transform = "";
+      holder.style.clipPath = "";
+    }
+    stage.style.setProperty("--sheet", String(t));
+  }
+  function sheetProgress(amount: number, animate = false) {
+    const visible = amount > 0.5;
+    if (amount > 0 && !sheet.dataset.loaded) {
+      for (const image of frames.querySelectorAll("img"))
+        image.src = image.dataset.src!;
+      sheet.dataset.loaded = "true";
+    }
+    if (visible !== sheetOpen) {
+      const refocus = (visible ? ui : sheet).contains(document.activeElement);
+      sheetOpen = visible;
+      sheet.inert = !visible;
+      ui.inert = visible;
+      if (refocus && active >= 0)
+        (visible ? (frames.children[active] as HTMLElement) : shutter).focus({
+          preventScroll: true,
+        });
+    }
+    if (amount === target) return;
+    target = amount;
+    gsap.killTweensOf(pullback);
+    if (animate && !reduced) {
+      gsap.to(pullback, {
+        amount,
+        duration: 0.7,
+        ease: "power3.inOut",
+        onUpdate: paintSheet,
+      });
+    } else {
+      pullback.amount = amount;
+      paintSheet();
     }
   }
-  // Keep the scroll position and the chosen photograph in sync, even after a swipe.
+  function seek(distance: number) {
+    window.scrollTo({
+      top:
+        scrollY +
+        track.getBoundingClientRect().top +
+        ((track.offsetHeight - stage.offsetHeight) * distance) / length,
+      behavior: "instant",
+    });
+  }
   function go(index: number, direction = Math.sign(index - active)) {
     const next = (index + count) % count;
-    if (!reduced && count > 1) {
-      const distance = track.offsetHeight - stage.offsetHeight;
-      window.scrollTo({
-        top:
-          scrollY +
-          track.getBoundingClientRect().top +
-          (distance * next) / (count - 1),
-        behavior: "instant",
-      });
-    }
+    if (!reduced) seek(next * step);
+    returnIndex = undefined;
     show(next, direction);
+    if (sheetOpen && !reduced) autofocus();
+    sheetProgress(0, sheetOpen);
   }
+  ui.querySelector<HTMLButtonElement>(".show-sheet")!.onclick = () => {
+    returnIndex = active;
+    if (!reduced) seek(length);
+    sheetProgress(1, true);
+  };
+  sheet.querySelector<HTMLButtonElement>(".circle")!.onclick = () =>
+    go(returnIndex ?? active);
   stage.querySelector<HTMLButtonElement>(".prev")!.onclick = () =>
     go(active - 1, -1);
   stage.querySelector<HTMLButtonElement>(".next")!.onclick = () =>
     go(active + 1, 1);
   stage.onkeydown = (e) => {
+    if (sheetOpen) {
+      if (e.key === "Escape") go(returnIndex ?? active);
+      return;
+    }
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
       go(active + (e.key === "ArrowLeft" ? -1 : 1));
@@ -245,7 +357,13 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
   };
   let start: PointerEvent | undefined;
   stage.onpointerdown = (e) => {
-    if (e.isPrimary) start = e;
+    if (
+      e.isPrimary &&
+      !sheetOpen &&
+      e.button === 0 &&
+      !(e.target as Element).closest("button,a")
+    )
+      start = e;
   };
   stage.onpointercancel = () => (start = undefined);
   stage.onpointerup = (e) => {
@@ -256,6 +374,14 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
         Math.abs(dx) > Math.abs(e.clientY - start.clientY) * 1.5
       )
         go(active - Math.sign(dx));
+      else if (Math.hypot(dx, e.clientY - start.clientY) < 10) {
+        const rect = stage.getBoundingClientRect();
+        focus(
+          (e.clientX - rect.left) / rect.width,
+          (e.clientY - rect.top) / rect.height,
+          true,
+        );
+      }
       start = undefined;
     }
   };
@@ -263,7 +389,9 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
     show(0, 1);
     return;
   }
-  track.style.height = "calc(" + (100 + Math.max(0, count - 1) * 68) + "svh)";
+  // Keep the distance per photo constant as a mobile browser hides its toolbar.
+  track.style.height = "calc(100dvh + " + length + "svh)";
+  let entering = true;
   function update() {
     const rect = track.getBoundingClientRect();
     const h = stage.offsetHeight;
@@ -271,14 +399,32 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
       1,
       Math.max(0, -rect.top / Math.max(1, rect.height - h)),
     );
-    const next = Math.round(position * (count - 1));
-    show(next, Math.sign(next - active));
+    const distance = position * length;
+    const phase = Math.min(count - 1, distance / step);
+    const next = Math.round(phase);
+    const pull = Math.min(1, Math.max(0, (distance - roll - 13) / 55));
+    if (pull < 1) returnIndex = undefined;
+    if (returnIndex === undefined) show(next, Math.sign(next - active));
+    sheetProgress(pull * pull * (3 - 2 * pull));
     if (rect.top < innerHeight && rect.bottom > 0) {
-      const entry = Math.max(0, rect.top / innerHeight);
+      const entry = Math.max(0, rect.top / h);
       const exit = Math.max(0, 1 - rect.bottom / h);
-      stage.style.setProperty("--details", String(Math.max(0, 1 - exit * 2.6)));
-      holder.style.transform = "scale(" + (1 + 0.16 * (entry + exit)) + ")";
+      if (entry > 0.6) entering = true;
+      if (entry < 0.14 && entering) {
+        entering = false;
+        if (active === 0 && inFrame()) autofocus();
+      }
+      stage.style.setProperty(
+        "--details",
+        String(Math.max(0, 1 - (entry + exit) * 2.6)),
+      );
+      stage.style.setProperty(
+        "--roll",
+        (100 * phase) / Math.max(1, count - 1) + "%",
+      );
+      holder.style.scale = entry > 0 ? String(1 + 0.16 * entry) : "";
       stage.style.clipPath = "inset(0 " + entry * entry * 10 + "% 0)";
+      renderer?.scroll(Math.abs(phase - next) * 2, entry);
     }
   }
   update();
@@ -298,6 +444,7 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
         );
         renderer = projector(canvas, images);
         renderer?.show(active, 1, true);
+        update();
       } catch (error) {
         canvas.hidden = true;
         console.warn("Using photo crossfade", error);
@@ -308,7 +455,7 @@ export function lens(reduced: boolean, chime: (i: number) => void) {
   );
   near.observe(track);
   stage.onpointermove = (e) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || sheetOpen) return;
     const r = stage.getBoundingClientRect();
     renderer?.move(
       ((e.clientX - r.left) / r.width) * 2 - 1,
