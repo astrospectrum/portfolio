@@ -178,19 +178,28 @@
 </section>
 </main>
 <footer class="chapter" id="contact">
-<div class="label">Contact <span>© 2026 Sardor Sunatullayev</span></div>
-<a href="https://t.me/astro_spectrum" target="_blank" rel="noopener" aria-label="Let’s talk on Telegram"><h2>Let’s talk <svg><use href="#arrow"/></svg></h2></a>
+<div class="night-view">
+  <canvas id="starlight" aria-hidden="true"></canvas>
+  <div class="night-invite">
+    <span class="micro night-location">Contact &nbsp; / &nbsp; Tashkent, UZ</span>
+<a href="https://t.me/astro_spectrum" target="_blank" rel="noopener" aria-label="Let’s talk on Telegram"><h2>Let’s <em>talk</em> <svg aria-hidden="true"><use href="#arrow"/></svg></h2></a>
+    <button id="wish" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3ZM19 1V9M15 5H23"/></svg><span>Make a wish</span></button>
+  </div>
+</div>
+<div class="night-base">
 <div class="contact-links">
   <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener"><span class="micro">Telegram</span>@astro_spectrum ↗</a>
   <a href="https://www.instagram.com/astro_spectrum/" target="_blank" rel="noopener"><span class="micro">Instagram</span>@astro_spectrum ↗</a>
   <a href="https://github.com/astrospectrum" target="_blank" rel="noopener"><span class="micro">GitHub</span>astrospectrum ↗</a>
   <div class="phone-contact">
   <a href="tel:+998990991112"><span class="micro">Phone</span>+998-99-099-11-12</a>
-  <button id="copy-phone">Copy phone number</button>
+  <button id="copy-phone"><span role="status" id="copy-status">Copy phone number</span></button>
   </div>
   <a href="https://www.linkedin.com/in/astrospectrum/" target="_blank" rel="noopener"><span class="micro">LinkedIn</span>Sardor Sunatullayev ↗</a>
 </div>
-<span role="status" id="copy-status"></span><div class="extras"><a href="/contact">Contact card ↓</a><a href="/guestbook">Guestbook</a><a href="/journal">Journal</a><a href="/uses">Uses</a><a href="/archive">Archive</a><button data-search>Search site</button></div><a class="micro top" href="#home">Back to top ↑</a>
+<div class="extras"><a href="/contact">Contact card ↓</a><a href="/guestbook">Guestbook</a><a href="/journal">Journal</a><a href="/uses">Uses</a><a href="/archive">Archive</a><button data-search>Search site</button></div>
+<div class="night-end"><span>© 2026 Sardor Sunatullayev</span><a class="micro top" href="#home">Back to top ↑</a></div>
+</div>
 </footer>
 <!-- opening -->
 <script type="module" src="/src/main.ts"></script>

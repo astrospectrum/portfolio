@@ -1,0 +1,312 @@
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+
+#contact {
+  --deep: #06080e;
+  --edge: 6.1vw;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding: 0;
+  scroll-margin: 0;
+  background: var(--deep);
+  color: #f9f4eb;
+}
+.cinematic #contact {
+  background: transparent;
+}
+.night-view {
+  flex: 1 0 auto;
+  min-height: max(460px, 65svh);
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  padding: clamp(94px, 14svh, 180px) var(--edge) 6svh;
+  background:
+    linear-gradient(0deg, var(--deep), transparent 27%),
+    linear-gradient(#04091d 0%, #264475 51%, #d68767 80%),
+    url(/ridge.webp) 80% 20% / cover;
+  background-blend-mode: normal, multiply, normal;
+}
+.cinematic .night-view {
+  background: none;
+}
+.night-view:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 15% 54%, #04071566, transparent 60%);
+}
+#starlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.night-invite {
+  pointer-events: none;
+  position: relative;
+}
+.night-invite a,
+.night-invite button {
+  pointer-events: auto;
+}
+.night-location {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  letter-spacing: 0.13em;
+}
+.night-location:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff6b34;
+  box-shadow: 0 0 12px #ff4d0a;
+}
+#contact h2 {
+  display: flex;
+  align-items: center;
+  font-size: clamp(84px, 12.35vw, 260px);
+  font-weight: 450;
+  line-height: 1.14;
+  margin: 0.045em 0 0.15em -0.049em;
+  letter-spacing: -0.085em;
+  color: #fff8ed;
+}
+#contact h2 em {
+  font:
+    italic 400 1.16em/0.85 "Instrument Serif",
+    serif;
+  letter-spacing: -0.048em;
+  margin-left: 0.14em;
+}
+#contact h2 svg {
+  width: 0.61em;
+  height: 0.61em;
+  margin-left: 0.19em;
+  color: #ff6324;
+}
+#contact h2:hover svg {
+  color: #ffaa70;
+}
+#wish[hidden] {
+  display: none;
+}
+#wish:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 18px;
+  min-height: 46px;
+  border: 1px solid #fff6;
+  border-radius: 99px;
+  background: #090d1e55;
+  backdrop-filter: blur(8px);
+  font-size: 15px;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+#wish:is(:hover, :focus-visible) {
+  border-color: #fff;
+  background: #192346bb;
+}
+#wish svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: #fdd6a4;
+  stroke-width: 1.3;
+  transform: none;
+}
+.night-base {
+  background: var(--deep);
+  padding: 1.6svh var(--edge) max(18px, env(safe-area-inset-bottom));
+  position: relative;
+}
+#contact .contact-links {
+  margin: 0;
+  gap: 18px 2vw;
+}
+#contact .contact-links a {
+  font-size: clamp(16px, 1.36vw, 30px);
+  align-content: start;
+  line-height: 1.3;
+}
+#contact .contact-links .micro {
+  color: #adb5c7;
+  letter-spacing: 0.11em;
+}
+#contact :is(a, button):hover {
+  color: #ff925f;
+}
+#copy-phone {
+  font-size: 14px;
+  color: #c0c7d6;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#copy-status {
+  user-select: text;
+}
+#contact .extras {
+  margin: 1.5svh 0 2svh;
+  gap: 0 clamp(16px, 2vw, 44px);
+}
+#contact .extras :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(15px, 1.12vw, 21px);
+}
+.night-end {
+  border-top: 1px solid #fff3;
+  color: #b2b8c9;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+}
+#contact .top {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  color: var(--paper);
+}
+@media (max-width: 1000px) {
+  #contact .contact-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .night-view {
+    min-height: max(400px, 56svh);
+  }
+}
+@media (max-width: 680px) {
+  #contact {
+    --edge: 5.6vw;
+  }
+  .night-view {
+    min-height: max(365px, 53svh);
+    padding-block: 105px 36px;
+  }
+  #contact h2 {
+    font-size: 17.5vw;
+    margin: 0.14em 0 0.24em -0.05em;
+  }
+  #contact h2 svg {
+    width: 0.52em;
+    height: 0.52em;
+    margin-left: 0.12em;
+  }
+  .night-location {
+    font-size: 10px;
+    gap: 10px;
+  }
+  #wish:not([hidden]) {
+    min-height: 44px;
+    font-size: 14px;
+    padding: 0 14px;
+  }
+  #contact .contact-links {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 10px;
+  }
+  #contact .contact-links a {
+    font-size: clamp(14px, 3.8vw, 19px);
+    gap: 6px;
+    min-height: 44px;
+  }
+  .phone-contact {
+    grid-column: 2;
+    grid-row: 2/4;
+    align-content: start;
+  }
+  #contact .contact-links .micro {
+    font-size: 10px;
+  }
+  #contact .extras {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    margin: 12px 0;
+    gap: 0 4px;
+    border-top: 1px solid #fff2;
+    padding-top: 10px;
+  }
+  #contact .extras :is(button, a),
+  #copy-phone {
+    font-size: 14px;
+  }
+  .night-end {
+    font-size: 12px;
+    padding-top: 5px;
+  }
+  #contact .top {
+    font-size: 10px;
+  }
+}
+@media (max-width: 370px) {
+  #contact {
+    --edge: 4.4vw;
+  }
+  #contact .contact-links a,
+  #contact .extras :is(button, a),
+  #copy-phone {
+    font-size: 13px;
+  }
+  .night-end {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .night-view {
+      view-timeline-name: --twilight;
+    }
+    .night-invite > * {
+      animation: night-arrival linear both;
+      animation-timeline: --twilight;
+      animation-range: entry 25% entry 85%;
+    }
+    .night-invite > a {
+      animation-range: entry 35% entry 91%;
+    }
+    .night-invite > button {
+      animation-range: entry 53% entry 97%;
+    }
+    @keyframes night-arrival {
+      from {
+        opacity: 0;
+        translate: 0 6svh;
+        clip-path: inset(0 0 100% 0);
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+        clip-path: inset(-20px);
+      }
+    }
+    .night-base > * {
+      animation: night-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    @keyframes night-rise {
+      from {
+        opacity: 0.2;
+        translate: 0 12px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+  }
+}

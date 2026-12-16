@@ -1,3 +1,4 @@
+import { nightSky } from "./night";
 import { worlds } from "./worlds";
 import { reduced } from "./preferences";
 import { opening, setupOpening, audioContext } from "./opening";
@@ -216,7 +217,7 @@ if (!reduced) {
     intro.style.opacity = String(1 - ease(exit * 1.4));
     rail.style.opacity = String(1 - ease(exit * 2));
     for (const chapter of chapters) {
-      if (chapter.id === "light") continue;
+      if (chapter.id !== "about") continue;
       const bounds = chapter.getBoundingClientRect();
       if (bounds.top > h || bounds.bottom < 0) continue;
       const title = chapter.querySelector("h2")!;
@@ -329,17 +330,22 @@ sound.onclick = async () => {
   } else await audio.suspend();
 };
 setupOpening(sound, reduced);
+let copied = 0;
 $("#copy-phone").onclick = async () => {
-  const number = $('a[href^="tel:"]').textContent!;
+  const number = $('#contact a[href^="tel:"]').getAttribute("href")!.slice(4);
+  const status = $("#copy-status");
   try {
     await navigator.clipboard.writeText(number);
-    $("#copy-status").textContent = "Phone number copied";
+    status.textContent = "Number copied ✓";
   } catch {
-    $("#copy-status").textContent = number;
+    status.textContent = number;
   }
+  clearTimeout(copied);
+  copied = window.setTimeout(() => (status.textContent = "Copy phone number"), 3200);
 };
 const images = plates.map((p) => p.querySelector("img")!);
 lens(reduced);
+nightSky(reduced);
 if (!reduced)
   cinema(images, () => frame)
     .then((change) => (transition = change))

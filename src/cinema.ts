@@ -36,7 +36,7 @@ export async function cinema(
   const home = get("#home"),
     land = get(".landscape"),
     about = get("#about"),
-    footer = get("footer");
+    footer = get(".night-view");
   const mouse = { x: 0.5, y: 0.5 },
     target = { ...mouse };
   const exposure = { from: current(), to: current(), mix: 1, reverse: 0 };
@@ -78,6 +78,8 @@ export async function cinema(
   for (const dialog of [opening, menu])
     dialog?.addEventListener("close", wake, { signal: events.signal });
   opening?.addEventListener("submit", wake, { signal: events.signal });
+  let lastSky = -Infinity,
+    skyTop = Infinity;
   function render(now: number) {
     request = 0;
     if ((opening?.open && !opening.returnValue) || menu.hasAttribute("open"))
@@ -96,14 +98,23 @@ export async function cinema(
     );
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
-    if (canvas.width !== width || canvas.height !== height) {
+    const resized = canvas.width !== width || canvas.height !== height;
+    if (resized) {
       canvas.width = width;
       canvas.height = height;
     }
     const homeHeight = home.offsetHeight;
     const dawn = about.getBoundingClientRect().top;
     const dusk = footer.getBoundingClientRect().top;
-    if (scrollY < homeHeight || dusk <= h) wake();
+    const skyHeight = footer.offsetHeight;
+    if (scrollY < homeHeight) wake();
+    if (dusk <= h && dusk + skyHeight > 0) {
+      wake();
+      // Keep scrolling at display speed. The slow clouds can idle at 30 fps.
+      if (!resized && skyTop === dusk && now - lastSky < 30) return;
+      skyTop = dusk;
+      lastSky = now;
+    }
     gpu.viewport(0, 0, width, height);
     scene.use();
     const u = scene.u;
@@ -124,6 +135,8 @@ export async function cinema(
       land.offsetWidth / w,
       land.offsetHeight / homeHeight,
     );
+    gpu.uniform1i(u("ridge"), 0);
+    gpu.uniform1f(u("nightHeight"), skyHeight / h);
     gpu.uniform1i(u("previousFrame"), exposure.from);
     gpu.uniform1i(u("nextFrame"), exposure.to);
     gpu.uniform4f(

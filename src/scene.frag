@@ -1,6 +1,7 @@
 #version 300 es
 precision highp float;
-uniform sampler2D previousFrame, nextFrame;
+uniform sampler2D previousFrame, nextFrame, ridge;
+uniform float nightHeight;
 uniform vec4 frame, sections, crop;
 uniform vec2 resolution, mouse;
 uniform float time;
@@ -51,6 +52,52 @@ vec3 landscape(vec2 uv,float grain){
   c+=amber*sparkle*step(.67,seed)*sin(push*3.14159)*1.8;
   return c;
 }
+float noise(vec2 p){
+  vec2 f=fract(p), i=floor(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+             mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+float mist(vec2 p){
+  return .54*noise(p)+.27*noise(2.1*p+8.)+.13*noise(4.4*p)+.06*noise(9.*p);
+}
+vec3 night(vec2 uv,float aspect){
+  vec3 black=vec3(.024,.031,.055);
+  if(uv.y>1.)return black;
+  float sunset=smoothstep(.0,.94,sections.w);
+  vec2 aim=(mouse-.5)*vec2(.014,.009);
+  vec2 v=uv+aim;
+  float y=clamp(v.y,0.,1.);
+  vec2 plane=v*vec2(aspect,1.);
+  vec3 sky=mix(vec3(.016,.025,.071),vec3(.13,.245,.42),smoothstep(.01,.78,y));
+  sky+=vec3(.43,.157,.056)*sunset*smoothstep(.05,.78,y);
+  // Winds at two altitudes shear the fading twilight.
+  float clouds=mist(plane*vec2(2.6,15.)+vec2(time*.022,sunset));
+  float dust=mist(plane*vec2(5.,8.)-time*.007);
+  float band=y+.38*(v.x-.55)+dust*.27-.49;
+  sky+=vec3(.18,.225,.39)*smoothstep(.29,.83,dust)*exp(-24.*band*band);
+  sky+=vec3(.86,.279,.084)*exp(-abs(y-.77+clouds*.13)*10.)*(.26+sunset);
+  sky+=vec3(.27,.18,.25)*(clouds-.47)*smoothstep(.2,.7,y);
+  // The same ridge as the opening, with a cooler exposure and the summit
+  // held in frame through both the scroll push and narrow portrait crops.
+  float scale=min(1.,aspect/1.77778);
+  float peak=mix(.76,.808,scale);
+  vec2 p=(uv-vec2(peak,.415+sunset*.18)+aim*.4)*vec2(scale,min(1.,1.77778/aspect));
+  p=p*(1.-sunset*.19)+vec2(.808,.237);
+  vec3 rock=texture(ridge,p).rgb;
+  float fire=max(0.,rock.r-rock.g);
+  float solid=1.-smoothstep(.59,.845,rock.b);
+  float beam=abs(p.x-.808);
+  if(p.y<.237 && beam<.018)solid=0.;
+  float ray=exp(-beam*113.)*.44+exp(-beam*710.);
+  float breath=.86+.14*sin(time*1.4);
+  vec3 stone=black+vec3(.205,.261,.36)*rock.b;
+  stone+=fire*vec3(1.1,.3,.037)*breath;
+  vec3 scene=mix(sky,stone,solid);
+  scene+=vec3(1.,.32,.068)*ray*smoothstep(.09,.235,p.y)*(1.-smoothstep(.24,.56,p.y))*breath;
+  scene+=vec3(.12,.19,.28)*clouds*exp(-abs(y-.82+clouds*.17)*19.);
+  return mix(scene,black,smoothstep(.73,1.,uv.y));
+}
 void main(){
   vec2 uv=gl_FragCoord.xy/resolution;
   uv.y=1.-uv.y;
@@ -62,18 +109,15 @@ void main(){
     // Two curved horizons, registered to the actual section boundaries.
     float curve=(pow(uv.x-.5,2.)-.125)*.28;
     float dawn=uv.y-sections.z-curve;
-    float dusk=sections.w-uv.y-curve;
+    float dusk=sections.w-uv.y-curve-.045*(1.-smoothstep(0.,.35,sections.w));
     float h=min(dawn,dusk);
     float width=.003+fwidth(h);
     c=mix(ink,paper,smoothstep(-width,width,h));
     c+=amber*(exp(-abs(h)*34.)*.52+exp(-abs(h)*290.)*.84);
-    if(dusk<0.){
-      vec2 v=vec2((uv.x-.91)*ratio,uv.y-sections.w-.62);
-      float r=length(v);
-      float theta=atan(v.y,v.x);
-      float ring=r-.34-.008*sin(8.*theta+time*.6);
-      float glow=exp(-abs(ring)*12.)*.33+exp(-abs(ring)*260.);
-      c+=amber*glow*smoothstep(.0,.18,-dusk)*smoothstep(.54,.9,uv.x);
+    float veil=1.-smoothstep(-width,width,dusk);
+    if(veil>0.){
+      vec2 sky=vec2(uv.x,(uv.y-sections.w)/nightHeight);
+      c=mix(c,night(sky,ratio/nightHeight)+amber*.6*exp(-abs(dusk)*145.),veil);
     }
   }
   pixel=vec4(c+grain*.018,1.);
