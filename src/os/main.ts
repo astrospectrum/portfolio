@@ -56,6 +56,7 @@ function wallpaper(i: number) {
       { duration: 650, easing: "ease-out" },
     );
   document.body.classList.toggle("photo-wall", i !== 0);
+  scene.animate(prefs.motion && i === 0);
   save("wallpaper", String(i));
   syncPrefs();
 }
@@ -96,7 +97,7 @@ function syncPrefs() {
 function apply() {
   $(".clock").hidden = !prefs.clock;
   document.body.classList.toggle("still", !prefs.motion);
-  scene.animate(prefs.motion);
+  scene.animate(prefs.motion && wall === 0);
   updateTime(prefs.local);
   syncPrefs();
 }

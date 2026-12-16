@@ -56,6 +56,21 @@ try {
     () => document.querySelector("#next").dataset.end === "true",
   );
   await shot("arrival");
+  // Delay the final still to ensure pausing never exposes an empty wall.
+  let release;
+  const blocked = new Promise((resolve) => (release = resolve));
+  await p.route("**/art/mist.webp", async (route) => {
+    await blocked;
+    await route.continue();
+  });
+  const requested = p.waitForRequest("**/art/mist.webp");
+  await p.tap("#motion");
+  await requested;
+  assert(await p.isVisible("#wall canvas"));
+  release();
+  await p.waitForSelector("#wall img:visible");
+  await p.tap("#motion");
+  await p.waitForSelector("#wall canvas:visible");
   await p.tap("#expand");
   await p.waitForSelector("#print[open]");
   await p.keyboard.press("Escape");

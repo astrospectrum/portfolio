@@ -55,9 +55,17 @@ canvas.addEventListener("webglcontextlost", (e) => {
 });
 canvas.addEventListener("webglcontextrestored", () => {
   engine = createEngine(canvas);
-  dirty = true;
+  invalidate();
 });
-let dirty = true;
+let dirty = true,
+  frame = 0;
+function wake() {
+  if (!frame && !document.hidden) frame = requestAnimationFrame(loop);
+}
+function invalidate() {
+  dirty = true;
+  wake();
+}
 let audio: ReturnType<typeof soundtrack> | undefined,
   soundOn = false;
 const sound = $("#sound");
@@ -89,7 +97,7 @@ function togglePlay() {
   setRate(rate);
   playback();
   syncAudio();
-  dirty = true;
+  invalidate();
 }
 $("#run").onclick = togglePlay;
 playback();
@@ -117,14 +125,19 @@ $("#capture").onclick = $("#save").onclick = save;
 let stream: MediaStream | undefined;
 const camera = $<HTMLButtonElement>("#camera");
 let permission = 0;
+let videoCallback: number | undefined;
 function stopCamera() {
   permission++;
+  if (videoCallback !== undefined) {
+    s.video.cancelVideoFrameCallback(videoCallback);
+    videoCallback = undefined;
+  }
   stream?.getTracks().forEach((track) => track.stop());
   stream = undefined;
   s.video.srcObject = null;
   camera.disabled = false;
   camera.textContent = "Enable camera";
-  dirty = true;
+  invalidate();
 }
 camera.onclick = async () => {
   if (stream) {
@@ -150,10 +163,19 @@ camera.onclick = async () => {
     stream.getVideoTracks()[0].onended = stopCamera;
     await s.video.play();
     if (id !== permission) return;
+    s.videoFrame++;
+    if ("requestVideoFrameCallback" in s.video) {
+      const nextFrame = () => {
+        if (id !== permission) return;
+        s.videoFrame++;
+        videoCallback = s.video.requestVideoFrameCallback(nextFrame);
+      };
+      videoCallback = s.video.requestVideoFrameCallback(nextFrame);
+    }
     camera.disabled = false;
     camera.textContent = "Stop camera";
     if (s.paused && !reduced) togglePlay();
-    dirty = true;
+    invalidate();
   } catch {
     if (id === permission) {
       stopCamera();
@@ -175,7 +197,7 @@ planet.onchange = () => {
     ? "Drag to rotate. Tap to return to the solar system."
     : scenes[6][1];
   s.zoom = 1;
-  dirty = true;
+  invalidate();
 };
 const mode = $<HTMLButtonElement>("#mode");
 const options = [
@@ -208,7 +230,7 @@ $("#step").onclick = () => {
   if (!s.paused) togglePlay();
   for (const b of rates) b.setAttribute("aria-pressed", "false");
   stepping = true;
-  dirty = true;
+  invalidate();
 };
 function updateMode() {
   mode.hidden = s.scene >= options.length && s.scene !== 8;
@@ -218,7 +240,7 @@ function updateMode() {
 mode.onclick = () => {
   s.mode = !s.mode;
   updateMode();
-  dirty = true;
+  invalidate();
 };
 
 const presets = scenes.map(() => [0.5, 0.5, 0.5]);
@@ -237,7 +259,7 @@ function controls() {
       input.oninput = () => {
         output.value = input.value;
         s.knobs[i] = +input.value / 100;
-        dirty = true;
+        invalidate();
       };
       label.append(name, output, input);
       return label;
@@ -261,7 +283,7 @@ function reset() {
   planet.value = "0";
   s.planet = 0;
   if (s.scene === 6) $("#hint").textContent = scenes[6][1];
-  dirty = true;
+  invalidate();
   syncAudio();
 }
 $("#reset").onclick = () => {
@@ -420,11 +442,11 @@ const distance = () => {
 };
 const zoom = (v: number) => {
   s.zoom = Math.max(0.55, Math.min(2.4, s.zoom * v));
-  dirty = true;
+  invalidate();
 };
 function point(e: PointerEvent) {
   s.mouse = [e.clientX / innerWidth, 1 - e.clientY / innerHeight];
-  dirty = true;
+  invalidate();
   if (s.scene === 2 && soundOn) audio?.tune(s.scene, s.mouse[0], s.mouse[1]);
 }
 let tap: number[] | undefined;
@@ -510,7 +532,7 @@ canvas.onpointerup = (e) => {
 canvas.onlostpointercapture = (e) => {
   touches.delete(e.pointerId);
   s.down = !!touches.size;
-  dirty = true;
+  invalidate();
 };
 canvas.onwheel = (e) => {
   if (!e.ctrlKey && s.scene !== 5) {
@@ -518,20 +540,17 @@ canvas.onwheel = (e) => {
     zoom(Math.exp(-e.deltaY * 0.001));
   }
 };
-window.onresize = () => (dirty = true);
+window.onresize = invalidate;
 canvas.addEventListener("dblclick", () => {
   s.zoom = 1;
   velocityX = velocityY = 0;
   s.drag = [0, 0];
-  dirty = true;
+  invalidate();
 });
 setupOpening(sound, reduced);
 let previous = performance.now();
 function loop(now: number) {
-  requestAnimationFrame(loop);
-  const elapsed = (now - previous) / 1000;
-  if (lite && elapsed < 0.031) return;
-  previous = now;
+  frame = 0;
   if (
     (opening.open && !opening.returnValue) ||
     !engine ||
@@ -541,6 +560,9 @@ function loop(now: number) {
     (!dirty && s.paused)
   )
     return;
+  const elapsed = (now - previous) / 1000;
+  if (lite && elapsed < 0.031) return wake();
+  previous = now;
   const dt = stepping ? 1 / 60 : s.paused ? 0 : Math.min(0.048, elapsed) * rate;
   stepping = false;
   s.time += dt;
@@ -562,5 +584,10 @@ function loop(now: number) {
         ? audio.amplitude()
         : 0.34 + 0.22 * Math.sin(s.time * 3.5);
   dirty = engine.render(Math.min(elapsed, 0.08), dt);
+  if (!s.paused || dirty) wake();
 }
-requestAnimationFrame(loop);
+document.addEventListener("close", wake, true);
+opening.addEventListener("submit", wake);
+document.addEventListener("visibilitychange", wake);
+window.addEventListener("pageshow", wake);
+wake();

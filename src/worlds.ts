@@ -7,6 +7,13 @@ export function worlds(reduced: boolean, chime: (index: number) => void) {
     document.querySelectorAll<HTMLElement>(".world-item"),
   );
   const count = screen.querySelector<HTMLElement>(".world-count")!;
+  if (!reduced)
+    new IntersectionObserver(([entry]) => {
+      screen.style.setProperty(
+        "--drift",
+        entry.isIntersecting ? "running" : "paused",
+      );
+    }).observe(screen);
   let active = 0;
   function show(index: number) {
     const next = (index + frames.length) % frames.length;

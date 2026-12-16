@@ -25,6 +25,7 @@ export const state = {
   beat: 0,
   paused: false,
   video: document.createElement("video"),
+  videoFrame: 0,
 };
 const quad = `#version 300 es
 out vec2 uv;
@@ -172,8 +173,17 @@ export function createEngine(canvas: HTMLCanvasElement) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, chars);
   texture(3);
   const velocity = texture(4);
+  let uploadedFrame = -1;
   let liquid: ReturnType<typeof fluid> | undefined;
-  let updateGravity = gravity();
+  let updateGravity: ReturnType<typeof gravity> | undefined;
+  main.use();
+  gpu.uniform1i(main.u("video"), 3);
+  gpu.uniform1i(main.u("alphabet"), 2);
+  dye.use();
+  gpu.uniform1i(dye.u("velocity"), 4);
+  final.use();
+  gpu.uniform1i(final.u("oldFrame"), 1);
+  gpu.uniform1i(final.u("bloom"), 5);
   let w = 0,
     h = 0,
     iw = 0,
@@ -181,6 +191,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
   let fresh = true,
     transition = 1,
     quality = lite ? 0.65 : 1,
+    fast = 0,
     slow = 0;
   function resize() {
     const dpr =
@@ -227,13 +238,16 @@ export function createEngine(canvas: HTMLCanvasElement) {
         null,
       );
     }
+    for (const pass of [main, points, dye, final]) {
+      pass.use();
+      gpu.uniform2f(pass.u("res"), w, h);
+    }
     transition = 1;
     fresh = true;
   }
   function use(p: ReturnType<typeof program>) {
     p.use();
     const u = p.u;
-    gpu.uniform2f(u("res"), w, h);
     gpu.uniform2fv(u("mouse"), state.mouse);
     gpu.uniform2fv(u("drag"), state.drag);
     gpu.uniform3fv(u("knobs"), state.knobs);
@@ -247,15 +261,22 @@ export function createEngine(canvas: HTMLCanvasElement) {
     gpu.uniform1f(u("beat"), state.beat);
     gpu.uniform1i(u("scene"), state.scene);
     gpu.uniform1i(u("planet"), state.planet);
-    gpu.uniform1i(u("field"), 0);
     return u;
   }
   function render(elapsed: number, dt: number) {
     if (elapsed > 0.042 && elapsed < 0.5 && dt > 0) slow++;
     else slow = Math.max(0, slow - 1);
-    if (slow > 18 && quality > 0.61 && transition === 1 && state.scene !== 5) {
+    // Recover detail after a sustained smooth interval. Never resize live ink
+    // buffers during a stroke or interrupt the transition between scenes.
+    const ceiling = lite ? 0.65 : 1;
+    const stable = transition === 1 && state.scene !== 5 && !state.down;
+    fast = stable && dt > 0 && elapsed < (lite ? 0.037 : 0.02) ? fast + 1 : 0;
+    if (slow > 18 && quality > 0.61 && stable) {
       quality *= 0.8;
       slow = 0;
+    } else if (quality < ceiling && fast >= 240) {
+      quality = Math.min(ceiling, quality / 0.8);
+      fast = 0;
     }
     resize();
     const n = state.scene;
@@ -274,23 +295,35 @@ export function createEngine(canvas: HTMLCanvasElement) {
       );
       gpu.activeTexture(gpu.TEXTURE4);
       gpu.bindTexture(gpu.TEXTURE_2D, velocity);
-      gpu.texImage2D(
-        gpu.TEXTURE_2D,
-        0,
-        gpu.RGBA,
-        liquid.w,
-        liquid.h,
-        0,
-        gpu.RGBA,
-        gpu.UNSIGNED_BYTE,
-        pixels,
-      );
+      if (fresh)
+        gpu.texImage2D(
+          gpu.TEXTURE_2D,
+          0,
+          gpu.RGBA,
+          liquid.w,
+          liquid.h,
+          0,
+          gpu.RGBA,
+          gpu.UNSIGNED_BYTE,
+          pixels,
+        );
+      else
+        gpu.texSubImage2D(
+          gpu.TEXTURE_2D,
+          0,
+          0,
+          0,
+          liquid.w,
+          liquid.h,
+          gpu.RGBA,
+          gpu.UNSIGNED_BYTE,
+          pixels,
+        );
       gpu.activeTexture(gpu.TEXTURE0);
       gpu.bindFramebuffer(gpu.FRAMEBUFFER, write.fbo);
       gpu.viewport(0, 0, iw, ih);
       gpu.bindTexture(gpu.TEXTURE_2D, read.tex);
       const u = use(dye);
-      gpu.uniform1i(u("velocity"), 4);
       gpu.uniform1f(u("dt"), dt);
       gpu.uniform1i(u("fresh"), +fresh);
       gpu.uniform2fv(u("motion"), motion);
@@ -298,7 +331,8 @@ export function createEngine(canvas: HTMLCanvasElement) {
       [read, write] = [write, read];
       fresh = false;
     }
-    state.previousStroke = [...state.mouse];
+    state.previousStroke[0] = state.mouse[0];
+    state.previousStroke[1] = state.mouse[1];
     gpu.viewport(0, 0, w, h);
     gpu.bindFramebuffer(gpu.FRAMEBUFFER, image.fbo);
     gpu.bindTexture(gpu.TEXTURE_2D, read.tex);
@@ -306,7 +340,13 @@ export function createEngine(canvas: HTMLCanvasElement) {
     if (n === 6) gpu.uniform4fv(u("orbits[0]"), orbits(state.phase));
     const camera =
       n === 7 && !!state.video.srcObject && state.video.readyState >= 2;
-    if (camera) {
+    // A 30 Hz camera can feed a 60 or 120 Hz display.
+    if (
+      camera &&
+      (!("requestVideoFrameCallback" in state.video) ||
+        uploadedFrame !== state.videoFrame)
+    ) {
+      uploadedFrame = state.videoFrame;
       gpu.activeTexture(gpu.TEXTURE3);
       gpu.texImage2D(
         gpu.TEXTURE_2D,
@@ -317,13 +357,12 @@ export function createEngine(canvas: HTMLCanvasElement) {
         state.video,
       );
     }
-    gpu.uniform1i(u("video"), 3);
     gpu.uniform1i(u("live"), +camera);
-    gpu.uniform1i(u("alphabet"), 2);
     gpu.drawArrays(gpu.TRIANGLES, 0, 3);
     if ((n >= 1 && n <= 4) || n === 8) {
       use(points);
       if (n === 3) {
+        updateGravity ??= gravity();
         gpu.enableVertexAttribArray(0);
         gpu.bufferSubData(gpu.ARRAY_BUFFER, 0, updateGravity(dt, w, h));
       }
@@ -361,10 +400,10 @@ export function createEngine(canvas: HTMLCanvasElement) {
     gpu.bindTexture(gpu.TEXTURE_2D, last.tex);
     gpu.activeTexture(gpu.TEXTURE0);
     gpu.bindTexture(gpu.TEXTURE_2D, image.tex);
-    const post = use(final);
+    final.use();
+    const post = final.u;
+    gpu.uniform1i(post("scene"), n);
     transition = Math.min(1, transition + elapsed * 1.02);
-    gpu.uniform1i(post("oldFrame"), 1);
-    gpu.uniform1i(post("bloom"), 5);
     gpu.uniform1f(
       post("transition"),
       transition * transition * (3 - 2 * transition),
@@ -393,7 +432,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
         );
         transition = 0;
       }
-      if (state.scene === 3) updateGravity = gravity();
+      updateGravity = undefined;
       fresh = true;
     },
   };

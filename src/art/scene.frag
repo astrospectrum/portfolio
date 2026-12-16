@@ -26,6 +26,7 @@ float dust(vec2 p,float scale){
  vec2 q=p*scale;
  vec2 i=floor(q);
  float seed=hash(i);
+ if(seed<=.7)return 0.;
  vec2 pos=.5+.34*sin(vec2(42.,19.)*seed+clock*.42);
  return glow(fract(q)-pos,.027+.034*seed)*smoothstep(.7,1.,seed)*(.6+.4*sin(clock+seed*188.));
 }
@@ -38,7 +39,8 @@ vec2 eddy(vec2 p,vec2 origin,float radius,float speed){
 vec3 dusk(sampler2D art,vec2 p){
  float ridge=.305-.094*exp(-pow(abs(p.x-.34)*6.,2.))+.043*sin(p.x*11.);
  float sky=1.-smoothstep(ridge-.066,ridge,p.y);
- vec2 flow=eddy(p,vec2(.446,.15),.119,.84)+eddy(p,vec2(.56,.20),.078,-1.08)
+ vec2 flow=vec2(0.);
+ if(sky>0.) flow=eddy(p,vec2(.446,.15),.119,.84)+eddy(p,vec2(.56,.20),.078,-1.08)
  +eddy(p,vec2(.09,.2),.066,-1.15)+eddy(p,vec2(.805,.148),.15,.58);
  float moon=length(plane(p-vec2(.805,.148)));
  vec3 c=texture(art,p+sky*flow*smoothstep(.073,.102,moon)).rgb;
@@ -49,6 +51,7 @@ vec3 dusk(sampler2D art,vec2 p){
 }
 // Moving groups of ink strokes. Each bird has a different wing phase.
 float flock(vec2 p,float y){
+ if(p.y<y-.06 || p.y>y+.11)return 0.;
  float birds=0.;
  for(int i=0;i<6;i++){
    float n=float(i);
@@ -71,6 +74,7 @@ vec3 lake(sampler2D art,vec2 p,vec2 tap){
  float water=smoothstep(.48,.56,p.y)*(1.-smoothstep(.76,.87,p.x+.09*p.y));
  // Preserve the wooden pier and break up its reflection.
  water*=smoothstep(.014,.034,abs(p.y-.677));
+ if(water<=0.)return texture(art,p).rgb;
  vec2 d=plane(p-tap);
  float r=length(d);
  float ripple=sin(158.*(r-age*.13))*exp(-age*1.4)*exp(-abs(r-age*.16)*19.);
@@ -96,7 +100,7 @@ vec3 city(sampler2D art,vec2 p){
 vec3 mist(sampler2D art,vec2 p){
  vec3 c=texture(art,p).rgb;
  float haze=cloud(p*vec2(5.,18.)+vec2(clock*.058,1.));
- float fog=cloud(p*vec2(7.,31.)-vec2(clock*.099,1.));
+ float fog=p.y<=.78?0.:cloud(p*vec2(7.,31.)-vec2(clock*.099,1.));
  float bank=glow(vec2(0.,p.y-.494+.139*(haze-.5)),.15);
  float trees=smoothstep(.21,.57,c.g);
  c=mix(c,vec3(.995,.936,.84),bank*trees*smoothstep(.13,.8,haze)*.68);
@@ -119,16 +123,19 @@ vec3 light(int id){
  return vec3(.83,.82,.73);
 }
 void main(){
- vec3 c=paint(first,scene,terrainA,cropA);
+ vec3 c=vec3(0.);
+ float rim=0.;
  float reveal=0.;
  if(blend>0.){
    vec2 q=uv*vec2(ratio,1.);
    float grain=cloud(q*vec2(6.,14.))+.11*noise(q*vec2(42.,248.));
    float edge=uv.y+blend*1.8-1.4+.34*(grain-.55);
    reveal=smoothstep(-.19,.19,edge);
-   vec3 b=paint(second,scene+1,terrainB,cropB);
-   c=mix(c,b,reveal)+vec3(.13,.085,.032)*exp(-abs(edge)*15.);
+   rim=exp(-abs(edge)*15.);
  }
+ if(reveal<1.) c=paint(first,scene,terrainA,cropA);
+ if(reveal>0.) c=mix(c,paint(second,scene+1,terrainB,cropB),reveal);
+ c+=vec3(.13,.085,.032)*rim;
  // Composite one figure over both exposures to keep the stride unbroken.
  vec2 d=(uv-foot)*vec2(ratio,1.)/stature;
  float lakeWeight=scene==2?1.-reveal:scene==1?reveal:0.;

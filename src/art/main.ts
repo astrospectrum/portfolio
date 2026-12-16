@@ -16,9 +16,8 @@ let active = -1,
   paused = false;
 const frames = paintings.map((work, i) => {
   const img = new Image();
-  img.src = "/art/" + work.id + ".webp";
   img.alt = "";
-  img.hidden = i !== 0;
+  img.hidden = true;
   wall.append(img);
   const section = document.createElement("section");
   section.id = work.id;
@@ -45,6 +44,14 @@ const frames = paintings.map((work, i) => {
   get("nav").append(button);
   return { img, button, section, caption };
 });
+function stillImage(i: number) {
+  const image = frames[i].img;
+  if (!image.hasAttribute("src")) {
+    image.onload = schedule;
+    image.src = "/art/" + paintings[i].id + ".webp";
+  }
+  return image;
+}
 function go(i: number) {
   frames[i]?.section.scrollIntoView({
     behavior: minimal() ? "instant" : "smooth",
@@ -56,17 +63,15 @@ let draw: ReturnType<typeof renderer>,
   frame = 0,
   last = 0;
 function schedule() {
-  if (!frame && !document.hidden && !document.querySelector("dialog[open]"))
-    frame = requestAnimationFrame(render);
+  if (!frame && !document.hidden) frame = requestAnimationFrame(render);
 }
 function render(now: number) {
   frame = 0;
   if (document.hidden || document.querySelector("dialog[open]")) return;
+  const height = frames[0].section.getBoundingClientRect().height;
   if (
     now - last <
-      (Math.abs(scrollY - previousPosition * frames[0].section.offsetHeight) > 1
-        ? 14
-        : 30) &&
+      (Math.abs(scrollY - previousPosition * height) > 1 ? 14 : 30) &&
     draw &&
     !minimal() &&
     !paused
@@ -74,7 +79,6 @@ function render(now: number) {
     schedule();
     return;
   }
-  const height = frames[0].section.getBoundingClientRect().height;
   const target = Math.max(0, Math.min(frames.length, scrollY / height));
   // Ease wheel ticks and touch flings without intercepting native scrolling.
   const still = minimal() || paused || !draw;
@@ -91,10 +95,20 @@ function render(now: number) {
       ? 0
       : Math.min(1, Math.max(0, (local - 0.42) / 0.58));
   const index = base + Number(mix >= 0.5);
+  // Keep the previous frame visible until the replacement still is ready.
+  if (still) {
+    const image = stillImage(index);
+    if (image.complete && image.naturalWidth && image.hidden) {
+      for (const { img } of frames) img.hidden = img !== image;
+      canvas.hidden = true;
+    }
+  } else if (canvas.hidden) {
+    canvas.hidden = false;
+    for (const { img } of frames) img.hidden = true;
+  }
   if (active !== index) {
     const work = paintings[index];
-    frames.forEach(({ img, button }, i) => {
-      img.hidden = i !== index;
+    frames.forEach(({ button }, i) => {
       if (i === index) button.setAttribute("aria-current", "location");
       else button.removeAttribute("aria-current");
     });
@@ -105,7 +119,6 @@ function render(now: number) {
     get("#notes h3").textContent = work.title + " · " + work.style;
     get("#note").textContent = work.note;
   }
-  if (canvas.hidden !== still) canvas.hidden = still;
   if (motion.hidden !== (minimal() || !draw))
     motion.hidden = minimal() || !draw;
   if (previousPosition !== pos || previousStill !== still) {
@@ -204,7 +217,7 @@ get("#next").onclick = () => {
 get("#about").onclick = () => notes.showModal();
 get("#expand").onclick = () => {
   const img = get<HTMLImageElement>("#print img");
-  img.src = frames[active].img.src;
+  img.src = stillImage(active).src;
   img.alt = paintings[active].alt;
   print.showModal();
 };

@@ -38,8 +38,10 @@ export function posters(list: HTMLOListElement) {
   function describeFeature(row: HTMLElement) {
     const data = info[row.dataset.poster!];
     if (!data) return;
-    row.querySelector(".feature-meta")!.textContent =
-      [data.year, ...data.genres].join("  ·  ");
+    row.querySelector(".feature-meta")!.textContent = [
+      data.year,
+      ...data.genres,
+    ].join("  ·  ");
     row.querySelector(".feature-copy")!.textContent = data.description;
   }
   loadDetails().then((details) => {
@@ -119,6 +121,8 @@ export function posters(list: HTMLOListElement) {
     if (!cache.has(title)) {
       const img = new Image();
       img.src = source(title);
+      // Keep only a few screens of detached hover previews alive.
+      if (cache.size >= 32) cache.delete(cache.keys().next().value!);
       cache.set(title, img);
     }
     return cache.get(title)!;
@@ -166,7 +170,12 @@ export function posters(list: HTMLOListElement) {
       for (const entry of changes)
         if (entry.isIntersecting) {
           const title = (entry.target as HTMLElement).dataset.poster;
-          if (title) load(title);
+          if (
+            title &&
+            innerWidth >= 700 &&
+            matchMedia("(any-hover: hover)").matches
+          )
+            load(title);
           nearby.unobserve(entry.target);
         }
     },
@@ -376,6 +385,7 @@ export function posters(list: HTMLOListElement) {
         const art = new Image();
         art.alt = "";
         art.className = "feature-scene";
+        art.decoding = "async";
         art.loading = i ? "lazy" : "eager";
         art.onerror = () => {
           art.onerror = null;

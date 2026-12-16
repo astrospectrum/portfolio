@@ -31,15 +31,19 @@ vec3 landscape(vec2 uv,float grain){
   float radius=length(delta);
   float lens=1.-smoothstep(0.,.245,radius);
   p-=delta*lens*.075;
-  // Travelling refraction front between the two exposures.
-  float wave=sin(p.y*7.+time)*.036+sin(p.y*21.-time)*.009;
-  float d=mix(uv.x,1.-uv.x,frame.w)+wave-mix(-.28,1.28,frame.z);
-  float edge=1.-smoothstep(0.,.225,abs(d));
-  vec2 bend=vec2(edge*edge*.135,edge*wave);
-  vec3 a=photo(previousFrame,p+bend,frame.x);
-  vec3 b=photo(nextFrame,p-bend,frame.y);
-  vec3 c=mix(b,a,smoothstep(-.11,.11,d));
-  c+=amber*(.26*edge*edge+.65*exp(-abs(d)*100.));
+  vec3 c;
+  if(frame.z>=1.) c=photo(nextFrame,p,frame.y);
+  else {
+    // Travelling refraction front between the two exposures.
+    float wave=sin(p.y*7.+time)*.036+sin(p.y*21.-time)*.009;
+    float d=mix(uv.x,1.-uv.x,frame.w)+wave-mix(-.28,1.28,frame.z);
+    float edge=1.-smoothstep(0.,.225,abs(d));
+    vec2 bend=vec2(edge*edge*.135,edge*wave);
+    vec3 a=photo(previousFrame,p+bend,frame.x);
+    vec3 b=photo(nextFrame,p-bend,frame.y);
+    c=mix(b,a,smoothstep(-.11,.11,d));
+    c+=amber*(.26*edge*edge+.65*exp(-abs(d)*100.));
+  }
   float fire=max(0.,c.r-c.g);
   c+=fire*vec3(.13,.12,.045)*(.6+.4*sin(time*1.65+p.y*4.));
   float mist=sin(uv.x*5.+time*.24)*.035+grain*.038;

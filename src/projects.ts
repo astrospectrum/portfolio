@@ -179,18 +179,25 @@ stage.addEventListener(
   true,
 );
 if (!reduced) {
+  let frame = 0;
+  let x = 0,
+    y = 0;
+  function tilt() {
+    frame = 0;
+    exhibit.style.setProperty("--tilt", (x / innerWidth - 0.5) * 10 + "deg");
+    exhibit.style.setProperty("--lift", (y / innerHeight - 0.5) * -9 + "deg");
+  }
   stage.onpointermove = (e) => {
     if (e.pointerType !== "mouse") return;
-    exhibit.style.setProperty(
-      "--tilt",
-      (e.clientX / innerWidth - 0.5) * 10 + "deg",
-    );
-    exhibit.style.setProperty(
-      "--lift",
-      (e.clientY / innerHeight - 0.5) * -9 + "deg",
-    );
+    x = e.clientX;
+    y = e.clientY;
+    if (!frame) frame = requestAnimationFrame(tilt);
   };
-  stage.onpointerleave = () => exhibit.removeAttribute("style");
+  stage.onpointerleave = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    exhibit.removeAttribute("style");
+  };
 }
 get(".preview-action").onclick = exhibit.onclick = () =>
   preview(studies[current]);

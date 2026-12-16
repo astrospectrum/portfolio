@@ -63,13 +63,17 @@ export function nightSky(reduced: boolean) {
     }
     draw(performance.now());
   }
+  const glow = document.createElement("canvas");
+  glow.width = glow.height = 128;
+  const brush = glow.getContext("2d")!;
+  const halo = brush.createRadialGradient(64, 64, 0, 64, 64, 64);
+  halo.addColorStop(0, "#fff6d8");
+  halo.addColorStop(0.16, "#afd5ff8a");
+  halo.addColorStop(1, "#77afff00");
+  brush.fillStyle = halo;
+  brush.fillRect(0, 0, 128, 128);
   function sparkle(x: number, y: number, r: number) {
-    const halo = c.createRadialGradient(x, y, 0, x, y, r * 8);
-    halo.addColorStop(0, "#fff6d8");
-    halo.addColorStop(0.16, "#afd5ff8a");
-    halo.addColorStop(1, "#77afff00");
-    c.fillStyle = halo;
-    c.fillRect(x - r * 8, y - r * 8, r * 16, r * 16);
+    c.drawImage(glow, x - r * 8, y - r * 8, r * 16, r * 16);
     c.fillStyle = "white";
     c.fillRect(x - 0.45, y - r * 3, 0.9, r * 6);
     c.fillRect(x - r * 3, y - 0.45, r * 6, 0.9);

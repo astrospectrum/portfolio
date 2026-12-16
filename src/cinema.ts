@@ -78,6 +78,7 @@ export async function cinema(
   for (const dialog of [opening, menu])
     dialog?.addEventListener("close", wake, { signal: events.signal });
   opening?.addEventListener("submit", wake, { signal: events.signal });
+  let inkOnly = false;
   let lastSky = -Infinity,
     skyTop = Infinity;
   function render(now: number) {
@@ -105,6 +106,10 @@ export async function cinema(
     }
     const homeHeight = home.offsetHeight;
     const dawn = about.getBoundingClientRect().top;
+    // The ink between the hero and the paper horizon is time independent.
+    const ink = scrollY >= homeHeight && dawn >= h * 1.14;
+    if (ink && inkOnly && !resized) return;
+    inkOnly = ink;
     const dusk = footer.getBoundingClientRect().top;
     const skyHeight = footer.offsetHeight;
     if (scrollY < homeHeight) wake();

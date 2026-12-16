@@ -392,8 +392,12 @@ export function lens(reduced: boolean) {
   // Keep the distance per photo constant as a mobile browser hides its toolbar.
   track.style.height = "calc(100dvh + " + length + "svh)";
   let entering = true;
+  let offscreen = 0;
   function update() {
     const rect = track.getBoundingClientRect();
+    const side = rect.top >= innerHeight ? -1 : rect.bottom <= 0 ? 1 : 0;
+    if (side && side === offscreen) return;
+    offscreen = side;
     const h = stage.offsetHeight;
     const position = Math.min(
       1,

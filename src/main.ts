@@ -208,19 +208,22 @@ if (!reduced) {
   const rail = $(".rail");
 
   const ease = (x: number) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
+  const about = $("#about");
+  const title = about.querySelector("h2")!;
+  let lastExit = -1;
   function compose() {
     const h = innerHeight;
     const exit = Math.min(1, scrollY / home.offsetHeight);
-    intro.style.translate = "0 " + exit * 12 + "vh";
-    intro.inert = exit >= 1 / 1.4;
-    rail.inert = exit >= 0.5;
-    intro.style.opacity = String(1 - ease(exit * 1.4));
-    rail.style.opacity = String(1 - ease(exit * 2));
-    for (const chapter of chapters) {
-      if (chapter.id !== "about") continue;
-      const bounds = chapter.getBoundingClientRect();
-      if (bounds.top > h || bounds.bottom < 0) continue;
-      const title = chapter.querySelector("h2")!;
+    const bounds = about.getBoundingClientRect();
+    if (exit !== lastExit) {
+      lastExit = exit;
+      intro.style.translate = "0 " + exit * 12 + "vh";
+      intro.inert = exit >= 1 / 1.4;
+      rail.inert = exit >= 0.5;
+      intro.style.opacity = String(1 - ease(exit * 1.4));
+      rail.style.opacity = String(1 - ease(exit * 2));
+    }
+    if (bounds.top <= h && bounds.bottom >= 0) {
       const p = ease(
         (h - bounds.top) /
           Math.min(h * 0.62, Math.max(220, bounds.height * 0.72)),
@@ -341,7 +344,10 @@ $("#copy-phone").onclick = async () => {
     status.textContent = number;
   }
   clearTimeout(copied);
-  copied = window.setTimeout(() => (status.textContent = "Copy phone number"), 3200);
+  copied = window.setTimeout(
+    () => (status.textContent = "Copy phone number"),
+    3200,
+  );
 };
 const images = plates.map((p) => p.querySelector("img")!);
 lens(reduced);

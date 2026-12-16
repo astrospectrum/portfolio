@@ -246,6 +246,7 @@
   .world-screen .current > img,
   .world-screen .current > .filmwall {
     animation: world-drift 14s ease-in-out infinite alternate;
+    animation-play-state: var(--drift, paused);
   }
   @keyframes world-drift {
     from {

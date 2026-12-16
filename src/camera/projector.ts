@@ -35,7 +35,10 @@ export function projector(
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     return texture;
   });
+  const bound = [-1, -1];
   const bind = (unit: number, index: number) => {
+    if (bound[unit] === index) return;
+    bound[unit] = index;
     const img = images[index];
     const [x, y] = photos[index].focus;
     gl.activeTexture(gl.TEXTURE0 + unit);
@@ -62,12 +65,10 @@ export function projector(
     fy: 0.5,
   };
   const draw = () => {
-    gl.viewport(0, 0, canvas.width, canvas.height);
     bind(0, state.from);
     bind(1, state.to);
     gl.uniform1f(u("phase"), state.phase);
     gl.uniform1f(u("direction"), state.direction);
-    gl.uniform1f(u("aspect"), canvas.width / canvas.height);
     gl.uniform2f(u("pointer"), state.x, state.y);
     gl.uniform2f(u("focusPoint"), state.fx, state.fy);
     gl.uniform1f(u("defocus"), Math.max(state.blur, state.entry));
@@ -91,8 +92,11 @@ export function projector(
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = canvas;
     const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(2400000 / (w * h)));
+    if (!w || !h) return;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(u("aspect"), canvas.width / canvas.height);
     draw();
   });
   resize.observe(canvas);

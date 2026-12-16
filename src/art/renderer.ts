@@ -1,4 +1,4 @@
-import { traveler, ground, bodyHeight } from "./traveler";
+import { spriteSize, traveler, ground, bodyHeight } from "./traveler";
 import { program } from "../webgl";
 import shader from "./scene.frag?raw";
 
@@ -43,6 +43,8 @@ export function renderer(
   for (const edge of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
     gl.texParameteri(gl.TEXTURE_2D, edge, gl.CLAMP_TO_EDGE);
   gl.uniform1i(u("walker"), 2);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, spriteSize, spriteSize);
+  let boundScene = -1;
   let tap = -20;
   document.addEventListener("pointerdown", (e) => {
     if ((e.target as Element).closest("button,dialog,a")) return;
@@ -64,14 +66,18 @@ export function renderer(
       canvas.height = height;
       gl.viewport(0, 0, width, height);
     }
-    for (let i = 0; i < 2; i++) {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(
-        gl.TEXTURE_2D,
-        textures[Math.min(textures.length - 1, index + i)],
-      );
+    if (index !== boundScene) {
+      for (let i = 0; i < 2; i++) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(
+          gl.TEXTURE_2D,
+          textures[Math.min(textures.length - 1, index + i)],
+        );
+      }
+      gl.uniform1i(u("scene"), index);
+      gl.activeTexture(gl.TEXTURE2);
+      boundScene = index;
     }
-    gl.uniform1i(u("scene"), index);
     gl.uniform1f(u("blend"), mix);
     const position = index + travel;
     const a = ground(index, travel);
@@ -105,11 +111,11 @@ export function renderer(
     gl.uniform2f(u("cropB"), wb, wb / aspect);
     gl.uniform1f(u("grade"), grade);
     gl.uniform1f(u("stature"), bodyHeight / ch);
-    gl.activeTexture(gl.TEXTURE2);
-    gl.texImage2D(
+    gl.texSubImage2D(
       gl.TEXTURE_2D,
       0,
-      gl.RGBA,
+      0,
+      0,
       gl.RGBA,
       gl.UNSIGNED_BYTE,
       pose(position, grade, now / 1000),

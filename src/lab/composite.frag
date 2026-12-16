@@ -3,16 +3,17 @@ out vec4 pixel;
 uniform sampler2D oldFrame,bloom;
 uniform float transition;
 void main(){
- vec3 c=texture(field,uv).rgb;
- if(transition<1.){
+ vec3 c;
+ if(transition>=1.) c=texture(field,uv).rgb;
+ else {
   vec2 d=uv-.5;
   float r=length(d*vec2(res.x/res.y,1.));
   float front=transition*2.8-.38-r;
   float mask=smoothstep(-.3,.3,front);
   float flash=sin(PI*transition);
   vec2 q=spin(.12*flash)*d*(1.-flash*.24);
-  vec3 next=texture(field,.5+q).rgb;
-  vec3 prev=texture(oldFrame,.5+d*(1.-transition*.5)).rgb;
+  vec3 next=mask<=0.?vec3(0.):texture(field,.5+q).rgb;
+  vec3 prev=mask>=1.?vec3(0.):texture(oldFrame,.5+d*(1.-transition*.5)).rgb;
   c=mix(prev,next,mask)+vec3(1.,.27,.055)*flash*exp(-abs(front)*12.);
  }
  if(scene!=7){

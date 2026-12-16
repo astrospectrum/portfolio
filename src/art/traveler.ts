@@ -51,10 +51,11 @@ export const bodyHeight = height;
 
 // A stride is measured in world distance. The boot stays planted during
 // stance and the knee is solved from two fixed-length segments on each leg.
+export const spriteSize = 288;
 export function traveler() {
   const sprite = document.createElement("canvas");
-  sprite.width = 288;
-  sprite.height = 288;
+  sprite.width = spriteSize;
+  sprite.height = spriteSize;
   const c = sprite.getContext("2d")!;
   c.setTransform(2, 0, 0, 2, 144, 238);
   c.lineJoin = "round";
