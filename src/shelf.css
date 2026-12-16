@@ -349,7 +349,7 @@
   outline: 2px solid var(--orange);
   border-radius: 50%;
 }
-#shelf ol {
+#shelf ol.switching {
   view-transition-name: shelf-results;
 }
 ::view-transition-group(shelf-results) {

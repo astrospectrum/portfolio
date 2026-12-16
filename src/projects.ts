@@ -1,33 +1,202 @@
-const demo = document.querySelector<HTMLDialogElement>("#demo")!;
-const frame = demo.querySelector("section")!;
-const close = demo.querySelector("button")!;
-close.onclick = () => demo.close();
-demo.onclose = () => frame.replaceChildren();
-const examples: Record<string, [string, string, string]> = {
-  photography: [
-    "Preview local gallery",
-    "/photography",
-    "Portfolio gallery · Renessans oromgohi",
-  ],
-  lab: ["Try Event Horizon", "/lab#event-horizon", "The Lab · Event Horizon"],
-  shelf: ["Try the picker", "/shelf#watchlist", "The Shelf · Watchlist"],
-};
-document.querySelectorAll<HTMLElement>("article[data-preview]").forEach((article) => {
-  const [action, path, title] = examples[article.dataset.preview!];
-  const button = document.createElement("button");
-  button.className = "preview-action";
-  const art = article.firstElementChild!;
-  const label = document.createElement("span");
-  label.textContent = action + " ↗";
-  art.replaceWith(button);
-  button.append(art, label);
-  button.onclick = () => {
-    demo.querySelector("strong")!.textContent = title;
-    const iframe = document.createElement("iframe");
-    iframe.title = title;
-    iframe.src = path;
-    frame.replaceChildren(iframe);
-    demo.showModal();
+import { reduced } from "./preferences";
+import { studies } from "./projects/cases";
+import { diagram } from "./projects/flow";
+import { preview } from "./projects/preview";
+
+const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
+  document.querySelector<T>(selector)!;
+const stage = get(".stage"),
+  pitch = get(".pitch"),
+  exhibit = get(".exhibit"),
+  study = get("#study");
+const tabs = Array.from(
+  document.querySelectorAll<HTMLAnchorElement>(".titles a"),
+);
+const covers = Array.from(exhibit.children) as HTMLElement[];
+const refresh = diagram(get(".system"));
+const next = get<HTMLAnchorElement>(".up-next");
+let current = -1;
+function title(element: HTMLElement, [first, last]: string[]) {
+  const italic = document.createElement("i");
+  italic.textContent = last;
+  element.replaceChildren(first, italic);
+}
+function select(index: number) {
+  if (current === index) return;
+  const initial = current === -1;
+  const dir = (current + 1) % studies.length === index ? 1 : -1;
+  if (!initial && !reduced && scrollY < innerHeight) {
+    const old = covers[current].cloneNode(true) as HTMLElement;
+    exhibit.querySelector(".departing")?.remove();
+    old.classList.add("departing");
+    exhibit.append(old);
+    old.animate(
+      [
+        {},
+        {
+          opacity: 0,
+          scale: 0.85,
+          translate: -dir * 20 + "% -6%",
+          rotate: -dir * 8 + "deg",
+        },
+      ],
+      {
+        duration: 360,
+        easing: "cubic-bezier(.4,0,.25,1)",
+        fill: "forwards",
+      },
+    ).onfinish = () => old.remove();
+  }
+  current = index;
+  const data = studies[index],
+    following = studies[(index + 1) % studies.length];
+  stage.dataset.project = data.id;
+  study.style.setProperty("--accent", data.accent);
+  get(".backdrop").style.backgroundImage = 'url("' + data.cover + '")';
+  tabs.forEach((link, i) => {
+    if (index === i) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+    covers[i].hidden = i !== index;
+  });
+  get(".eyebrow b").textContent = "0" + (index + 1) + " / 04";
+  get(".eyebrow span").textContent = data.category;
+  title(get(".pitch h2"), data.name);
+  get(".pitch p").textContent = data.summary;
+  exhibit.setAttribute("aria-label", "Preview " + data.name.join(""));
+  get(".byline span").textContent = data.name.join("") + " / 0" + (index + 1);
+  get(".byline span:last-child").textContent = data.role;
+  get(".story h2").textContent = data.headline;
+  get(".story p").textContent = data.problem;
+  get(".story p+p").textContent = data.decision;
+  const link = get<HTMLAnchorElement>(".visit");
+  link.href = data.url;
+  link.target = data.url.startsWith("/") ? "_self" : "_blank";
+  link.rel = "noopener";
+  link.textContent = data.visit + " ↗";
+  get(".review-demo").hidden = data.id !== "astrospectrum";
+  get(".code").hidden = !data.url.startsWith("/");
+  get(".stack div").replaceChildren(
+    ...data.stack.map((name) => {
+      const el = document.createElement("span");
+      el.textContent = name;
+      return el;
+    }),
+  );
+  refresh(data);
+  next.href = "#" + following.id;
+  title(get(".next-name"), following.name);
+  next.style.setProperty("--next", 'url("' + following.cover + '")');
+  if (reduced) return;
+  const easing = "cubic-bezier(.16,1,.3,1)";
+  const reveal = (el: Element, from: Keyframe, delay = 0, duration = 740) => {
+    el.getAnimations().forEach((a) => a.cancel());
+    el.animate([from, {}], { duration, delay, easing, fill: "backwards" });
+  };
+  reveal(get(".backdrop"), { opacity: 0, scale: 1.18 }, 0, 1050);
+  Array.from(pitch.children).forEach((el, i) =>
+    reveal(
+      el,
+      { opacity: 0, translate: "0 20px", clipPath: "inset(0 0 100% 0)" },
+      i * 48,
+    ),
+  );
+  Array.from(covers[index].children).forEach((el, i) =>
+    reveal(
+      el,
+      {
+        opacity: 0,
+        translate: dir * 18 + "% 14%",
+        rotate: dir * 8 + "deg",
+        scale: 0.88,
+      },
+      i * 65,
+      900,
+    ),
+  );
+  if (!initial)
+    study.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 360 });
+}
+function navigate(index: number) {
+  const target = (index + studies.length) % studies.length;
+  if (target !== current) history.pushState(null, "", "#" + studies[target].id);
+  select(target);
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+function restore() {
+  const index = studies.findIndex((data) => location.hash === "#" + data.id);
+  select(index < 0 ? 0 : index);
+}
+addEventListener("hashchange", restore);
+tabs.forEach((link, index) => {
+  link.onclick = (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(index);
   };
 });
-export {};
+next.onclick = (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(current + 1);
+  get(".pitch h2").focus({ preventScroll: true });
+};
+get(".reel button").onclick = () => navigate(current - 1);
+get(".reel button:last-child").onclick = () => navigate(current + 1);
+stage.onkeydown = (e) => {
+  if (e.altKey || e.metaKey || e.ctrlKey) return;
+  const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+  if (delta) {
+    e.preventDefault();
+    navigate(current + delta);
+    tabs[current].focus({ preventScroll: true });
+  }
+};
+let start: PointerEvent | undefined,
+  swiped = false;
+stage.onpointerdown = (e) => {
+  swiped = false;
+  if (e.isPrimary && e.pointerType !== "mouse") start = e;
+};
+stage.onpointercancel = () => (start = undefined);
+stage.onpointerup = (e) => {
+  if (!start || start.pointerId !== e.pointerId) return;
+  const dx = e.clientX - start.clientX;
+  if (Math.abs(dx) > Math.max(48, 1.6 * Math.abs(e.clientY - start.clientY))) {
+    swiped = true;
+    navigate(current - Math.sign(dx));
+  }
+  start = undefined;
+};
+stage.addEventListener(
+  "click",
+  (e) => {
+    if (swiped && e.detail) {
+      e.preventDefault();
+      e.stopPropagation();
+      swiped = false;
+    }
+  },
+  true,
+);
+if (!reduced) {
+  stage.onpointermove = (e) => {
+    if (e.pointerType !== "mouse") return;
+    exhibit.style.setProperty(
+      "--tilt",
+      (e.clientX / innerWidth - 0.5) * 10 + "deg",
+    );
+    exhibit.style.setProperty(
+      "--lift",
+      (e.clientY / innerHeight - 0.5) * -9 + "deg",
+    );
+  };
+  stage.onpointerleave = () => exhibit.removeAttribute("style");
+}
+get(".preview-action").onclick = exhibit.onclick = () =>
+  preview(studies[current]);
+get<HTMLAnchorElement>(".cta a").onclick = (e) => {
+  e.preventDefault();
+  study.focus({ preventScroll: true });
+  study.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+};
+restore();

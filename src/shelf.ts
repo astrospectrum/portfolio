@@ -162,7 +162,9 @@ for (const button of views) {
       } catch {}
     };
     if (!reduced && document.startViewTransition) {
-      document.startViewTransition(change);
+      list.classList.add("switching");
+      const transition = document.startViewTransition(change);
+      void transition.finished.finally(() => list.classList.remove("switching"));
     } else change();
   };
 }

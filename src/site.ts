@@ -1,3 +1,4 @@
+import { passages } from "./passages";
 const nativeSound = document.querySelector<HTMLButtonElement>("#sound");
 const key = "portfolio-sound";
 const menu = document.querySelector("#navigation");
@@ -38,6 +39,7 @@ function note(hz = 440) {
     last = performance.now();
   } catch {}
 }
+passages(note);
 const palette = document.createElement("dialog");
 palette.id = "site-search";
 palette.setAttribute("aria-label", "Search the site");

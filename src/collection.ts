@@ -89,7 +89,6 @@ export const collection: Record<string, Entry[]> = {
     ["The Nightmare Before Christmas", 8],
   ],
   Anime: [
-    ["Clannad"],
     ["Code Geass"],
     ["Attack on Titan"],
     ["Paprika"],
@@ -114,7 +113,7 @@ export const collection: Record<string, Entry[]> = {
     ["Wolf Children", 9.3],
     ["Grave of the Fireflies", 9],
     ["Spirited Away", 9],
-    ["The Anthem of the Heart", 2],
+    ["The Anthem of the Heart", 7],
     ["Hello World", 8.5],
     ["The Wind Rises", 9.6],
     ["Maquia: When the Promised Flower Blooms", 8.7],
@@ -141,7 +140,7 @@ export const collection: Record<string, Entry[]> = {
     ["Minecraft", 9.9],
     ["Among Us", 9.8],
     ["Resident Evil Requiem", 9, "RE:R"],
-    ["Wuthering Waves", 7, "WuWa"],
+    ["Wuthering Waves", 9.6, "WuWa"],
   ],
 };
 

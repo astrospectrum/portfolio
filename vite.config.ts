@@ -192,15 +192,40 @@ export default defineConfig({
             "</head>",
             `<script type="module" src="/src/site.ts"></script>
             <link rel="stylesheet" href="/src/global.css">
+            <style>@view-transition { navigation: auto; }</style>
           <script>
             const root=document.documentElement;
             try{root.classList.toggle("lite",localStorage.getItem("portfolio-lite")==="on")}catch{}
-            if (!root.classList.contains("lite")) {
-              const transitions = document.createElement("style");
-              transitions.media = "(prefers-reduced-motion: no-preference)";
-              transitions.textContent = "@view-transition { navigation: auto; }";
-              document.head.append(transitions);
+            // Keep the browser opt-in consistent across pages even when the
+            // visitor changes Lite mode or motion settings during navigation.
+            const skipMotion = () => window !== top || root.classList.contains("lite") ||
+              matchMedia("(prefers-reduced-motion: reduce)").matches;
+            function skip(transition) {
+              transition.ready.catch(() => {});
+              transition.skipTransition();
             }
+            addEventListener("pageswap", ({viewTransition}) => {
+              if (viewTransition && skipMotion()) skip(viewTransition);
+            });
+            // pagereveal can precede deferred module evaluation. Give the
+            // live canvas its own layer before the browser takes snapshots.
+            addEventListener("pagereveal", ({viewTransition: transition}) => {
+              if (!transition) return;
+              if (skipMotion()) return skip(transition);
+              const layer = document.createElement("canvas");
+              layer.id = "passage";
+              layer.setAttribute("aria-hidden", "true");
+              root.classList.add("arriving");
+              (document.body || root).append(layer);
+              transition.finished.finally(() => {
+                layer.remove();
+                if (!document.getElementById("passage")) root.classList.remove("arriving");
+              });
+              transition.ready.then(() => {
+                layer.dataset.start = performance.now();
+                dispatchEvent(new Event("passage-ready"));
+              }, () => {});
+            });
             root.classList.add("loading");
             addEventListener("DOMContentLoaded",()=>root.classList.remove("loading"),{once:true});
             addEventListener("pageshow",()=>root.classList.remove("loading"));

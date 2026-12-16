@@ -2,113 +2,200 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Projects — Sardor Sunatullayev</title>
     <meta
       name="description"
-      content="Explore AstroSpectrum, Astro Meet, The Lab and The Shelf."
+      content="Four interactive engineering case studies by Sardor Sunatullayev. Explore AstroSpectrum, Astro Meet, The Lab and The Shelf."
     />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/work.css" />
+    <link rel="stylesheet" href="/src/projects/style.css" />
   </head>
-  <body class="work">
+  <body class="projects">
     <header>
       <a class="brand" href="/"
-        ><img src="/mark.svg" alt="" />Sardor Sunatullayev</a
-      ><a href="/#about">← Portfolio</a>
+        ><img src="/mark.svg" alt="" /><span>Sardor Sunatullayev</span></a
+      >
+      <h1>Selected <i>work</i></h1>
+      <a href="/#about">← Portfolio</a>
     </header>
     <main>
-      <h1>Projects</h1>
-      <article data-preview="photography">
-        <img
-          src="/previews/photography.webp"
-          alt="Preview of the local photography gallery"
-        />
-        <div>
-          <h2>AstroSpectrum</h2>
-          <p>
-            I built AstroSpectrum to share photographs. Each photo can tell you
-            where I took it, which camera I used and how I set up the shot.
-          </p>
-          <p>
-            I wanted people to be able to submit a photo without publishing it
-            immediately. In the submission flow I built, the server saves the
-            file and records its location, camera settings and review status in
-            PostgreSQL. The gallery only shows approved photos.
-          </p>
-          <small>Next.js · TypeScript · Prisma · PostgreSQL</small>
-          <small>The preview opens the five photographs on this portfolio.</small>
-          <a href="https://astrospectrum.uz/photos">Browse the gallery ↗</a>
+      <section
+        class="stage"
+        aria-label="Selected projects"
+        aria-roledescription="carousel"
+      >
+        <div class="backdrop" aria-hidden="true"></div>
+        <div class="showcase">
+          <div class="pitch">
+            <div class="eyebrow micro">
+              <b>01 / 04</b><span>Photography platform</span>
+            </div>
+            <h2 tabindex="-1" aria-live="polite" aria-atomic="true">
+              Astro<i>Spectrum</i>
+            </h2>
+            <p>
+              A home for the photographs I take and the stories behind each
+              exposure.
+            </p>
+            <div class="cta">
+              <a href="#study">Case study <span>↓</span></a>
+              <button class="preview-action" aria-haspopup="dialog">
+                <svg viewBox="0 0 40 40" aria-hidden="true">
+                  <circle
+                    cx="20"
+                    cy="20"
+                    r="19"
+                    fill="none"
+                    stroke="currentColor"
+                  />
+                  <path d="M16 13L27 20L16 27Z" fill="currentColor" /></svg
+                >Preview
+              </button>
+            </div>
+          </div>
+          <button
+            class="exhibit"
+            aria-label="Preview AstroSpectrum"
+            aria-haspopup="dialog"
+          >
+            <span class="prints" aria-hidden="true">
+              <img src="/lens/long-shadows.webp" alt="" />
+              <img src="/lens/blue-hour.webp" alt="" />
+              <img src="/lens/still-water.webp" fetchpriority="high" alt="" />
+            </span>
+            <span class="meeting" hidden aria-hidden="true"
+              ><img src="/previews/astro-meet.webp" alt="" /><b></b><b></b
+              ><b></b
+            ></span>
+            <span class="event" hidden aria-hidden="true"
+              ><img src="/lab/0.webp" alt=""
+            /></span>
+            <span class="posters" hidden aria-hidden="true"
+              ><img src="/posters/interstellar.webp" alt="" /><img
+                src="/posters/tenet.webp"
+                alt="" /><img src="/posters/inception.webp" alt=""
+            /></span>
+          </button>
+        </div>
+        <nav class="reel" aria-label="Choose a project">
+          <div class="titles">
+            <a href="#astrospectrum" aria-current="true"
+              ><img src="/thumbs/still-water.webp" alt="" /><span
+                >AstroSpectrum</span
+              ></a
+            >
+            <a href="#astro-meet"
+              ><img src="/previews/astro-meet.webp" alt="" /><span
+                >Astro Meet</span
+              ></a
+            >
+            <a href="#lab"
+              ><img src="/lab/0.webp" alt="" /><span>The Lab</span></a
+            >
+            <a href="#shelf"
+              ><img src="/posters/inception.webp" alt="" /><span
+                >The Shelf</span
+              ></a
+            >
+          </div>
+          <button aria-label="Previous project">←</button
+          ><button aria-label="Next project">→</button>
+        </nav>
+      </section>
+      <article id="study" tabindex="-1">
+        <div class="byline micro"><span></span><span></span></div>
+        <div class="story">
+          <h2></h2>
+          <div>
+            <p></p>
+            <p></p>
+            <div class="links">
+              <button class="review-demo" aria-haspopup="dialog">
+                Try moderation
+              </button>
+              <a class="visit"></a
+              ><a
+                class="code"
+                href="https://github.com/astrospectrum/portfolio"
+                target="_blank"
+                rel="noopener"
+                >Source code ↗</a
+              >
+            </div>
+          </div>
+        </div>
+        <section class="system" aria-labelledby="diagram-title">
+          <div class="system-head">
+            <div>
+              <span class="micro">Architecture</span>
+              <h3 id="diagram-title"></h3>
+            </div>
+            <button class="run"></button>
+          </div>
+          <div class="flow">
+            <svg aria-hidden="true"></svg>
+            <div class="nodes"></div>
+          </div>
+          <div class="readout">
+            <div aria-live="polite">
+              <strong></strong>
+              <p></p>
+            </div>
+            <button class="branch" aria-pressed="false"></button>
+          </div>
+        </section>
+        <div class="stack">
+          <span class="micro">Built with</span>
+          <div></div>
         </div>
       </article>
-      <article id="astro-meet">
-        <a class="project-cover" href="https://astro-meet.vercel.app/app" target="_blank" rel="noopener">
-          <img src="/previews/astro-meet.webp" loading="lazy" alt="Open Astro Meet" />
-        </a>
-        <div>
-          <h2>Astro Meet</h2>
-          <p>
-            I worked on Astro Meet during my internship at Unicon Soft.
-            It lets small groups make video calls directly in the browser.
-          </p>
-          <p>
-            When you join a room, the server checks your access and helps
-            the browsers connect. WebRTC then sends audio and video directly
-            between participants.
-          </p>
-          <small>Angular · NestJS · WebRTC · Socket.IO</small>
-          <a href="https://astro-meet.vercel.app/app" target="_blank" rel="noopener">Open Astro Meet ↗</a>
-        </div>
-      </article>
-      <article data-preview="lab">
-        <img
-          src="/previews/lab.webp"
-          loading="lazy"
-          alt="The glowing accretion disk in Event Horizon"
-        />
-        <div>
-          <h2>The Lab</h2>
-          <p>
-            Eight experiments you can play with in a browser. Drag across Liquid
-            Light to stir the ink, or turn on sound in Resonant Matter to hear
-            the chord change as you move.
-          </p>
-          <p>
-            In Gravity Well, I run the physics in fixed steps of 1/120 of a
-            second. That keeps the particles on consistent paths even when the
-            display slows down.
-          </p>
-          <small>TypeScript · WebGL 2 · Web Audio</small>
-          <a href="/lab">Try the experiments ↗</a>
-        </div>
-      </article>
-      <article data-preview="shelf">
-        <img loading="lazy" src="/previews/shelf.webp" alt="The Death Note detail page on the Shelf">
-        <div>
-          <h2>The Shelf</h2>
-          <p>
-            I built the Shelf to keep track of what I watch and play. The random
-            picker uses the current search and filters, so I can ask for a film
-            from my watchlist or a game from the full collection.
-          </p>
-          <p>
-            I keep my ratings separate from the descriptions and trailers. If
-            the details API is unavailable, the browser loads a copy of the data
-            bundled with the site. Visitors’ lists and reviews stay in local
-            storage, separate from my published ratings.
-          </p>
-          <small>TypeScript · Vite · Node.js</small>
-          <a href="/shelf">Explore the collection ↗</a>
-          <a href="https://github.com/astrospectrum/portfolio">View code ↗</a>
-        </div>
-      </article>
-      <div class="next">
-        <a href="/credentials">Credentials →</a
-        ><a href="/#contact">Contact ↗</a>
+      <a class="up-next"
+        ><span class="micro">Next case study</span
+        ><span class="next-name"></span><span>↗</span></a
+      >
+      <div class="end">
+        <a href="/credentials">Credentials ↗</a
+        ><a href="/#contact">Get in touch ↗</a>
       </div>
     </main>
-    <dialog id="demo"><div><strong></strong><button aria-label="Close preview">Close ×</button></div><section></section></dialog>
+    <dialog id="demo" aria-labelledby="demo-title">
+      <div class="demo-head">
+        <strong id="demo-title"></strong
+        ><button aria-label="Close preview">Close ×</button>
+      </div>
+      <section></section>
+      <template id="review">
+        <div class="review">
+          <div>
+            <span class="micro">Interactive prototype · Local only</span>
+            <h2>Image moderation</h2>
+            <p>
+              Run a simulated Sightengine check on a sample photo. Results are
+              preset for this demo. No images are sent to Sightengine or published.
+            </p>
+          </div>
+          <div class="review-items"></div>
+          <p class="review-results" role="status"></p>
+        </div>
+      </template>
+      <template id="room">
+        <div class="sim">
+          <span class="micro">Local simulation · No camera or microphone</span>
+          <div class="participants">
+            <div><b>S</b><span>You</span></div>
+            <div><b>G</b><span>Guest</span></div>
+          </div>
+          <p role="status"></p>
+          <div class="sim-actions">
+            <button class="join">Join room</button
+            ><button class="mic" aria-pressed="false" disabled>Mute</button
+            ><button class="peer" disabled>Add guest</button>
+          </div>
+        </div>
+      </template>
+    </dialog>
     <script type="module" src="/src/projects.ts"></script>
   </body>
 </html>

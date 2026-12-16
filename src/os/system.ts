@@ -21,7 +21,7 @@ export const projects = [
     title: "AstroSpectrum",
     url: "https://astrospectrum.uz/",
     image: "photography",
-    text: "A place to share photography, with camera metadata, locations and a review queue.",
+    text: "A place to share photography, with camera metadata, locations and automated moderation by Sightengine.",
   },
   {
     title: "Astro Meet",
