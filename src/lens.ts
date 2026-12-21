@@ -1,3 +1,4 @@
+import { shotAnalyzer } from "./shot";
 import gsap from "gsap";
 import { projector } from "./camera/projector";
 import { cameraAudio } from "./camera/audio";
@@ -73,13 +74,18 @@ export function lens(reduced: boolean) {
     data.setAttribute("aria-hidden", String(!open));
     info.setAttribute("aria-expanded", String(open));
   }
-  info.onclick = () => photoInfo(!!data.hidden);
+  const analyzer = shotAnalyzer(full, full, () => photoInfo(false));
+  info.onclick = () => {
+    analyzer.hide();
+    photoInfo(!!data.hidden);
+  };
   full.onclose = () => {
     if (!full.open) photoInfo(false);
   };
   stage.querySelector<HTMLButtonElement>(".expand-photo")!.onclick = () => {
     print.alt = photos[active].alt;
     const photo = photos[active];
+    analyzer.select(photo);
     photoInfo(false);
     data.innerHTML =
       '<strong></strong><span>Renessans oromgohi · Yusufxona, Uzbekistan</span><span class="dimensions"></span><a href="/map#' +
@@ -107,6 +113,7 @@ export function lens(reduced: boolean) {
     };
   }
   full.oncancel = (e) => {
+    if (e.defaultPrevented) return;
     e.preventDefault();
     closePhoto();
   };

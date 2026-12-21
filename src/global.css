@@ -275,3 +275,22 @@ html.arriving::view-transition-new(root) {
 @media (forced-colors: active) {
   :focus-visible { outline: 3px solid Highlight !important; }
 }
+
+/* Keep a visible hotspot even while the optional motion module loads. */
+@media (any-pointer: fine) and (forced-colors: none) {
+  html.custom-cursor {
+    cursor: url("/cursor.svg") 6 6, auto;
+  }
+  html.custom-cursor :is(a[href], button:enabled, summary, [role="button"], .project-link, #shelf li) {
+    cursor: url("/cursor-focus.svg") 16 16, pointer;
+  }
+  html.custom-cursor :is(textarea, input:not([type]), input:is([type="text"], [type="email"], [type="search"], [type="url"]), [contenteditable="true"]) {
+    cursor: text;
+  }
+}
+
+@media (any-pointer: fine) and (forced-colors: none) {
+  html.custom-cursor.cursor-motion :is(a[href],button:enabled,summary,[role="button"],.project-link,#shelf li,#stage,#desktop .window .title) {
+    cursor: url("/cursor.svg") 6 6, pointer;
+  }
+}

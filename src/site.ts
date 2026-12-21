@@ -18,6 +18,58 @@ if (content && document.querySelector("body > header")) {
 const nativeSound = document.querySelector<HTMLButtonElement>("#sound");
 const key = "portfolio-sound";
 const menu = document.querySelector("#navigation");
+const cursorButton = menu?.querySelector<HTMLButtonElement>("[data-cursor]");
+const cursorKey = "portfolio-cursor";
+const motionCursor = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)");
+let unmountCursor: (()=>void) | undefined;
+let cursorEnabled=false;
+async function updateCursorMotion(){
+  const shouldAnimate = () => cursorEnabled && motionCursor.matches &&
+    !document.documentElement.classList.contains("lite") && "showPopover" in HTMLElement.prototype;
+  if (!shouldAnimate()){
+    unmountCursor?.();
+    unmountCursor=undefined;
+    document.documentElement.classList.remove("cursor-motion");
+    return;
+  }
+  if(unmountCursor)return;
+  try {
+    const {mountCursor} = await import("./cursor");
+    if(!shouldAnimate() || unmountCursor)return;
+    unmountCursor=mountCursor();
+    document.documentElement.classList.add("cursor-motion");
+  } catch {
+    // The static cursor stays usable if the optional effects fail to load.
+  }
+}
+motionCursor.addEventListener("change",updateCursorMotion);
+function applyCursor(on: boolean) {
+  cursorEnabled=on;
+  void updateCursorMotion();
+  document.documentElement.classList.toggle("custom-cursor", on);
+  cursorButton?.setAttribute("aria-pressed", String(on));
+}
+function restoreCursor() {
+  try {
+    applyCursor(localStorage.getItem(cursorKey) === "on");
+  } catch {
+    // A visitor with storage blocked can still toggle the current page.
+  }
+}
+restoreCursor();
+window.addEventListener("pageshow", restoreCursor);
+window.addEventListener("storage", (event) => {
+  if (event.key === cursorKey || event.key === null) restoreCursor();
+});
+cursorButton?.addEventListener("click", () => {
+  const on = cursorButton.getAttribute("aria-pressed") !== "true";
+  applyCursor(on);
+  try {
+    if (on) localStorage.setItem(cursorKey, "on");
+    else localStorage.removeItem(cursorKey);
+  } catch {}
+});
+
 const menuSearch = menu?.querySelector("[data-search]");
 if (menuSearch && !/Mac|iPhone|iPad/.test(navigator.platform))
   menuSearch.textContent = "Search site · /";

@@ -4,6 +4,9 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/analyze-shot.js": { "includeFiles": "public/lens/*.webp" }
+  },
   "rewrites": [
     { "source": "/os", "destination": "/os/index.html" },
     { "source": "/art", "destination": "/art/index.html" },

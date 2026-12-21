@@ -535,7 +535,7 @@
     }
   }
 }
-.full-photo button {
+.full-photo > button {
   position: absolute;
   right: var(--pad);
   background: #17161559;
@@ -556,7 +556,7 @@ dialog.full-photo {
   display: block;
   object-fit: contain;
 }
-.full-photo button {
+.full-photo > button {
   top: max(20px, env(safe-area-inset-top));
   font-size: 26px;
 }

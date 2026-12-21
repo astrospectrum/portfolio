@@ -1,3 +1,4 @@
+import analyzeShot from "./api/analyze-shot.js";
 import sharp from "sharp";
 import { photos } from "./src/photos.ts";
 import admin from "./api/admin.js";
@@ -60,6 +61,7 @@ ${entries.join("\n")}
 
 function serverEnv(mode: string) {
   const keys = [
+    "GEMINI_API_KEY",
     "DATABASE_URL",
     "POSTGRES_URL",
     "GOOGLE_CLIENT_ID",
@@ -78,6 +80,7 @@ const appRoutes =
       res.end(sitemap());
       return;
     }
+    if (path === "/api/analyze-shot") return analyzeShot(req, res);
     if (path === "/api/admin") return admin(req, res);
     if (path === "/api/guestbook") {
       process.env.PORTFOLIO_LOCAL = "1";

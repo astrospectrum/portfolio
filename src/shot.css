@@ -1,0 +1,423 @@
+dialog.full-photo > .shot-toggle,
+#print .shot-toggle {
+  border: 1px solid #fff5;
+  border-radius: 40px;
+  padding: 0 15px;
+  gap: 8px;
+  font:
+    520 14px Inter,
+    sans-serif;
+  background: #181817d9;
+  color: #fff7ee;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+dialog .shot-toggle svg {
+  width: 17px;
+  height: 17px;
+  color: #ff9563;
+}
+dialog.full-photo > .shot-toggle:is(:hover, [aria-expanded="true"]),
+#print .shot-toggle:is(:hover, [aria-expanded="true"]) {
+  border-color: #ff986c;
+  background: #392116e8;
+}
+dialog.full-photo > .shot-toggle {
+  top: auto;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+#print .print-caption span {
+  margin-right: auto;
+}
+#print > img,
+#print > .shot-scan,
+#print > #shot-analysis {
+  grid-area: 2/1;
+}
+#print[open] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shot-scan:not([hidden]) {
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  position: relative;
+  background: #ffab6e09;
+}
+.full-photo > .shot-scan:not([hidden]) {
+  position: absolute;
+  inset: 0;
+}
+.shot-scan::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22%;
+  border-bottom: 1px solid #ffd5adbb;
+  background: linear-gradient(transparent, #ffae7626);
+  animation: shot-sweep 2.4s ease-in-out infinite alternate;
+}
+@keyframes shot-sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(355%);
+  }
+}
+#shot-analysis:not([hidden]) {
+  cursor: auto;
+  z-index: 2;
+  align-self: center;
+  justify-self: end;
+  width: min(368px, 100%);
+  max-height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(135deg, #282420eb, #101010ed);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid #ffede32e;
+  border-radius: 20px;
+  color: #fff7ee;
+  box-shadow: 0 18px 60px #0005;
+  font-family: Inter, sans-serif;
+  text-align: left;
+  letter-spacing: -0.02em;
+  animation: shot-in 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes shot-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.full-photo > #shot-analysis:not([hidden]) {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 56px);
+  max-height: calc(
+    100% - 165px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+  width: min(368px, 92%);
+}
+.shot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 12px 16px 22px;
+  border-bottom: 1px solid #fff2;
+}
+#shot-analysis :is(small, h3) {
+  display: block;
+  font:
+    400 11px/1.5 "IBM Plex Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffab82;
+  margin: 0 0 6px;
+}
+#shot-analysis h2 {
+  font:
+    500 23px/1.15 Inter,
+    sans-serif;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+#shot-analysis .shot-head button {
+  width: 44px;
+  justify-content: center;
+  font-size: 24px;
+  border-radius: 50%;
+  background: #fff1;
+}
+.shot-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 22px 22px;
+  scrollbar-width: thin;
+}
+#shot-analysis :is(.shot-status, p) {
+  font:
+    400 15px/1.48 Inter,
+    sans-serif;
+  color: #f6efe9;
+  margin: 0;
+  letter-spacing: -0.012em;
+}
+#shot-analysis .shot-retry:not([hidden]) {
+  font-size: 15px;
+  color: #ffab82;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#shot-analysis [hidden] {
+  display: none;
+}
+#shot-analysis h3:not(:first-child) {
+  margin-top: 18px;
+}
+.shot-colors {
+  display: flex;
+  gap: 4px;
+}
+#shot-analysis .shot-colors button {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #fff3;
+  border-radius: 5px;
+  transition: transform 0.2s;
+}
+.shot-colors button:is(:hover, :focus-visible) {
+  transform: translateY(-3px);
+}
+.shot-copy {
+  font:
+    400 12px/1.4 "IBM Plex Mono",
+    monospace;
+  color: #ded6cf;
+  margin-top: 9px;
+  user-select: text;
+}
+@media (max-width: 700px) and (min-height: 481px), (max-width: 539px) {
+  #print .print-caption {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  }
+  #print .print-caption span {
+    width: 100%;
+    font-size: 14px;
+  }
+  #shot-analysis:not([hidden]) {
+    align-self: end;
+    justify-self: center;
+    max-height: min(60%, 46dvh);
+  }
+  .full-photo > #shot-analysis:not([hidden]) {
+    right: 50%;
+    translate: 50% 0;
+    max-height: 45dvh;
+  }
+}
+@media (max-height: 480px) {
+  #print .print-caption span {
+    width: auto;
+    flex: 1;
+  }
+  #print .print-caption {
+    padding-block: 2px;
+  }
+  .shot-head {
+    padding: 6px 10px 6px 16px;
+  }
+  #shot-analysis h2 {
+    font-size: 18px;
+  }
+  .shot-body {
+    padding: 10px 16px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #shot-analysis:not([hidden]),
+  .shot-scan::after {
+    animation: none;
+  }
+  .shot-scan::after {
+    display: none;
+  }
+  .shot-colors button,
+  .shot-toggle {
+    transition: none;
+  }
+}
+
+/* Keep the entire frame visible alongside its notes, including on phones. */
+@media (min-width: 701px), (min-width: 540px) and (max-height: 480px) {
+  #print:has(#shot-analysis:not([hidden])) > img {
+    padding-right: 390px;
+  }
+  .full-photo:has(#shot-analysis:not([hidden])) > img {
+    padding-right: calc(390px + var(--pad));
+  }
+}
+@media (max-width: 700px) and (min-height: 481px), (max-width: 539px) {
+  #print:has(#shot-analysis:not([hidden])) > img {
+    height: calc(100% - min(60%, 46dvh) - 12px);
+    align-self: start;
+  }
+  .full-photo:has(#shot-analysis:not([hidden])) > img {
+    padding-top: max(72px, calc(env(safe-area-inset-top) + 48px));
+    padding-bottom: calc(45dvh + 68px + max(18px, env(safe-area-inset-bottom)));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) :is(.full-photo, #print) > img {
+    transition:
+      padding 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+      height 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.shot-ready {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.shot-overlay {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+  margin: 0;
+  isolation: isolate;
+}
+.shot-overlay :is(canvas, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.34s ease;
+}
+.shot-overlay.isolating canvas {
+  opacity: 1;
+}
+.shot-overlay svg {
+  background: rgb(8 6 4 / 16%);
+  fill: none;
+  stroke: #fff3d7;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shot-overlay :is(path, circle) {
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 1px 2px #000d);
+}
+.shot-overlay circle {
+  fill: #ff601c;
+  stroke: white;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.shot-overlay.tracing svg {
+  opacity: 1;
+}
+#shot-analysis .shot-geometry {
+  margin: 12px 0 4px;
+}
+#shot-analysis .shot-geometry button {
+  width: 100%;
+  gap: 7px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  justify-content: flex-start;
+  text-align: left;
+}
+.shot-geometry svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.35;
+}
+.shot-geometry button span {
+  margin-left: auto;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #fff2de;
+  border: 1px solid #fff4;
+  padding: 5px 8px;
+  border-radius: 20px;
+  transition: background 0.25s;
+}
+.shot-geometry button:not([hidden]) + span {
+  display: none;
+}
+.shot-geometry button:is(:hover, :focus-visible, [aria-pressed="true"]) span {
+  background: #ffac83;
+  color: #23150c;
+}
+.shot-colors button.previewing {
+  box-shadow:
+    0 0 0 1px #111,
+    0 0 0 2px #fff;
+  transform: translateY(-3px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) .shot-overlay.tracing path {
+    stroke-dasharray: 1;
+    animation: trace-line 0.8s cubic-bezier(0.22, 0.68, 0.18, 1) var(--delay)
+      backwards;
+  }
+  html:not(.lite) .shot-overlay.tracing circle {
+    animation: trace-target 0.52s ease-out 0.55s backwards;
+  }
+}
+@keyframes trace-line {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes trace-target {
+  from {
+    scale: 2.2;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot-overlay :is(canvas, svg),
+  .shot-geometry button span {
+    transition: none;
+  }
+}
+
+@media (min-width: 540px) and (max-width: 760px) and (max-height: 480px) {
+  #shot-analysis:not([hidden]),
+  .full-photo > #shot-analysis:not([hidden]) {
+    width: 46vw;
+  }
+  #print:has(#shot-analysis:not([hidden])) > img {
+    padding-right: 48vw;
+  }
+  .full-photo:has(#shot-analysis:not([hidden])) > img {
+    padding-right: calc(48vw + var(--pad));
+  }
+  #shot-analysis .shot-geometry button {
+    letter-spacing: 0;
+  }
+  .shot-geometry svg {
+    display: none;
+  }
+}
+
+@media (max-height: 400px) and (orientation: landscape) {
+  #shot-analysis .shot-head small {
+    display: none;
+  }
+  .full-photo > #shot-analysis:not([hidden]) {
+    max-height: calc(100% - 146px);
+  }
+}

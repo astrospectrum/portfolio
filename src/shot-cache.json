@@ -1,0 +1,76 @@
+{
+  "/lens/still-water.webp": {
+    "hash": "2b21172755c25602ed82d388f2a0b51ab11cb7e47a077e21ea1aa770202cf271",
+    "analysis": {
+      "palette": [
+        "#4a5054",
+        "#8d9396",
+        "#b8babb",
+        "#d2d3d4",
+        "#343b40"
+      ],
+      "lighting": "Sunlight breaks through the clouds behind the mountains. Its narrow reflection warms a small patch of the otherwise cool, gray lake.",
+      "composition": "Three horizontal bands divide the frame. The bright vertical streak on the water draws the eye back up to the opening in the sky.",
+      "technicalNote": "Each ridge loses a little contrast with distance, giving the mountains depth even where their outlines overlap."
+    }
+  },
+  "/lens/bloom.webp": {
+    "hash": "73b165432f1e2434e58edb0978f5e3a720f9ae2d05be06e952f23e1816818566",
+    "analysis": {
+      "palette": [
+        "#8d63a8",
+        "#4a395f",
+        "#2e1b2f",
+        "#7e94a8",
+        "#859a72"
+      ],
+      "lighting": "Soft daylight picks out the folds in the pink petals. The dark red center holds its color against the bright gaps in the leaves.",
+      "composition": "The open hibiscus sits near the center, with a wilted flower just to its left. Their overlapping edges bring two stages of the bloom together.",
+      "technicalNote": "The petals stay sharply defined while the leaves behind them soften into patches of green and white."
+    }
+  },
+  "/lens/long-shadows.webp": {
+    "hash": "1979030817981fd0c58308fd9bc99a222cedc08297e168f6ab95390eeaec592e",
+    "analysis": {
+      "palette": [
+        "#F4F4E1",
+        "#8F9E6C",
+        "#4D6737",
+        "#2E3D24"
+      ],
+      "lighting": "Low sunlight shines straight through the trees. A diagonal flare cuts across the deep shadows and catches the sunlit edges of the grass.",
+      "composition": "The upright trunks frame the sun. Long shadows stretch toward the bottom of the frame, pulling the eye from the foreground into the clearing.",
+      "technicalNote": "The dark foreground, bright strip of grass and hazy trees beyond create three distinct layers of depth."
+    }
+  },
+  "/lens/blue-hour.webp": {
+    "hash": "9919c1c63fd85623bbd56151ca2cbca6afce5773147d102048b7f1c19de9ed9c",
+    "analysis": {
+      "palette": [
+        "#214d80",
+        "#f5dec4",
+        "#827d74",
+        "#3a523a",
+        "#f0bc8e"
+      ],
+      "lighting": "The sun lights the valley from behind. The cool blue tank stands out against a pale gold sky, with just enough light to see the platform beneath it.",
+      "composition": "The tank and poplar share the center of the frame. The slopes on either side lead down toward the narrow gap between them.",
+      "technicalNote": "Haze softens the distant ridges while the ladder and railings stay distinct, placing the tower well in front of the mountains."
+    }
+  },
+  "/lens/silhouette.webp": {
+    "hash": "4355c644c4873e81e2329779f0749f8225618b5d2998c597580a7aae23fd15fd",
+    "analysis": {
+      "palette": [
+        "#1e1e1e",
+        "#594e47",
+        "#a69485",
+        "#d1c5b8",
+        "#f5f0e9"
+      ],
+      "lighting": "Backlight turns the tank and tree into dark silhouettes. The brightest patch of sky sits just above the tank, catching the edges of the clouds.",
+      "composition": "The rounded tank on the left balances the tall, narrow poplar on the right. The open space between them reveals a faint mountain ridge.",
+      "technicalNote": "The sharp outlines of the railings and branches stand out against successively softer ridges in the distance."
+    }
+  }
+}

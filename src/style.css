@@ -424,6 +424,7 @@ body:has(dialog:modal) {
   line-height: 1.08;
   transition: color .22s, translate .32s ease-out;
 }
+html.cursor-motion #navigation nav a { transition: color .22s; }
 .menu-explore {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -471,7 +472,7 @@ body:has(dialog:modal) {
   #close:hover {
     color: var(--orange);
   }
-  #navigation nav a:hover {
+  html:not(.cursor-motion) #navigation nav a:hover {
     translate: 1vw 0;
   }
 }
@@ -867,4 +868,44 @@ header.compact {
 
 body:has(#cinema, .lens-track) :is(main, footer) :is(a, button, [tabindex]):focus-visible {
   scroll-margin-top: 96px;
+}
+
+.menu-tools [data-cursor] {
+  gap: 9px;
+  white-space: nowrap;
+}
+[data-cursor] i {
+  display: flex;
+  align-items: center;
+  width: 32px;
+  height: 18px;
+  border: 1px solid #aaa39b;
+  border-radius: 18px;
+  padding: 3px;
+}
+[data-cursor] i::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  border-radius: 50%;
+}
+[data-cursor][aria-pressed="true"] i {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #151310;
+}
+[data-cursor][aria-pressed="true"] i::before {
+  transform: translateX(14px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-cursor] i, [data-cursor] i::before {
+    transition: background .2s, transform .25s cubic-bezier(.2,.8,.2,1);
+  }
+}
+@media (max-width: 440px) {
+  .cursor-prefix { display: none; }
+  [data-cursor] > span::first-letter { text-transform: uppercase; }
+  .menu-tools [data-cursor] { gap: 5px; }
+  .menu-tools, .menu-tools .lite-toggle { font-size: 13px; }
 }

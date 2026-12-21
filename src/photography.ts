@@ -1,13 +1,16 @@
+import { shotAnalyzer } from "./shot";
 import { photos } from "./photos";
 const grid = document.querySelector(".proofs-grid")!;
 const print = document.querySelector<HTMLDialogElement>("#print")!;
 const image = print.querySelector("img")!;
 const [prev, next, close] = print.querySelectorAll("button");
+const analyzer = shotAnalyzer(print, print.querySelector(".print-caption")!);
 let index = 0;
 function show(n: number) {
   index = (n + photos.length) % photos.length;
   const p = photos[index];
   history.replaceState(null, "", "#" + index);
+  analyzer.select(p);
   image.src = p.src;
   image.alt = p.alt;
   print.querySelector("strong")!.textContent = p.title;

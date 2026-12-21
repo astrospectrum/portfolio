@@ -27,6 +27,7 @@ export const collection: Record<string, Entry[]> = {
     ["The Flash", 8, "Movie"],
     ["Tenet", 9.9],
     ["The New Avengers*", 8.5],
+    ["Avengers: Doomsday", 9.6],
     ["Avatar", 9.5],
     ["Obsession", 8],
     ["The Batman", 7],

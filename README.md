@@ -28,6 +28,18 @@ I’m an intern at Unicon Soft and build [AstroSpectrum](https://astrospectrum.u
 
 I photographed the same water tower twice. Look for the blue paint on the left and the silhouette on the right. [Browse the gallery ↗](https://www.astrospectrum.art/#light)
 
+### Analyze Shot
+
+Choose **Composition geometry** to trace the lines in the frame. Hover over a swatch or focus it with the keyboard to isolate nearby colors. On touchscreens, tap once to highlight and copy, then again to clear. Each photograph’s guide is drawn by hand in `src/shot-overlay.ts` using coordinates at 540 pixels wide. Add or update the paths and markers when the framing changes. Photos without guides still show the composition text.
+
+The gallery bundles its saved analyses from `src/shot-cache.json`. Viewing a prepared shot requires no API key or network request. To prepare new photos, set `GEMINI_API_KEY` in the ignored `.env.local` file and in the Vercel project's server environment. Restart the local server or redeploy after a key change. Keep the key out of browser variables and version control.
+
+Open a photograph on the homepage or at `/photography` and choose **Analyze Shot**. The server reads only local `public/lens/*.webp` files. Gemini receives a JPEG up to 768 pixels on its longest side and any available aperture, exposure time, ISO and focal length. The server strips other metadata. When an export has no EXIF, you can add an optional `exifData` object to its entry in `src/photos.ts` with `aperture`, `shutterSpeed` (seconds or a fraction), `iso` and `focalLength` (mm).
+
+Run `npm run analyze:photos` after adding or replacing a photo. It checks the image bytes and camera settings, then requests only missing or changed analyses. Commit the updated `src/shot-cache.json` with your photos. Use `npm run analyze:photos -- --force` to regenerate every entry.
+
+The production build also checks the cache. If the key is unavailable or Gemini fails, the build keeps existing valid results and leaves missing shots to the on-demand analyzer. The fallback uses session storage and a 24-hour server cache. Run `npm run build` and `node tests/shot-test.mjs` to check that every listed photo opens immediately without a request.
+
 ## The Lab
 
 Pick a scene to open it in your browser. Try flicking the ink in **Liquid Light** or turning on sound in **Resonant Matter** and dragging to bend the chord.
