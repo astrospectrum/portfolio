@@ -4,11 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sardor Sunatullayev — Between Code &amp; Light</title>
 <meta name="description" content="Software engineer and photographer in Tashkent, Uzbekistan. Explore AstroSpectrum, landscape photography and the work of Sardor Sunatullayev.">
-<link rel="icon" href="/mark.svg"><link rel="preload" href="/ridge.webp" as="image">
+<link rel="icon" href="/mark.svg"><link rel="preload" href="/ridge.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="/src/style.css">
 <link rel="stylesheet" href="/src/opening/intro.css">
 </head>
 <body>
+<!-- opening -->
 <svg class="defs" aria-hidden="true"><defs>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8" stroke="currentColor" stroke-width="1.45" fill="none"/></symbol>
 <symbol id="logo" viewBox="0 0 44 38"><path fill="currentColor" d="M14 1h30l-7 10H7zm-8 12h21l10 12H16zm1 14h30l-7 10H0z"/></symbol>
@@ -27,17 +28,38 @@
 <div class="actions"><button id="sound" aria-pressed="false"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>Sound <b>off</b></span></button>
 <button id="menu" aria-haspopup="dialog" aria-controls="navigation" aria-expanded="false">Menu <span class="bars"></span></button></div>
 </header>
-<dialog id="navigation" aria-label="Navigation"><button id="close">Close ×</button><nav>
-<a href="#home">Index</a><a href="#light">Photography</a><a href="#about">About</a><a href="/projects">Projects</a><a href="/now">Now</a><a href="/credentials">Credentials</a><a href="/lab">The Lab</a><a href="/art">Art</a><a href="/shelf">The Shelf</a><a href="#contact">Contact</a>
-</nav>
-<button data-search>Search site ⌘ K</button>
-<button data-lite class="lite-toggle" aria-pressed="false">Lite mode</button></dialog>
+<dialog id="navigation" aria-label="Navigation">
+  <div class="menu-head">
+    <a class="micro" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg> Index</a>
+    <button id="close">Close ×</button>
+  </div>
+  <nav aria-label="Main">
+    <div class="menu-primary">
+      <a href="/projects">Projects</a>
+      <a href="#light">Photography</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="menu-explore" role="group" aria-labelledby="explore-title">
+      <h2 class="micro" id="explore-title">Explore</h2>
+      <a href="/lab">The Lab</a><a href="/art">Art</a>
+      <a href="/shelf">The Shelf</a><a href="/os">SardorOS</a>
+      <a href="/now">Now</a><a href="/journal">Journal</a>
+      <a href="/guestbook">Guestbook</a><a href="/uses">Uses</a>
+      <a href="/credentials">Credentials</a><a href="/archive">Archive</a>
+    </div>
+  </nav>
+  <div class="menu-tools">
+    <button data-lite class="lite-toggle" aria-pressed="false">Lite mode</button>
+    <button data-search>Search site ⌘ K</button>
+  </div>
+</dialog>
 <main>
 <section id="home" aria-label="Introduction">
 <div class="landscape">
-<div class="plate"><img src="/ridge.webp" alt="A beam of orange light cuts through a volcanic ridge" fetchpriority="high"><div class="glow"></div></div>
-<div class="plate"><img src="/solar.webp" alt="A vermilion sun behind black dunes"></div>
-<div class="plate"><img src="/mass.webp" alt="A concrete cube suspended above a glowing cliff"></div>
+<div class="plate"><img width="1672" height="941" src="/ridge.webp" alt="A beam of orange light cuts through a volcanic ridge" fetchpriority="high"><div class="glow"></div></div>
+<div class="plate"><img width="1672" height="941" fetchpriority="low" data-src="/solar.webp" alt="A vermilion sun behind black dunes"></div>
+<div class="plate"><img width="1672" height="941" fetchpriority="low" data-src="/mass.webp" alt="A concrete cube suspended above a glowing cliff"></div>
 </div>
 <div class="intro">
 <h1><span>Between</span><span>Code &amp; Light</span></h1>
@@ -67,14 +89,14 @@
           <a class="map-link" href="/photography">Full gallery ↗</a>
         </div>
         <div class="camera-tools">
-          <button class="shutter-sound" aria-label="Camera sound" aria-pressed="false" title="Camera sound">
+          <button class="shutter-sound" aria-label="Shutter off" aria-pressed="false" title="Camera sound">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l5-5v16l-5-5H2z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m15 9 6 6m0-6-6 6"/></svg>
             <span>Shutter off</span>
           </button>
           <button class="toggle-guides" aria-pressed="true" aria-label="Viewfinder guides" title="Viewfinder guides">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="4"/></svg>
           </button>
-          <button class="show-sheet" aria-label="Show contact sheet" title="Contact sheet">
+          <button class="show-sheet" aria-controls="contact-sheet" aria-expanded="false" aria-label="Show contact sheet" title="Contact sheet">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
           </button>
           <button class="expand-photo" aria-label="View full photograph" aria-haspopup="dialog" title="View full photograph">
@@ -93,8 +115,8 @@
           <button class="circle next" aria-label="Next photograph"><svg><use href="#arrow"/></svg></button>
         </div>
       </div>
-      <div class="contact-sheet" inert aria-label="Contact sheet" role="group">
-        <div class="sheet-title"><h3>Contact <em>sheet</em></h3><button class="circle" aria-label="Return to photograph">×</button></div>
+      <div class="contact-sheet" id="contact-sheet" inert aria-hidden="true" aria-label="Contact sheet" role="group">
+        <div class="sheet-title"><h2>Contact <em>sheet</em></h2><button class="circle" aria-label="Return to photograph">×</button></div>
         <div class="sheet-frames"></div>
         <div class="sheet-foot micro">Director’s Cut · Yusufxona <a href="/photography">Full gallery ↗</a></div>
       </div>
@@ -102,13 +124,13 @@
   </div>
   <dialog class="camera-print" aria-label="Captured print">
     <div class="print-paper"><img alt=""><div><strong></strong><span>Yusufxona, Uzbekistan</span><em>Sardor Sunatullayev</em></div></div>
-    <div class="print-actions"><button>Back to camera</button><a download>Download print ↓</a></div>
+    <div class="print-actions"><button>Back to camera</button></div>
     <span class="print-message" role="status"></span>
   </dialog>
   <dialog class="full-photo" aria-label="Full photograph">
     <img alt="">
     <button class="photo-info" aria-expanded="false" aria-controls="photo-data">Photo info</button>
-    <div id="photo-data" hidden></div>
+    <div id="photo-data" hidden aria-hidden="true"></div>
     <button class="circle" aria-label="Close photograph">×</button>
   </dialog>
 </section>
@@ -117,7 +139,7 @@
 <h2>Sardor<br>Sunatullayev</h2>
 <figure class="portraits" aria-label="Portraits of Sardor" aria-roledescription="carousel">
   <div class="portrait-frame">
-    <img src="/sardor-tree.webp" width="1200" height="1600" loading="lazy" alt="Sardor leaning against a tree in a brown jacket">
+    <img data-src="/sardor-tree.webp" width="1200" height="1600" loading="lazy" alt="Sardor leaning against a tree in a brown jacket">
     <img src="/sardor-chair.webp" width="640" height="640" loading="lazy" hidden alt="Sardor seated outdoors looking to the side">
     <img src="/sardor-lake.webp" width="640" height="640" loading="lazy" hidden alt="Sardor looking across a mountain lake">
     <img src="/sardor-glasses.webp" width="1600" height="1210" loading="lazy" hidden style="object-position: 68% center" alt="Sardor wearing glasses in a close-up mirror portrait">
@@ -151,27 +173,27 @@
 <section class="worlds" aria-labelledby="worlds-title">
   <h2 id="worlds-title">Explore my world</h2>
   <div class="world-screen">
-    <a href="/shelf" aria-label="Open The Shelf" class="current"><span class="filmwall"><img loading="lazy" src="/posters/inception.webp" alt=""><img loading="lazy" src="/posters/your-name.webp" alt=""><img loading="lazy" src="/posters/death-note.webp" alt=""><img loading="lazy" src="/posters/interstellar.webp" alt=""><img loading="lazy" src="/posters/the-prestige.webp" alt=""><img loading="lazy" src="/posters/ponyo.webp" alt=""><img loading="lazy" src="/posters/tenet.webp" alt=""><img loading="lazy" src="/posters/princess-mononoke.webp" alt=""><img loading="lazy" src="/posters/parasite.webp" alt=""><img loading="lazy" src="/posters/suzume.webp" alt=""><img loading="lazy" src="/posters/wall-e.webp" alt=""><img loading="lazy" src="/posters/oldboy.webp" alt=""></span></a>
-    <a href="/art" aria-label="Open Art" inert><img loading="lazy" src="/art/night.webp" alt=""></a>
-    <a href="/lab" aria-label="Open The Lab" inert><img loading="lazy" src="/lab/0.webp" alt=""></a>
-    <a href="/os" aria-label="Open SardorOS" inert><img loading="lazy" src="/os/dusk.webp" alt=""></a>
+    <a href="/shelf" aria-label="Open The Shelf" class="current"><span class="filmwall"><img loading="lazy" data-src="/posters/inception.webp" alt=""><img loading="lazy" data-src="/posters/your-name.webp" alt=""><img loading="lazy" data-src="/posters/death-note.webp" alt=""><img loading="lazy" data-src="/posters/interstellar.webp" alt=""><img loading="lazy" data-src="/posters/the-prestige.webp" alt=""><img loading="lazy" data-src="/posters/ponyo.webp" alt=""><img loading="lazy" data-src="/posters/tenet.webp" alt=""><img loading="lazy" data-src="/posters/princess-mononoke.webp" alt=""><img loading="lazy" data-src="/posters/parasite.webp" alt=""><img loading="lazy" data-src="/posters/suzume.webp" alt=""><img loading="lazy" data-src="/posters/wall-e.webp" alt=""><img loading="lazy" data-src="/posters/oldboy.webp" alt=""></span></a>
+    <a href="/art" aria-label="Open Art" inert><img loading="lazy" data-src="/art/night.webp" alt=""></a>
+    <a href="/lab" aria-label="Open The Lab" inert><img loading="lazy" data-src="/lab/0.webp" alt=""></a>
+    <a href="/os" aria-label="Open SardorOS" inert><img loading="lazy" data-src="/os/dusk.webp" alt=""></a>
     <span class="world-count micro" aria-live="polite">01 / 04</span>
   </div>
   <div class="world-list">
     <div class="world-item current">
-      <button aria-pressed="true" aria-label="Preview The Shelf"><span class="micro">01</span>The Shelf<small>What I watch and play</small></button>
+      <button aria-pressed="true"><span class="micro">01</span>The Shelf<small>What I watch and play</small></button>
       <a href="/shelf" aria-label="Open The Shelf"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
     <div class="world-item">
-      <button aria-pressed="false" aria-label="Preview Art"><span class="micro">02</span>Art<small>Five ways of seeing</small></button>
+      <button aria-pressed="false"><span class="micro">02</span>Art<small>Five ways of seeing</small></button>
       <a href="/art" aria-label="Open Art"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
     <div class="world-item">
-      <button aria-pressed="false" aria-label="Preview The Lab"><span class="micro">03</span>The Lab<small>Interactive experiments</small></button>
+      <button aria-pressed="false"><span class="micro">03</span>The Lab<small>Interactive experiments</small></button>
       <a href="/lab" aria-label="Open The Lab"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
     <div class="world-item">
-      <button aria-pressed="false" aria-label="Preview SardorOS"><span class="micro">04</span>SardorOS<small>Desktop, music and games</small></button>
+      <button aria-pressed="false"><span class="micro">04</span>SardorOS<small>Desktop, music and games</small></button>
       <a href="/os" aria-label="Open SardorOS"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </div>
@@ -201,6 +223,5 @@
 <div class="night-end"><span>© 2026 Sardor Sunatullayev</span><a class="micro top" href="#home">Back to top ↑</a></div>
 </div>
 </footer>
-<!-- opening -->
 <script type="module" src="/src/main.ts"></script>
 </body></html>

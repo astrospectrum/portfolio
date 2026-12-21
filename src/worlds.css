@@ -79,7 +79,7 @@
   align-items: center;
 }
 .cinematic .worlds {
-  background: transparent;
+  background-clip: content-box;
 }
 #worlds-title {
   grid-column: 1/-1;

@@ -25,15 +25,20 @@ export function renderer(
   );
   scene.use();
   const u = scene.u;
-  const textures = images.map((img) => {
+  const textures = new Map<number, WebGLTexture>();
+  const texture = (index: number) => {
+    const cached = textures.get(index);
+    if (cached) return cached;
+    const img = images[index];
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    textures.set(index, tex);
     return tex;
-  });
+  };
   gl.uniform1i(u("first"), 0);
   gl.uniform1i(u("second"), 1);
   const pose = traveler();
@@ -44,7 +49,8 @@ export function renderer(
     gl.texParameteri(gl.TEXTURE_2D, edge, gl.CLAMP_TO_EDGE);
   gl.uniform1i(u("walker"), 2);
   gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, spriteSize, spriteSize);
-  let boundScene = -1;
+  let boundScene = -1,
+    boundNext = -1;
   let tap = -20;
   document.addEventListener("pointerdown", (e) => {
     if ((e.target as Element).closest("button,dialog,a")) return;
@@ -66,13 +72,13 @@ export function renderer(
       canvas.height = height;
       gl.viewport(0, 0, width, height);
     }
-    if (index !== boundScene) {
+    // Until the crossfade starts the second sampler can reuse the first.
+    const next = mix > 0 ? index + 1 : index;
+    if (index !== boundScene || next !== boundNext) {
+      boundNext = next;
       for (let i = 0; i < 2; i++) {
         gl.activeTexture(gl.TEXTURE0 + i);
-        gl.bindTexture(
-          gl.TEXTURE_2D,
-          textures[Math.min(textures.length - 1, index + i)],
-        );
+        gl.bindTexture(gl.TEXTURE_2D, texture(i ? next : index));
       }
       gl.uniform1i(u("scene"), index);
       gl.activeTexture(gl.TEXTURE2);

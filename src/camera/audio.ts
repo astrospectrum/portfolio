@@ -30,9 +30,9 @@ export function cameraAudio(button: HTMLButtonElement) {
   function update(on: boolean) {
     enabled = on && !!window.AudioContext;
     button.setAttribute("aria-pressed", String(enabled));
-    button.querySelector("span")!.textContent = enabled
-      ? "Shutter on"
-      : "Shutter off";
+    const label = enabled ? "Shutter on" : "Shutter off";
+    button.querySelector("span")!.textContent = label;
+    button.setAttribute("aria-label", label);
   }
   function sync() {
     let allowed = true;

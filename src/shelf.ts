@@ -13,6 +13,15 @@ const search = document.querySelector("input")!;
 const order = document.querySelector<HTMLSelectElement>(".fields select")!;
 const list = document.querySelector("ol")!;
 const previews = posters(list);
+// Keep the third-party player offline until the listener requests it.
+const soundtrack = document.querySelector<HTMLElement>(".soundtrack")!;
+soundtrack.querySelector("button")!.onclick = () => {
+  const player = soundtrack
+    .querySelector("template")!
+    .content.querySelector("iframe")!;
+  soundtrack.replaceChildren(player);
+  player.focus();
+};
 const filters = document.querySelector("#filters")!;
 const reset = document.querySelector<HTMLButtonElement>("#reset")!;
 let selected = "All";
@@ -127,6 +136,10 @@ function syncRow(row: HTMLElement) {
 }
 const views = document.querySelectorAll<HTMLButtonElement>(".views button");
 const tools = document.querySelector<HTMLElement>(".tools")!;
+// Keep the focused title clear of wrapped sticky filters, including at high zoom.
+new ResizeObserver(() => {
+  list.style.setProperty("--filter-height", tools.offsetHeight + "px");
+}).observe(tools);
 let preferredLayout: string;
 function applyLayout(layout: string) {
   preferredLayout = layout;
@@ -164,7 +177,9 @@ for (const button of views) {
     if (!reduced && document.startViewTransition) {
       list.classList.add("switching");
       const transition = document.startViewTransition(change);
-      void transition.finished.finally(() => list.classList.remove("switching"));
+      void transition.finished.finally(() =>
+        list.classList.remove("switching"),
+      );
     } else change();
   };
 }
@@ -242,7 +257,6 @@ function render(animate = false) {
       const label = document.createElement("button");
       label.className = "title";
       label.textContent = title;
-      label.setAttribute("aria-label", "View details for " + title);
       label.setAttribute("aria-haspopup", "dialog");
       row.classList.toggle("perfect", rating === 10);
       previews.attach(row, label, i);

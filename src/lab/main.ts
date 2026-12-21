@@ -12,6 +12,7 @@ import gsap from "gsap";
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 const canvas = $<HTMLCanvasElement>("#stage");
+const marker = $(".stage-point");
 const library = $<HTMLDialogElement>("#library"),
   panel = $<HTMLDialogElement>("#panel");
 const planet = $<HTMLSelectElement>("#planet");
@@ -270,6 +271,7 @@ function reset() {
   s.drag = [0, 0];
   s.previousStroke = [0.5, 0.5];
   s.mouse = [0.5, 0.5];
+  if (canvas === document.activeElement) positionMarker();
   s.time = 0;
   s.phase = 0;
   s.pulse = 0;
@@ -420,7 +422,14 @@ window.onhashchange = () => {
 choose(current(), true);
 window.addEventListener("keydown", (e) => {
   if (document.querySelector("dialog:modal")) return;
-  if (e.target === planet || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (
+    e.defaultPrevented ||
+    e.target === planet ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey
+  )
+    return;
   if (e.key === "ArrowLeft") choose(s.scene - 1);
   if (e.key === "ArrowRight") choose(s.scene + 1);
   if (e.key === "Escape") focusMode(false);
@@ -484,6 +493,52 @@ function pickPlanet(x: number, y: number) {
     planet.dispatchEvent(new Event("change"));
   }
 }
+// Drive the same simulation state with the keyboard and pointer.
+function positionMarker() {
+  marker.style.left = s.mouse[0] * 100 + "%";
+  marker.style.top = (1 - s.mouse[1]) * 100 + "%";
+}
+canvas.onfocus = positionMarker;
+let holding = false;
+function releaseKey() {
+  if (!holding) return;
+  holding = false;
+  s.down = touches.size > 0;
+  invalidate();
+}
+canvas.onblur = releaseKey;
+window.addEventListener("blur", releaseKey);
+canvas.onkeyup = (e) => {
+  if (e.key === "Enter") releaseKey();
+};
+canvas.onkeydown = (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || !engine) return;
+  const dx = Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft");
+  const dy = Number(e.key === "ArrowUp") - Number(e.key === "ArrowDown");
+  if (dx || dy) {
+    const step = e.shiftKey ? 0.01 : 0.045;
+    const clamp = (v: number) => Math.max(0.01, Math.min(0.99, v));
+    s.mouse = [clamp(s.mouse[0] + dx * step), clamp(s.mouse[1] + dy * step)];
+    s.drag[0] += dx * step;
+    s.drag[1] = Math.max(-1, Math.min(1, s.drag[1] - dy * step));
+    velocityX = velocityY = 0;
+    positionMarker();
+    if (s.scene === 2 && soundOn) audio?.tune(s.scene, s.mouse[0], s.mouse[1]);
+  } else if (e.key === "Enter") {
+    if (!holding) {
+      holding = s.down = true;
+      s.pressedAt = [...s.mouse];
+      s.previousStroke = [...s.mouse];
+      if (!s.paused) s.pulse = 1;
+      if (s.scene === 6)
+        pickPlanet(s.mouse[0] * innerWidth, (1 - s.mouse[1]) * innerHeight);
+    }
+  } else if (["+", "=", "-"].includes(e.key) && s.scene !== 5) {
+    zoom(e.key === "-" ? 1 / 1.12 : 1.12);
+  } else return;
+  e.preventDefault();
+  invalidate();
+};
 canvas.onpointerdown = (e) => {
   touches.set(e.pointerId, [e.clientX, e.clientY]);
   canvas.setPointerCapture(e.pointerId);
@@ -531,7 +586,7 @@ canvas.onpointerup = (e) => {
 };
 canvas.onlostpointercapture = (e) => {
   touches.delete(e.pointerId);
-  s.down = !!touches.size;
+  s.down = holding || !!touches.size;
   invalidate();
 };
 canvas.onwheel = (e) => {

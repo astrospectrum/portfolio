@@ -30,11 +30,28 @@ export function posters(list: HTMLOListElement) {
   const play = viewer.querySelector<HTMLButtonElement>("#play")!;
   const trailer = document.querySelector<HTMLDialogElement>("#trailer")!;
   const screen = trailer.querySelector(".screen")!;
+  // Direct links open over the grid. Wait until it is visible to fetch its art.
+  let deferGrid = !!document.getElementById("title-data");
+  function loadGrid() {
+    deferGrid = false;
+    for (const img of list.querySelectorAll<HTMLImageElement>(
+      "img[data-src]",
+    )) {
+      img.src = img.dataset.src!;
+      delete img.dataset.src;
+    }
+  }
+  if (deferGrid) {
+    viewer.addEventListener("close", loadGrid, { once: true });
+    queueMicrotask(() => {
+      if (!viewer.open) loadGrid();
+    });
+  }
   const scenery = viewer.querySelector<HTMLElement>(".scenery")!;
   let info: Record<
     string,
     { year: number; genres: string[]; description: string; trailer: string }
-  > = {};
+  > = JSON.parse(document.querySelector("#title-data")?.textContent || "{}");
   function describeFeature(row: HTMLElement) {
     const data = info[row.dataset.poster!];
     if (!data) return;
@@ -403,10 +420,14 @@ export function posters(list: HTMLOListElement) {
         art.className = "tile-art";
         const img = new Image();
         img.alt = "";
-        img.loading = "lazy";
+        const featured = i < 2 && !viewer.open;
+        img.loading = featured ? "eager" : "lazy";
+        img.fetchPriority = featured ? "high" : "low";
         img.decoding = "async";
         img.onerror = () => art.replaceChildren("Artwork unavailable");
-        img.src = source(entries[i].title);
+        const url = source(entries[i].title);
+        if (deferGrid) img.dataset.src = url;
+        else img.src = url;
         art.append(img);
         row.append(art);
       } else {

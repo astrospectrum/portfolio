@@ -5,7 +5,9 @@ import { photos } from "../photos";
 export function printDialog(dialog: HTMLDialogElement) {
   const paper = dialog.querySelector<HTMLElement>(".print-paper")!;
   const image = paper.querySelector("img")!;
-  const link = dialog.querySelector("a")!;
+  const actions = dialog.querySelector(".print-actions")!;
+  const link = document.createElement("a");
+  link.textContent = "Download print ↓";
   const status = dialog.querySelector<HTMLElement>(".print-message")!;
   const location = paper.querySelector("span")!.textContent!;
   const signature = paper.querySelector("em")!.textContent!;
@@ -19,7 +21,7 @@ export function printDialog(dialog: HTMLDialogElement) {
     version++;
     if (url) URL.revokeObjectURL(url);
     url = "";
-    link.removeAttribute("href");
+    link.remove();
   };
   return async (index: number) => {
     const request = ++version;
@@ -57,6 +59,7 @@ export function printDialog(dialog: HTMLDialogElement) {
       if (!blob) throw Error("Print encoding unavailable");
       url = URL.createObjectURL(blob);
       link.href = url;
+      actions.append(link);
       status.textContent = "";
     } catch {
       if (request === version)

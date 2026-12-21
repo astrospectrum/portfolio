@@ -5,6 +5,7 @@ summary:focus-visible,
 textarea:focus-visible,
 input:focus-visible {
   outline: 3px solid #ff6428;
+  box-shadow: 0 0 0 3px #161513;
   outline-offset: 3px;
 }
 .lite-toggle {
@@ -74,12 +75,6 @@ header [data-search] {
 .work header .brand,
 #shelf header .brand {
   margin-right: auto;
-}
-#navigation [data-search] {
-  position: absolute;
-  right: var(--pad);
-  bottom: 3vh;
-  font-size: 14px;
 }
 #site-search {
   inset: 0;
@@ -185,12 +180,6 @@ header [data-search] {
     font-size: 16px;
   }
 }
-@media (max-height: 560px) and (orientation: landscape) {
-  #navigation [data-search] {
-    left: var(--pad);
-    right: auto;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
@@ -261,4 +250,28 @@ html.arriving::view-transition-new(root) {
 @keyframes passage-arrive {
   0%, 40% { opacity: 0; transform: scale(1.055) }
   100% { opacity: 1; transform: scale(1) }
+}
+
+.sr-only,
+.skip-content:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-content:focus {
+  position: fixed;
+  inset: max(12px, env(safe-area-inset-top)) auto auto 12px;
+  z-index: 10000;
+  padding: 14px 18px;
+  border-radius: 24px;
+  background: #11110f;
+  color: #fff;
+  font: 600 16px/1.25 system-ui, sans-serif;
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight !important; }
 }

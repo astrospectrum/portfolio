@@ -811,3 +811,34 @@ input {
 .unlocked .rail button{min-width:0;flex-shrink:1}
 @media(min-width:851px){.unlocked #choices{grid-template-columns:repeat(3,minmax(0,1fr))}.unlocked #library{width:min(960px,92vw)}.unlocked .thumbnail{aspect-ratio:2.25}}
 @media(max-width:620px){.unlocked .rail button{width:11.11%}.unlocked .rail svg{max-width:94%}}
+
+#stage-keys, .stage-point {
+  position: fixed;
+  pointer-events: none;
+  display: none;
+  z-index: 2;
+}
+#stage:focus-visible { outline: 3px solid var(--fire); outline-offset: -5px; }
+#stage:focus-visible ~ #stage-keys {
+  display: block;
+  top: 17%;
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 90%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #111e;
+  color: white;
+  font-size: 14px;
+  text-align: center;
+}
+#stage:focus-visible ~ .stage-point {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px #151515;
+  translate: -50% -50%;
+}

@@ -8,13 +8,15 @@
       name="description"
       content="Four interactive engineering case studies by Sardor Sunatullayev. Explore AstroSpectrum, Astro Meet, The Lab and The Shelf."
     />
+    <link rel="preload" href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/projects/style.css" />
   </head>
   <body class="projects">
     <header>
-      <a class="brand" href="/"
+      <a class="brand" href="/" aria-label="Sardor Sunatullayev — Home"
         ><img src="/mark.svg" alt="" /><span>Sardor Sunatullayev</span></a
       >
       <h1>Selected <i>work</i></h1>
@@ -73,8 +75,8 @@
               ><img src="/lab/0.webp" alt=""
             /></span>
             <span class="posters" hidden aria-hidden="true"
-              ><img src="/posters/interstellar.webp" alt="" /><img
-                src="/posters/tenet.webp"
+              ><img loading="lazy" src="/posters/interstellar.webp" alt="" /><img
+                loading="lazy" src="/posters/tenet.webp"
                 alt="" /><img src="/posters/inception.webp" alt=""
             /></span>
           </button>

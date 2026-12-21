@@ -20,6 +20,7 @@ export function portraits() {
     wanted = (wanted + step + photos.length) % photos.length;
     const next = wanted;
     const img = photos[next];
+    if (!img.hasAttribute("src") && img.dataset.src) img.src = img.dataset.src;
     img.loading = "eager";
     try {
       await img.decode();

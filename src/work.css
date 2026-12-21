@@ -42,6 +42,7 @@
   padding: clamp(32px, 5vw, 76px) 0;
   border-top: var(--rule);
 }
+.work article > img { height: auto; }
 .work article > img,
 .covers {
   width: 100%;

@@ -36,10 +36,14 @@
     <main>
       <canvas
         id="stage"
-        aria-describedby="hint"
+        tabindex="0"
+        role="group"
+        aria-describedby="hint stage-keys"
         aria-label="Interactive experiment"
       ></canvas>
       <div class="shade"></div>
+      <span id="stage-keys">Arrow keys move · Enter interacts · + / − zoom · Tab leaves</span>
+      <span class="stage-point" aria-hidden="true"></span>
       <header>
         <a class="brand" href="/" aria-label="Back to portfolio"
           ><svg viewBox="0 0 44 38">

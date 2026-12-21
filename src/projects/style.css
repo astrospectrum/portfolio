@@ -157,6 +157,17 @@
   margin: 0.22em 0 0.26em -0.046em;
   white-space: nowrap;
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) .pitch h2 {
+    animation: pitch-title 740ms var(--ease) backwards;
+  }
+  @keyframes pitch-title {
+    from {
+      opacity: 0.35;
+      translate: 0 20px;
+    }
+  }
+}
 .pitch h2 i {
   margin-left: 0.028em;
   letter-spacing: -0.055em;

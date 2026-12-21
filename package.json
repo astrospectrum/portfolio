@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "test:a11y": "node tests/accessibility-test.mjs && node tests/keyboard-test.mjs && node tests/menu-accessibility-test.mjs",
     "guestbook": "node scripts/guestbook.js"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "axe-core": "^4.14.0",
     "playwright": "^1.66.0",
     "prettier": "^3.10.3",
     "typescript": "^7.0.2",

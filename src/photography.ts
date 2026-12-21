@@ -18,10 +18,16 @@ function show(n: number) {
 photos.forEach((p, i) => {
   const button = document.createElement("button");
   button.className = "proof-tile";
+  button.setAttribute("aria-haspopup", "dialog");
   const img = new Image();
-  img.src = p.src;
   img.alt = p.alt;
-  img.loading = "eager";
+  img.decoding = "async";
+  img.fetchPriority = i < 2 ? "high" : "auto";
+  if (import.meta.env.PROD) {
+    img.sizes = "44vw";
+    img.srcset = `/preview/540${p.src} 540w, /preview/960${p.src} 960w, ${p.src} ${p.width}w`;
+  }
+  img.src = p.src;
   img.width = p.width;
   img.height = p.height;
   const label = document.createElement("span");

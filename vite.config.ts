@@ -1,3 +1,5 @@
+import sharp from "sharp";
+import { photos } from "./src/photos.ts";
 import admin from "./api/admin.js";
 import guestbook from "./api/guestbook.js";
 import {
@@ -137,6 +139,38 @@ function missingPage(
 export default defineConfig({
   appType: "mpa",
   plugins: [
+    {
+      name: "photo-previews",
+      apply: "build",
+      async generateBundle() {
+        for (const photo of photos) {
+          for (const width of [540, 960]) {
+            const source = await sharp("public" + photo.src)
+              .resize({ width })
+              .webp({ quality: 88 })
+              .toBuffer();
+            this.emitFile({
+              type: "asset",
+              fileName: "preview/" + width + photo.src,
+              source,
+            });
+          }
+        }
+      },
+      transformIndexHtml(html, context) {
+        if (context.path === "/projects/index.html") {
+          // The front print also supplies the full-bleed backdrop.
+          return html.replace(
+            /<img src="(\/lens\/(?:long-shadows|blue-hour)\.webp)"/g,
+            '<img srcset="/preview/540$1 540w, /preview/960$1 960w, $1 1920w" sizes="(max-width: 800px) 65vw, 40vw" src="$1"',
+          );
+        }
+        return html.replace(
+          '<img src="/lens/silhouette.webp"',
+          '<img srcset="/preview/960/lens/silhouette.webp 960w, /lens/silhouette.webp 1920w" sizes="90vw" src="/lens/silhouette.webp"',
+        );
+      },
+    },
     {
       name: "app-routes",
       generateBundle() {

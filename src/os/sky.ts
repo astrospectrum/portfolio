@@ -49,8 +49,7 @@ export function updateTime(local: boolean) {
   const digits = document.querySelector("time")!;
   if (digits.dateTime !== time) {
     digits.dateTime = time;
-    digits.setAttribute("aria-label", time);
-    digits.innerHTML = clockFace(time);
+    digits.innerHTML = clockFace(time) + `<span class="sr-only">${time}</span>`;
   }
   document.querySelector("#date")!.textContent = now.toLocaleDateString(
     "en-US",

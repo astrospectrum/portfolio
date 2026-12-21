@@ -1,4 +1,20 @@
 import { passages } from "./passages";
+// Focus the destination without changing routes that use fragment navigation.
+const content = document.querySelector<HTMLElement>("body > main");
+if (content && document.querySelector("body > header")) {
+  const skip = document.createElement("a");
+  skip.className = "skip-content";
+  content.id ||= "main-content";
+  skip.href = "#" + content.id;
+  skip.textContent = "Skip to main content";
+  skip.onclick = (event) => {
+    event.preventDefault();
+    content.tabIndex = -1;
+    content.focus({ preventScroll: true });
+    content.scrollIntoView({ behavior: "instant" });
+  };
+  document.body.prepend(skip);
+}
 const nativeSound = document.querySelector<HTMLButtonElement>("#sound");
 const key = "portfolio-sound";
 const menu = document.querySelector("#navigation");
@@ -46,6 +62,7 @@ palette.setAttribute("aria-label", "Search the site");
 let openedBySlash = false;
 let input: HTMLInputElement;
 let results: HTMLElement;
+let announcement: HTMLElement;
 let mute: HTMLButtonElement;
 let records: string[][] = [];
 function sync() {
@@ -90,6 +107,13 @@ function draw() {
   const matches = records.filter(([name, , keywords]) =>
     (name + " " + keywords).toLowerCase().includes(q),
   );
+  announcement.textContent = q
+    ? matches.length === 1
+      ? "1 result"
+      : matches.length > 30
+        ? `Showing 30 of ${matches.length} results`
+        : `${matches.length} results`
+    : "";
   results.replaceChildren();
   for (const [name, url, kind] of matches.slice(0, q ? 30 : 18)) {
     const a = document.createElement("a");
@@ -124,6 +148,10 @@ async function openSearch(fromSlash = false) {
       '<div><input autofocus type="search" placeholder="Search pages, photos and titles" aria-label="Search site"><button aria-label="Close search">×</button></div><section aria-label="Results"></section><footer><button type="button"></button><span>↑ ↓ Navigate · Enter Open</span></footer>';
     document.body.append(palette);
     input = palette.querySelector("input")!;
+    announcement = document.createElement("span");
+    announcement.className = "sr-only";
+    announcement.setAttribute("role", "status");
+    palette.append(announcement);
     results = palette.querySelector("section")!;
     mute = palette.querySelector("footer button")!;
     palette.querySelector("button")!.onclick = () => palette.close();
@@ -173,6 +201,7 @@ async function openSearch(fromSlash = false) {
   sync();
   input.value = "";
   results.replaceChildren();
+  announcement.textContent = "";
   palette.showModal();
   input.focus();
   note(370);
@@ -247,7 +276,9 @@ window.addEventListener(
       e.altKey ||
       document.querySelector("dialog:modal") ||
       (e.target instanceof Element &&
-        e.target.closest('textarea,input,select,[contenteditable],.window[data-id="games"]'))
+        e.target.closest(
+          'textarea,input,select,[contenteditable],#stage,.window[data-id="games"]',
+        ))
     ) {
       step = 0;
       code = "";

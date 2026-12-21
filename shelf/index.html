@@ -27,12 +27,14 @@
     <main>
       <section class="cover">
         <h1>The Shelf</h1>
-        <iframe
-          class="soundtrack"
+        <div class="soundtrack">
+          <button type="button" aria-label="Load Sweden by C418 on Bandcamp">▶　Sweden · C418　↗ Bandcamp</button>
+          <template><iframe
           title="Sweden by C418 on Bandcamp"
           src="https://bandcamp.com/EmbeddedPlayer/track=890894942/size=small/bgcol=ffffff/linkcol=b33500/transparent=true/"
           allow="autoplay"
-        ></iframe>
+        ></iframe></template>
+        </div>
       </section>
       <a class="stats-link" href="/stats">Shelf stats &amp; taste comparison ↗</a><section aria-label="Collection">
         <div class="library-bar">
@@ -196,7 +198,7 @@
         <dialog id="trailer" aria-label="Trailer">
           <div class="player">
             <div class="player-bar">
-              <a target="_blank" rel="noopener" class="micro"
+              <a href="https://www.youtube.com/" target="_blank" rel="noopener" class="micro"
                 >Watch on YouTube ↗</a
               >
               <button class="round" aria-label="Close trailer" autofocus>

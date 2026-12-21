@@ -89,6 +89,7 @@ export const collection: Record<string, Entry[]> = {
     ["The Nightmare Before Christmas", 8],
   ],
   Anime: [
+    ["Clannad"],
     ["Code Geass"],
     ["Attack on Titan"],
     ["Paprika"],

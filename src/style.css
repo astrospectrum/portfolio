@@ -178,6 +178,10 @@ b {
   width: 102%;
   height: 98%;
 }
+.plate img {
+  object-fit: cover;
+  object-position: 80.8% 47%;
+}
 .plate {
   opacity: 0;
   mask-image: linear-gradient(transparent, #000 7%);
@@ -381,24 +385,79 @@ body:has(dialog:modal) {
   overflow: hidden;
 }
 #navigation::backdrop { background: transparent; }
+#navigation[open] {
+  display: flex;
+  flex-direction: column;
+  padding: max(12px, 3svh) var(--pad);
+  overscroll-behavior: contain;
+}
+.menu-head, .menu-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+}
+.menu-head a { min-height: 44px; }
+.menu-head svg { color: var(--orange); }
+#close { font-size: 19px; }
+.menu-tools {
+  border-top: 1px solid #f3ebe238;
+  font-size: 14px;
+  padding-top: 8px;
+}
 #navigation nav {
+  flex: 1 0 auto;
   display: grid;
-  align-content: center;
-  height: 100%;
-  padding: var(--pad);
-  font-size: min(9vw, 6.9svh);
-  letter-spacing: -0.075em;
+  grid-template-columns: 1.7fr 1fr;
+  align-items: center;
+  gap: 6vw;
+  padding-block: clamp(20px, 5svh, 72px);
+}
+.menu-primary {
+  display: grid;
+  font-size: min(8vw, 13svh);
+  letter-spacing: -.075em;
 }
 #navigation nav a {
   width: fit-content;
-  line-height: 1.1;
+  min-height: 44px;
+  line-height: 1.08;
   transition: color .22s, translate .32s ease-out;
 }
-#close {
-  position: absolute;
-  right: var(--pad);
-  top: 4%;
-  font-size: 20px;
+.menu-explore {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 2vw;
+  color: #d3cbc2;
+  font-size: clamp(17px, 1.8vw, 34px);
+}
+#explore-title {
+  grid-column: 1 / -1;
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f3ebe238;
+  color: var(--orange);
+}
+#navigation :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+@media (max-width: 720px) and (orientation: portrait) {
+  #navigation nav { grid-template-columns: 1fr; align-content: center; gap: 4svh; }
+  .menu-primary { font-size: min(13.3vw, 7.5svh); }
+  .menu-explore { font-size: 18px; }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  #navigation[open] { padding-block: 6px; }
+  #navigation nav { padding-block: 8px; gap: 12px; }
+  .menu-primary { font-size: min(13vw, 7svh); }
+  #explore-title { margin-bottom: 2px; padding-bottom: 6px; }
+  .menu-tools { padding-top: 0; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #navigation[open] { padding-block: 4px; }
+  #navigation nav { padding-block: 3px; gap: 3vw; grid-template-columns: 1.35fr 1fr; }
+  .menu-explore { font-size: 15px; }
+  #navigation .menu-explore a { min-height: clamp(36px, 11svh, 44px); }
+  #explore-title { margin-bottom: 0; padding-bottom: 6px; }
+  .menu-tools { padding-top: 0; }
 }
 @media (hover: hover) {
   .circle:hover,
@@ -582,9 +641,13 @@ body:has(dialog:modal) {
   pointer-events: none;
   z-index: -1;
 }
-.cinematic #home,
-.cinematic #about {
+.cinematic #home {
   background: transparent;
+}
+/* Keep the curved WebGL horizon in the padding, with paper behind the text
+   even before a scroll frame arrives or when graphics are interrupted. */
+.cinematic #about {
+  background-clip: content-box;
 }
 .cinematic .landscape,
 .cinematic #home:after {
@@ -784,14 +847,14 @@ header.compact {
   }
 }
 
-#navigation .lite-toggle{position:absolute;bottom:3vh;left:var(--pad)}
+
 .hero-links{display:flex;gap:22px;align-items:center;margin-top:clamp(12px,2vw,28px)}
 .hero-links a{min-height:40px;border-bottom:1px solid currentColor;font-size:clamp(15px,1.2vw,22px)}
 .hero-links a:first-child{border-color:#db490e}
 .hero-links a:hover{color:#a83200}
 #copy-phone{min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:5px}
 #copy-status{font-size:15px;color:#ff9b74}
-@media(max-height:560px) and (orientation:landscape){#navigation .lite-toggle{left:auto;right:var(--pad)}.hero-links{margin-top:6px}.hero-links a{min-height:32px}}
+@media(max-height:560px) and (orientation:landscape){.hero-links{margin-top:6px}.hero-links a{min-height:32px}}
 @media(max-width:680px){.hero-links a{background:#f3ebe2eb;padding:0 6px}.hero-links{gap:12px}}
 
 .extras{display:flex;gap:0 24px;flex-wrap:wrap;margin-top:20px}
@@ -801,3 +864,7 @@ header.compact {
 
 .cinematic .extras a{display:inline-flex;align-items:center}
 .cinematic #site-search footer{padding:4px 20px;min-height:52px;flex-direction:row}
+
+body:has(#cinema, .lens-track) :is(main, footer) :is(a, button, [tabindex]):focus-visible {
+  scroll-margin-top: 96px;
+}

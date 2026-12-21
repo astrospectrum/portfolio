@@ -126,10 +126,11 @@ menu.oncancel = (event) => {
   dismissMenu();
 };
 $("#close").onclick = dismissMenu;
-$("nav").onclick = (event) => {
+menu.onclick = (event) => {
   if (event.target instanceof Element && event.target.closest("a"))
     menu.close();
-  else dismissMenu();
+  else if (event.target === menu || event.target === menu.querySelector("nav"))
+    dismissMenu();
 };
 
 const plates = Array.from(document.querySelectorAll<HTMLElement>(".plate"));
@@ -255,7 +256,7 @@ if (!reduced) {
 
 let audio: AudioContext | undefined;
 const sound = $("#sound");
-sound.setAttribute("aria-label", "Ambient sound and navigation tones");
+sound.setAttribute("aria-label", "Sound off");
 
 // A short pluck for each link, in the same key as the opening.
 const notes = [330, 370, 440, 494, 554, 659, 740, 831, 880];
@@ -326,6 +327,7 @@ sound.onclick = async () => {
   }
   const on = sound.getAttribute("aria-pressed") === "false";
   sound.setAttribute("aria-pressed", String(on));
+  sound.setAttribute("aria-label", on ? "Sound on" : "Sound off");
   $("#sound b").textContent = on ? "on" : "off";
   if (on) {
     await audio.resume();
@@ -352,12 +354,46 @@ $("#copy-phone").onclick = async () => {
 const images = plates.map((p) => p.querySelector("img")!);
 lens(reduced);
 nightSky(reduced);
-if (!reduced)
+function startCinema() {
+  for (const image of images) {
+    if (image.dataset.src) image.src = image.dataset.src;
+  }
+  if (reduced) return;
   cinema(images, () => frame)
     .then((change) => (transition = change))
     .catch((error) => {
       console.warn("Using static hero fallback", error);
     });
+}
+// Warm the GPU during the opening fade, once the sound choice is made.
+if (opening.open) {
+  const start = () => {
+    opening.removeEventListener("submit", start);
+    opening.removeEventListener("close", start);
+    startCinema();
+  };
+  opening.addEventListener("submit", start);
+  opening.addEventListener("close", start);
+} else startCinema();
+
+// Only fetch the lower galleries as their sections approach the viewport.
+const previews = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      previews.unobserve(entry.target);
+      entry.target
+        .querySelectorAll<HTMLImageElement>("img[data-src]")
+        .forEach((image) => {
+          image.src = image.dataset.src!;
+        });
+    }
+  },
+  { rootMargin: "800px 0px" },
+);
+document
+  .querySelectorAll(".portraits, .world-screen")
+  .forEach((section) => previews.observe(section));
 
 portraits();
 worlds(reduced, chime);

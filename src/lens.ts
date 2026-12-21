@@ -17,6 +17,7 @@ export function lens(reduced: boolean) {
     renderer: ReturnType<typeof projector>;
   const ui = stage.querySelector<HTMLElement>(".camera-ui")!;
   const sheet = stage.querySelector<HTMLElement>(".contact-sheet")!;
+  const sheetToggle = ui.querySelector<HTMLButtonElement>(".show-sheet")!;
   const frames = sheet.querySelector<HTMLElement>(".sheet-frames")!;
   const audio = cameraAudio(ui.querySelector(".shutter-sound")!);
   const printFrame = printDialog(document.querySelector(".camera-print")!);
@@ -33,6 +34,8 @@ export function lens(reduced: boolean) {
   const images = photos.map((photo, i) => {
     const img = new Image();
     img.alt = photo.alt;
+    img.width = photo.width;
+    img.height = photo.height;
     img.decoding = "async";
     img.loading = "lazy";
     img.fetchPriority = "low";
@@ -43,6 +46,9 @@ export function lens(reduced: boolean) {
     button.setAttribute("aria-label", "Show " + photo.title);
     const thumb = new Image();
     thumb.style.objectPosition = img.style.objectPosition;
+    thumb.loading = "lazy";
+    thumb.decoding = "async";
+    thumb.fetchPriority = "low";
     thumb.src = photo.src.replace("/lens/", "/thumbs/");
     thumb.alt = "";
     button.append(thumb);
@@ -60,11 +66,21 @@ export function lens(reduced: boolean) {
   });
   const full = document.querySelector<HTMLDialogElement>(".full-photo")!;
   const print = full.querySelector("img")!;
+  const data = full.querySelector<HTMLElement>("#photo-data")!;
+  const info = full.querySelector<HTMLButtonElement>(".photo-info")!;
+  function photoInfo(open: boolean) {
+    data.hidden = !open;
+    data.setAttribute("aria-hidden", String(!open));
+    info.setAttribute("aria-expanded", String(open));
+  }
+  info.onclick = () => photoInfo(!!data.hidden);
+  full.onclose = () => {
+    if (!full.open) photoInfo(false);
+  };
   stage.querySelector<HTMLButtonElement>(".expand-photo")!.onclick = () => {
     print.alt = photos[active].alt;
     const photo = photos[active];
-    const data = full.querySelector<HTMLElement>("#photo-data")!;
-    data.hidden = true;
+    photoInfo(false);
     data.innerHTML =
       '<strong></strong><span>Renessans oromgohi · Yusufxona, Uzbekistan</span><span class="dimensions"></span><a href="/map#' +
       active +
@@ -73,12 +89,6 @@ export function lens(reduced: boolean) {
     print.onload = () => {
       data.querySelector(".dimensions")!.textContent =
         print.naturalWidth + " × " + print.naturalHeight + " px · WebP";
-    };
-    const info = full.querySelector<HTMLButtonElement>(".photo-info")!;
-    info.setAttribute("aria-expanded", "false");
-    info.onclick = () => {
-      data.hidden = !data.hidden;
-      info.setAttribute("aria-expanded", String(!data.hidden));
     };
     print.src = photo.src;
     full.showModal();
@@ -222,7 +232,8 @@ export function lens(reduced: boolean) {
     const initial = active < 0;
     active = index;
     const photo = photos[index];
-    if (!images[index].hasAttribute("src")) images[index].src = photo.src;
+    if ((reduced || inFrame()) && !images[index].hasAttribute("src"))
+      images[index].src = photo.src;
     images.forEach((image, i) => {
       image.classList.toggle("active", i === index);
       image.setAttribute("aria-hidden", String(i !== index));
@@ -295,12 +306,20 @@ export function lens(reduced: boolean) {
     if (visible !== sheetOpen) {
       const refocus = (visible ? ui : sheet).contains(document.activeElement);
       sheetOpen = visible;
-      sheet.inert = !visible;
-      ui.inert = visible;
+      sheetToggle.setAttribute("aria-expanded", String(visible));
+      const incoming = visible ? sheet : ui;
+      const outgoing = visible ? ui : sheet;
+      incoming.inert = false;
+      incoming.removeAttribute("aria-hidden");
       if (refocus && active >= 0)
-        (visible ? (frames.children[active] as HTMLElement) : shutter).focus({
+        (visible
+          ? (frames.children[active] as HTMLElement)
+          : sheetToggle
+        ).focus({
           preventScroll: true,
         });
+      outgoing.inert = true;
+      outgoing.setAttribute("aria-hidden", "true");
     }
     if (amount === target) return;
     target = amount;
@@ -334,7 +353,7 @@ export function lens(reduced: boolean) {
     if (sheetOpen && !reduced) autofocus();
     sheetProgress(0, sheetOpen);
   }
-  ui.querySelector<HTMLButtonElement>(".show-sheet")!.onclick = () => {
+  sheetToggle.onclick = () => {
     returnIndex = active;
     if (!reduced) seek(length);
     sheetProgress(1, true);

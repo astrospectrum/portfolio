@@ -23,7 +23,8 @@ export function sea(dialog: HTMLDialogElement, reduced: boolean) {
     previous = now;
     const t = now * 0.00065;
     offset += (aim - offset) * follow;
-    ctx.clearRect(0, 0, width, height);
+    // Only the reflection band changes between frames.
+    ctx.clearRect(0, height * 0.54 - 5, width, height * 0.17 + 10);
     const radius = Math.min(
       width * (width > height ? 0.07 : 0.17),
       height * (width > height ? 0.115 : 0.1),

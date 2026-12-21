@@ -21,7 +21,19 @@ export function titlePage(html: string, id: string) {
       " — " +
       info.description,
   );
+  const seed = JSON.stringify({ [item.title]: info }).replaceAll(
+    "<",
+    "\\u003c",
+  );
   return html
+    .replace(
+      "</head>",
+      () => `
+      <link rel="preload" as="image" href="/backdrops/${id}.webp" fetchpriority="high">
+      <link rel="preload" as="image" href="/posters/${id}.webp" fetchpriority="high">
+      <script type="application/json" id="title-data">${seed}</script>
+    </head>`,
+    )
     .replace(/<title>.*?<\/title>/, () => "<title>" + title + "</title>")
     .replace(
       /((?:name="description"|property="og:description")\s+content=")[^"]+"/g,

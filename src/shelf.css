@@ -43,6 +43,23 @@
   height: 42px;
   border: 0;
 }
+.soundtrack :is(button, iframe) {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.soundtrack button {
+  background: transparent;
+  border-block: 1px solid currentColor;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+/* Reserve the first screen while the collection is being populated. */
+main:has(ol:empty) .end {
+  visibility: hidden;
+}
 .tools,
 .fields,
 #filters,
@@ -60,6 +77,9 @@
 #filters,
 .fields {
   gap: 2vw;
+}
+#filters {
+  min-height: 44px;
 }
 #filters button {
   gap: 6px;
@@ -1352,3 +1372,10 @@
 .showcase .tools[hidden] + .columns {
   display: none;
 }
+
+@media (min-height: 531px) {
+  #shelf ol button {
+    scroll-margin-top: calc(var(--filter-height, 0px) + 12px);
+  }
+}
+#shelf:not(.showcase) header { background: var(--paper); }

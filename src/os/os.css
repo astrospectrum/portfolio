@@ -1077,7 +1077,8 @@ body.still *:after {
   }
 }
 #cmd:focus-visible {
-  outline: none;
+  outline: 2px solid #89eccc;
+  outline-offset: 1px;
   caret-color: #89eccc;
 }
 .terminal form:focus-within label {

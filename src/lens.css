@@ -91,7 +91,7 @@
   justify-self: start;
 }
 #lens-heading,
-.sheet-title h3 {
+.sheet-title h2 {
   font-size: clamp(34px, 4.3vw, 96px);
   letter-spacing: -0.075em;
   font-weight: 450;
@@ -519,9 +519,6 @@
   color: var(--ink);
   min-height: 44px;
 }
-.print-actions a:not([href]) {
-  opacity: 0.55;
-}
 .print-message {
   display: block;
   text-align: center;
@@ -724,7 +721,7 @@ dialog.full-photo {
   .sheet-foot {
     font-size: clamp(9px, 2.55vw, 14px);
   }
-  .sheet-title h3 {
+  .sheet-title h2 {
     font-size: clamp(32px, 10vw, 65px);
   }
   .compact .current-section {
@@ -851,7 +848,7 @@ dialog.full-photo {
   .sheet-foot {
     padding: 0;
   }
-  .sheet-title h3 {
+  .sheet-title h2 {
     font-size: 26px;
   }
   .print-paper {

@@ -57,6 +57,22 @@ function go(i: number) {
     behavior: minimal() ? "instant" : "smooth",
   });
 }
+// Decode only the current scene and its immediate transition partners.
+const trails = paintings.map(() => new Image());
+const ready = new Set<number>();
+function prepare(i: number) {
+  const image = trails[i];
+  if (!image || image.hasAttribute("src")) return;
+  image.fetchPriority = i === active ? "high" : "low";
+  image.src = "/art/trail/" + paintings[i].id + ".webp";
+  image
+    .decode()
+    .then(() => {
+      ready.add(i);
+      schedule();
+    })
+    .catch(() => console.warn("Using still painting", paintings[i].id));
+}
 let previousPosition = -1,
   previousStill = false;
 let draw: ReturnType<typeof renderer>,
@@ -81,7 +97,7 @@ function render(now: number) {
   }
   const target = Math.max(0, Math.min(frames.length, scrollY / height));
   // Ease wheel ticks and touch flings without intercepting native scrolling.
-  const still = minimal() || paused || !draw;
+  let still = minimal() || paused || !draw;
   const diff = target - previousPosition;
   const pos =
     still || previousPosition < 0 || Math.abs(diff) < 0.00008
@@ -95,6 +111,12 @@ function render(now: number) {
       ? 0
       : Math.min(1, Math.max(0, (local - 0.42) / 0.58));
   const index = base + Number(mix >= 0.5);
+  if (!still) {
+    prepare(base);
+    prepare(base + 1);
+    prepare(base - 1);
+    still = !ready.has(base) || (mix > 0 && !ready.has(base + 1));
+  }
   // Keep the previous frame visible until the replacement still is ready.
   if (still) {
     const image = stillImage(index);
@@ -155,6 +177,8 @@ function render(now: number) {
     draw(base, mix, local, now);
     last = now;
     schedule();
+  } else if (draw && !minimal() && !paused && pos !== target) {
+    schedule();
   }
 }
 const initial = paintings.findIndex((p) => p.id === location.hash.slice(1));
@@ -167,13 +191,8 @@ async function initialize() {
   if (initialized || minimal()) return;
   initialized = true;
   try {
-    const images = paintings.map((work) => {
-      const img = new Image();
-      img.src = "/art/trail/" + work.id + ".webp";
-      return img;
-    });
-    await Promise.all(images.map((img) => img.decode()));
-    draw = renderer(canvas, images);
+    prepare(active);
+    draw = renderer(canvas, trails);
     schedule();
   } catch (error) {
     console.warn("Using still paintings", error);

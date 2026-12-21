@@ -79,7 +79,7 @@ const system: System = {
 };
 const wm = windows(system);
 function open(id: App, index?: number) {
-  menu.hidden = true;
+  closePopup();
   wm.open(id, index);
   syncPrefs();
 }
@@ -107,7 +107,16 @@ function shortcuts() {
     : ["files", "projects", "photos", "readme", "games"];
   const pinned: App[] = compact.matches
     ? ["files", "terminal", "games", "music", "settings"]
-    : ["files", "terminal", "music", "notes", "games", "shelf", "settings", "trash"];
+    : [
+        "files",
+        "terminal",
+        "music",
+        "notes",
+        "games",
+        "shelf",
+        "settings",
+        "trash",
+      ];
   icons.innerHTML = desktop.map(shortcut).join("");
   dock.innerHTML = pinned.map(shortcut).join("");
   dock.querySelectorAll("button").forEach((b) => {
@@ -148,7 +157,22 @@ function appList(query = "") {
 }
 const viewMenu =
   '<button data-action="desktop">Show desktop</button><button data-open="settings">Change wallpaper</button><button data-action="arrange">Arrange icons</button><button data-action="full">Toggle full screen</button>';
+let opener: HTMLElement | undefined;
+for (const button of bar.querySelectorAll("[data-menu]")) {
+  button.setAttribute("aria-controls", menu.id);
+  button.setAttribute("aria-expanded", "false");
+}
+function closePopup(restore = false) {
+  if (menu.hidden) return;
+  menu.hidden = true;
+  opener?.setAttribute("aria-expanded", "false");
+  if (restore) opener?.focus({ preventScroll: true });
+  opener = undefined;
+}
 function popup(type: string, x: number, y: number) {
+  closePopup();
+  opener = bar.querySelector<HTMLElement>(`[data-menu="${type}"]`) ?? undefined;
+  opener?.setAttribute("aria-expanded", "true");
   menu.className = type;
   menu.hidden = false;
   let content = "";
@@ -218,20 +242,20 @@ document.addEventListener("click", (e) => {
     "[data-menu],[data-open],[data-action],[data-wall]",
   );
   if (!item) {
-    if (!menu.contains(el)) menu.hidden = true;
+    if (!menu.contains(el)) closePopup();
     return;
   }
   const { menu: type, open: id, action, wall: n } = item.dataset;
   if (type) {
     if (!menu.hidden && menu.className === type) {
-      menu.hidden = true;
+      closePopup();
       return;
     }
     const rect = item.getBoundingClientRect();
     popup(type, rect.left, rect.bottom + 6);
     return;
   }
-  menu.hidden = true;
+  closePopup(!id && menu.contains(item));
   if (id) open(id as App);
   if (n !== undefined) wallpaper(Number(n));
   if (action === "arrange") tidy();
@@ -259,7 +283,7 @@ $("#desktop").oncontextmenu = (e) => {
 window.addEventListener("keydown", (e) => {
   if (document.querySelector("dialog:modal")) return;
   if (e.key === "Escape") {
-    if (!menu.hidden) menu.hidden = true;
+    if (!menu.hidden) closePopup(true);
     else wm.minimize();
   }
   if (e.altKey && e.code === "Space") {
@@ -268,7 +292,7 @@ window.addEventListener("keydown", (e) => {
   }
 });
 window.addEventListener("resize", () => {
-  if (menu.className !== "search") menu.hidden = true;
+  if (menu.className !== "search") closePopup();
 });
 if (prefs.motion) {
   $(".sky").animate(

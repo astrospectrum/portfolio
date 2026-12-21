@@ -60,7 +60,9 @@ function select(index: number) {
   });
   get(".eyebrow b").textContent = "0" + (index + 1) + " / 04";
   get(".eyebrow span").textContent = data.category;
-  title(get(".pitch h2"), data.name);
+  const heading = get(".pitch h2");
+  if (heading.textContent?.trim() !== data.name.join(""))
+    title(heading, data.name);
   get(".pitch p").textContent = data.summary;
   exhibit.setAttribute("aria-label", "Preview " + data.name.join(""));
   get(".byline span").textContent = data.name.join("") + " / 0" + (index + 1);
@@ -93,13 +95,15 @@ function select(index: number) {
     el.animate([from, {}], { duration, delay, easing, fill: "backwards" });
   };
   reveal(get(".backdrop"), { opacity: 0, scale: 1.18 }, 0, 1050);
-  Array.from(pitch.children).forEach((el, i) =>
+  Array.from(pitch.children).forEach((el, i) => {
+    // The initial heading already animates from first paint in CSS.
+    if (initial && el === heading) return;
     reveal(
       el,
       { opacity: 0, translate: "0 20px", clipPath: "inset(0 0 100% 0)" },
       i * 48,
-    ),
-  );
+    );
+  });
   Array.from(covers[index].children).forEach((el, i) =>
     reveal(
       el,
