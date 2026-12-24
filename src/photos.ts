@@ -46,14 +46,33 @@ export const campPhotos = [
     alt: "The water tower in silhouette against streaks of light over the mountains",
     focus: [0.44, 0.46],
   },
-].map((p) => ({ ...p, series: "Yusufxona" }));
+].map((p) => ({
+  ...p,
+  series: "Yusufxona",
+  location: "Yusufxona, Uzbekistan",
+  pin: [41.615, 70.044],
+  randomized: false,
+}));
 
 // Preserve existing numeric permalinks. Append new series instead of reordering.
-export const photos = [...campPhotos, ...seriesPhotos];
-export const featured = [
-  "still-water",
-  "checkmate",
-  "looking-up",
-  "gold-between-branches",
-  "northbound",
-].map((slug) => photos.find((p) => p.src === "/lens/" + slug + ".webp")!);
+// Stable illustrative markers within 1.5 km of Amir Temur Square, never EXIF coordinates.
+function cityPin(src: string) {
+  let seed = 2166136261;
+  for (const c of src) seed = Math.imul(seed ^ c.charCodeAt(0), 16777619) >>> 0;
+  const angle = (2 * Math.PI * (seed & 65535)) / 65536;
+  const radius = 1.5 * Math.sqrt((seed >>> 16) / 65536);
+  return [
+    41.311 + (radius * Math.cos(angle)) / 111,
+    69.279 + (radius * Math.sin(angle)) / 83.5,
+  ].map((n) => Number(n.toFixed(4)));
+}
+export const photos = [
+  ...campPhotos,
+  ...seriesPhotos.map((p) => ({
+    ...p,
+    location: "Tashkent, Uzbekistan",
+    pin: cityPin(p.src),
+    randomized: true,
+  })),
+];
+export const featured = campPhotos;

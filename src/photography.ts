@@ -88,7 +88,7 @@ function show(n: number) {
   print.querySelector("strong")!.textContent = p.title;
   print.querySelector("span")!.textContent = p.note;
   const link = print.querySelector("a")!;
-  link.hidden = p.series !== "Yusufxona";
+  link.title = p.location;
   link.href = "/map#" + index;
   if (!print.open) print.showModal();
 }

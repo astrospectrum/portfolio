@@ -200,6 +200,7 @@
   object-fit: contain;
 }
 .map-images {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   margin: 14px 0;
 }
 .map-images button {

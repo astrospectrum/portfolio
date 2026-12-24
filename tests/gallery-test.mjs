@@ -42,10 +42,7 @@ try {
       if (series === "Night Shift") await shot("nightset");
       await p.click(".proof-tile:visible");
       assert.equal(await p.textContent("#print-name"), subset[0].title);
-      assert.equal(
-        await p.isVisible(".print-caption a"),
-        series === "Yusufxona",
-      );
+      assert.equal(await p.isVisible(".print-caption a"), true);
       await p.keyboard.press("ArrowLeft");
       assert.equal(await p.textContent("#print-name"), subset.at(-1).title);
       await p.keyboard.press("Escape");
@@ -61,8 +58,7 @@ try {
       await p.click(".photo-info");
       assert.equal(
         await p.getAttribute("#photo-data a", "href"),
-        (item.series === "Yusufxona" ? "/map#" : "/photography#") +
-          photos.indexOf(item),
+        "/map#" + photos.indexOf(item),
       );
       await p.keyboard.press("Escape");
     }

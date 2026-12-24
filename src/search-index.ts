@@ -5,7 +5,7 @@ import { scenes } from "./lab/scenes";
 export const links = [
   ["Home", "/", "Index"],
   ["Photography", "/photography", "Gallery"],
-  ["Photo map", "/map", "Renessans"],
+  ["Photo map", "/map", "Renessans · Yusufxona · Tashkent"],
   ["About", "/#about", "Sardor"],
   ["Projects", "/projects", "AstroSpectrum"],
   ["Astro Meet", "/projects#astro-meet", "Project · Video calls"],

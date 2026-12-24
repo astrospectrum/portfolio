@@ -26,8 +26,7 @@ export function printDialog(dialog: HTMLDialogElement) {
   return async (index: number) => {
     const request = ++version;
     const photo = photos[index];
-    const location =
-      photo.series === "Yusufxona" ? "Yusufxona, Uzbekistan" : photo.series;
+    const location = photo.location;
     label.textContent = location;
     image.src = photo.src;
     image.alt = photo.alt;

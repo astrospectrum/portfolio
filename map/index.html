@@ -6,7 +6,7 @@
     <title>Photo map — Sardor Sunatullayev</title>
     <meta
       name="description"
-      content="Five photographs from Renessans oromgohi in Yusufxona, Uzbekistan."
+      content="Explore photographs from Tashkent and Yusufxona, Uzbekistan, with approximate map locations."
     />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
@@ -22,20 +22,10 @@
       <h1>Photo map</h1>
       <section class="location">
         <div>
-          <h2>Renessans oromgohi</h2>
-          <p>Yusufxona, Uzbekistan · 5 photographs</p>
-          <iframe
-            title="Interactive map of the Renessans camp area"
-            loading="lazy"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=69.973%2C41.574%2C70.116%2C41.656&amp;layer=mapnik&amp;marker=41.615%2C70.044"
-          ></iframe
-          ><small
-            >Approximate location for all five photos ·
-            <a
-              href="https://www.openstreetmap.org/?mlat=41.615&amp;mlon=70.044#map=14/41.615/70.044"
-              >OpenStreetMap ↗</a
-            ></small
-          >
+          <h2 id="place"></h2>
+          <p id="place-note"></p>
+          <iframe title="Photo location map" loading="lazy"></iframe>
+          <small><a id="map-source">OpenStreetMap ↗</a></small>
         </div>
         <div>
           <a id="original" href="/#light"><img alt="" /></a>
@@ -44,7 +34,7 @@
             role="group"
             aria-label="Select photograph"
           ></div>
-          <p aria-live="polite" id="map-caption" aria-live="polite"></p>
+          <p aria-live="polite" id="map-caption"></p>
         </div>
       </section>
       <div class="next">

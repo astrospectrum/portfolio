@@ -37,7 +37,7 @@ try {
   await page.click('#gallery-map');
   await page.waitForSelector(".map-images button");
   const photos = page.locator(".map-images button");
-  assert.equal(await photos.count(), 5);
+  assert.equal(await photos.count(), 25);
   for (const i of [0, 1, 2, 3, 4]) {
     await photos.nth(i).click();
     const title = await photos.nth(i).locator("img").getAttribute("alt");

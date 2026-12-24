@@ -88,15 +88,15 @@ export function lens(reduced: boolean) {
     analyzer.select(photo);
     photoInfo(false);
     const id = archive.indexOf(photo);
-    const mapped = photo.series === "Yusufxona";
+    const mapped = !photo.randomized;
     data.innerHTML =
       '<strong></strong><span></span><span class="dimensions"></span><a></a>';
     data.querySelector("span")!.textContent = mapped
       ? "Renessans oromgohi · Yusufxona, Uzbekistan"
-      : photo.series;
+      : photo.location;
     const link = data.querySelector("a")!;
-    link.href = (mapped ? "/map#" : "/photography#") + id;
-    link.textContent = mapped ? "View on map ↗" : "View in gallery ↗";
+    link.href = "/map#" + id;
+    link.textContent = "View on map ↗";
     data.querySelector("strong")!.textContent = photo.title;
     print.onload = () => {
       data.querySelector(".dimensions")!.textContent =
@@ -320,8 +320,7 @@ export function lens(reduced: boolean) {
       if (i === index) proofs.children[i].setAttribute("aria-current", "true");
       else proofs.children[i].removeAttribute("aria-current");
     });
-    caption.querySelector("span")!.textContent =
-      photo.series === "Yusufxona" ? "Yusufxona, Uzbekistan" : photo.series;
+    caption.querySelector("span")!.textContent = photo.location;
     caption.querySelector("h3")!.textContent = photo.title;
     caption.querySelector("p")!.textContent = photo.note;
     const visible = !sheetOpen && inFrame();

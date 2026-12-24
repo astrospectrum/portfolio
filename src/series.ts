@@ -3,7 +3,7 @@ export const seriesPhotos = [
     src: "/lens/northbound.webp",
     width: 1280,
     height: 960,
-    title: "Northbound",
+    title: "Stars",
     series: "Night Shift",
     alt: "Star trails curve around a point low on the left, cut by a dark silhouette on the right.",
     note: "The sky turns around a quiet patch of black.",
