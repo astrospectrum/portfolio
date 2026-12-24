@@ -46,7 +46,7 @@ const states = [
   ["/os", "#dock [data-open=games]"],
   ["/photography", ".proofs-grid button"],
   ["/projects", ".review-demo"],
-  ["/shelf", ".lists [value=masterpiece]"],
+  ["/shelf", ".collections summary", ".lists [value=masterpiece]"],
   ["/?intro"],
 ];
 const browser = await chromium.launch({

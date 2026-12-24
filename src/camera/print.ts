@@ -1,4 +1,4 @@
-import { photos } from "../photos";
+import { featured as photos } from "../photos";
 
 // Render from the original file so the print keeps the full frame, even
 // when the viewfinder is cropped for a phone screen.
@@ -9,7 +9,7 @@ export function printDialog(dialog: HTMLDialogElement) {
   const link = document.createElement("a");
   link.textContent = "Download print ↓";
   const status = dialog.querySelector<HTMLElement>(".print-message")!;
-  const location = paper.querySelector("span")!.textContent!;
+  const label = paper.querySelector("span")!;
   const signature = paper.querySelector("em")!.textContent!;
   let url = "",
     version = 0;
@@ -26,6 +26,9 @@ export function printDialog(dialog: HTMLDialogElement) {
   return async (index: number) => {
     const request = ++version;
     const photo = photos[index];
+    const location =
+      photo.series === "Yusufxona" ? "Yusufxona, Uzbekistan" : photo.series;
+    label.textContent = location;
     image.src = photo.src;
     image.alt = photo.alt;
     paper.querySelector("strong")!.textContent = photo.title;

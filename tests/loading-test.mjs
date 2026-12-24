@@ -54,9 +54,9 @@ try {
     await img.decode();
     return new URL(img.currentSrc).pathname;
   });
-  assert.equal(source, "/preview/540/lens/still-water.webp");
+  assert.equal(source, "/preview/960/lens/still-water.webp");
   await tile.tap();
-  await page.locator("#print img").evaluate(async (img) => {
+  await page.locator("#print > img").evaluate(async (img) => {
     await img.decode();
     if (img.naturalWidth !== 1920)
       throw Error("Expected the original photograph");
@@ -77,6 +77,7 @@ try {
     () => document.querySelector(".tile-art img")?.naturalWidth,
   );
   assert(!requests.some(({ hostname }) => hostname === "bandcamp.com"));
+  await page.tap(".extras-menu summary");
   await Promise.all([
     page.waitForRequest("https://bandcamp.com/**"),
     page.tap(".soundtrack button"),

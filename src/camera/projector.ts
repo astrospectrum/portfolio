@@ -1,7 +1,7 @@
 import gsap from "gsap";
 import { program } from "../webgl";
 import fragment from "../lens.frag?raw";
-import { photos } from "../photos";
+import { featured as photos } from "../photos";
 
 export function projector(
   canvas: HTMLCanvasElement,

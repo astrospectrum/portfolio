@@ -1,4 +1,4 @@
-import { photos } from "./photos";
+import { campPhotos as photos } from "./photos";
 const gallery = document.querySelector(".map-images")!;
 const original = document.querySelector<HTMLAnchorElement>("#original")!;
 const image = original.querySelector("img")!;

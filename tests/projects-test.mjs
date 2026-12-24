@@ -40,7 +40,14 @@ try {
       if (width === 390) {
         await page.click(".preview-action");
         await page.waitForSelector("#demo[open]");
-        if (i === 1) {
+        if (i === 0) {
+          await page.click(".review-items button");
+          await page.waitForSelector(".result-gallery img");
+          assert.equal(
+            await page.innerText(".result-gallery figcaption"),
+            "Still Water",
+          );
+        } else if (i === 1) {
           await page.click(".join");
           await page.click(".peer");
           await page.click(".mic");

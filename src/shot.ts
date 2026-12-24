@@ -70,7 +70,7 @@ export function shotAnalyzer(
   trigger.type = "button";
   trigger.innerHTML =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="4"/></svg>Analyze Shot';
-  trigger.title = "View Gemini’s analysis of this photo";
+  trigger.title = "View the lighting, composition and palette";
   const panel = document.createElement("section");
   panel.id = "shot-analysis";
   panel.hidden = true;

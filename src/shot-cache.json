@@ -72,5 +72,305 @@
       "composition": "The rounded tank on the left balances the tall, narrow poplar on the right. The open space between them reveals a faint mountain ridge.",
       "technicalNote": "The sharp outlines of the railings and branches stand out against successively softer ridges in the distance."
     }
+  },
+  "/lens/northbound.webp": {
+    "hash": "06a28a076817b4e00b46e399daa20273b8427032a680a8bc0ab1520e11bf5f57",
+    "analysis": {
+      "palette": [
+        "#1a1b18",
+        "#232421",
+        "#2c2d2a",
+        "#383a35",
+        "#464842"
+      ],
+      "lighting": "The longer arcs are brighter on the right, where more stars cross the frame.",
+      "composition": "Concentric arcs pull the eye toward the lower left.",
+      "technicalNote": "The trails record rotation over time while the foreground stays fixed."
+    }
+  },
+  "/lens/gold-between-branches.webp": {
+    "hash": "9ec3ada91f9a67999a386c8ab7e9c4e126712b3245597cbae7309b75c88b8cdc",
+    "analysis": {
+      "palette": [
+        "#261a13",
+        "#674832",
+        "#a97b52",
+        "#deaf7b",
+        "#f9ebbe"
+      ],
+      "lighting": "The amber backlight reduces the leaves to a lace of silhouettes.",
+      "composition": "A fork in the branches brackets the sun above its reflection.",
+      "technicalNote": "Retaining the warm sky leaves very little detail in the foreground."
+    }
+  },
+  "/lens/signal.webp": {
+    "hash": "43d55170bfe75c667fbe4e9511178dda2b731385f7a8cb487cc0636469f6596f",
+    "analysis": {
+      "palette": [
+        "#161311",
+        "#503828",
+        "#986a4d",
+        "#c08c5c",
+        "#e0a972"
+      ],
+      "lighting": "The brightest clouds sit just above the ridge on the right.",
+      "composition": "The mast interrupts two nearly horizontal bands of color.",
+      "technicalNote": "The fine silhouette depends on a sharp edge against the sky."
+    }
+  },
+  "/lens/night-garden.webp": {
+    "hash": "a5be641d43599ad2d088ce0557fd78fe3ba2187a421f290a74c1a7949b44a32f",
+    "analysis": {
+      "palette": [
+        "#161c1d",
+        "#2f3642",
+        "#2e3714",
+        "#505142",
+        "#7b7557"
+      ],
+      "lighting": "A narrow pool of light picks out green against the cool darkness.",
+      "composition": "The diagonal glow leads up and out of the foliage.",
+      "technicalNote": "Dark negative space separates the fine leaves from the sky."
+    }
+  },
+  "/lens/blue-interval.webp": {
+    "hash": "42186f6eb0d72a4c0c4984c698745cf2f8267c9b54c956e0827b41f4baeaf05e",
+    "analysis": {
+      "palette": [
+        "#1f2e17",
+        "#4a567e",
+        "#4b5d23",
+        "#907f99",
+        "#9fa9d7"
+      ],
+      "lighting": "Soft pink light thins out against a much cooler sky.",
+      "composition": "A broken V of foliage holds the brightest part of the cloud.",
+      "technicalNote": "The sky stays smooth while individual leaves remain distinct."
+    }
+  },
+  "/lens/checkmate.webp": {
+    "hash": "d825de9f4200a0f407a5a3443347ec2147452a28a0a3d18f0b6c251954409647",
+    "analysis": {
+      "palette": [
+        "#1d2215",
+        "#4a4f53",
+        "#7c7f84",
+        "#a7acb5",
+        "#d7dce5"
+      ],
+      "lighting": "Open shade gives the fur softer contrast than the paving.",
+      "composition": "The pavement squares recede behind the upright figure.",
+      "technicalNote": "A low viewpoint puts the eyes near the line of the distant pavement."
+    }
+  },
+  "/lens/in-the-grass.webp": {
+    "hash": "6447088be53c084ac0f0469f9a35dfa3aea19a4d79054ed12b89bdbf7896d8cd",
+    "analysis": {
+      "palette": [
+        "#495320",
+        "#156c93",
+        "#7e8736",
+        "#ad9884",
+        "#d4d7dc"
+      ],
+      "lighting": "Blue behind the kitten cools the warm brown coat.",
+      "composition": "The turn of the head breaks the curve of the body.",
+      "technicalNote": "Soft foreground blades separate the kitten from the camera."
+    }
+  },
+  "/lens/warm-side.webp": {
+    "hash": "6d9dff5ae923ae71fa4b9a37c8f14afa2f18ca41d03f93f97898b2b32f19c424",
+    "analysis": {
+      "palette": [
+        "#34241b",
+        "#996c4d",
+        "#4f88b2",
+        "#6ea8d4",
+        "#c7af9c"
+      ],
+      "lighting": "Warm side light gives the closed eyelids and muzzle a bright rim.",
+      "composition": "The ears make a triangle with the tip of the nose.",
+      "technicalNote": "The shallow plane of focus lets the near edge dissolve into color."
+    }
+  },
+  "/lens/crossing.webp": {
+    "hash": "02d620d5e1961f423a7c53877759a3de6df178012a65f5d970220ff25ad46b75",
+    "analysis": {
+      "palette": [
+        "#1c171b",
+        "#7b645e",
+        "#a48571",
+        "#c4a589",
+        "#d5c2ac"
+      ],
+      "lighting": "The pale coat scatters light against a warm muted road.",
+      "composition": "The length of the body directs attention toward the turned head.",
+      "technicalNote": "The suspended paw preserves a single phase of the stride."
+    }
+  },
+  "/lens/half-light.webp": {
+    "hash": "b2533cd60d1d0f9f5b3d4e0dcfefed06eb6c81708687eefaf2168be98212076a",
+    "analysis": {
+      "palette": [
+        "#040910",
+        "#42453a",
+        "#928971",
+        "#c2bbb0",
+        "#dbd6d0"
+      ],
+      "lighting": "Hard light from the left separates whiskers from a black field.",
+      "composition": "The bright eye anchors the boundary between light and shade.",
+      "technicalNote": "The limited shadow detail concentrates attention on the lit fur."
+    }
+  },
+  "/lens/looking-up.webp": {
+    "hash": "bd0e904347d61b1713231a8d5209a70f18b4243cd5170c965cbe706265eb925a",
+    "analysis": {
+      "palette": [
+        "#4d5048",
+        "#8e8373",
+        "#909eb2",
+        "#94b7ea",
+        "#bfd1ef"
+      ],
+      "lighting": "Pale stone reflects light into the darker center of the ceiling.",
+      "composition": "Four diagonals converge on the nested circles overhead.",
+      "technicalNote": "The upward camera angle makes parallel columns appear to lean inward."
+    }
+  },
+  "/lens/turquoise.webp": {
+    "hash": "5ac10cff3d9185f1aca737a5f94939bdfd54c4e91be831ebbfcd3f279edc0814",
+    "analysis": {
+      "palette": [
+        "#282619",
+        "#524d3c",
+        "#296b83",
+        "#70939f",
+        "#b7cae2"
+      ],
+      "lighting": "Sunlight moves from a pale highlight into teal shade across the dome.",
+      "composition": "The finial marks the axis between two descending curves.",
+      "technicalNote": "Fine repeating tiles give the smooth silhouette a sense of scale."
+    }
+  },
+  "/lens/the-wheel.webp": {
+    "hash": "a30eda71b422e672e747215bde1170a97ad9c34af862ae45a265474c7f4d7067",
+    "analysis": {
+      "palette": [
+        "#1e1c19",
+        "#515050",
+        "#6f7275",
+        "#8b929a",
+        "#a4b3c0"
+      ],
+      "lighting": "Flat backlight turns the cabins into small dark intervals.",
+      "composition": "The cropped arc pushes the center of the wheel toward the lower right.",
+      "technicalNote": "The sharp spokes keep the open sky divided into narrow wedges."
+    }
+  },
+  "/lens/windowsill.webp": {
+    "hash": "b88fd0d95ab892596893afe13d67b82354713e00ed460c2faa8b39da1dd484d4",
+    "analysis": {
+      "palette": [
+        "#150e09",
+        "#4f3f30",
+        "#986841",
+        "#8c8276",
+        "#e1b480"
+      ],
+      "lighting": "A hard rectangle of light warms the terracotta and the wall.",
+      "composition": "The sill leads across the pots to the plant trailing down the wall.",
+      "technicalNote": "Deep shadow around the window isolates the lit surfaces."
+    }
+  },
+  "/lens/thin-lines.webp": {
+    "hash": "24d4b777ba90363f3f8a8901e4c659dfee5cc9f8aa2ffd19eaa3923a392ce8a4",
+    "analysis": {
+      "palette": [
+        "#0c0c0a",
+        "#725848",
+        "#997761",
+        "#bd957a",
+        "#ddb79a"
+      ],
+      "lighting": "A small bright opening diffuses into a field of warm clouds.",
+      "composition": "Two upright posts echo the hanging twigs above.",
+      "technicalNote": "Exposing for the clouds keeps their subtle ripples visible."
+    }
+  },
+  "/lens/an-arc-of-water.webp": {
+    "hash": "fecb7fb12df7c0e2aa640920f225fa994dda4896f2285f2fd39834f50084f405",
+    "analysis": {
+      "palette": [
+        "#4c574d",
+        "#727467",
+        "#858e9e",
+        "#97a6c0",
+        "#c1c5d6"
+      ],
+      "lighting": "Backlight catches the broken edges of the water.",
+      "composition": "The stream curves over the top of the upright stem.",
+      "technicalNote": "Distinct suspended droplets make the movement feel momentarily still."
+    }
+  },
+  "/lens/small-steps.webp": {
+    "hash": "1c6f74d22bad35c6ecbc9477b111eb4ba0ffff9568f701339e1e02b4188ee88b",
+    "analysis": {
+      "palette": [
+        "#39392d",
+        "#5d5e4b",
+        "#7d786c",
+        "#9b9389",
+        "#b7b1aa"
+      ],
+      "lighting": "Low contrast light keeps the stone subdued beside the green shoot.",
+      "composition": "The ant and the plant form a short rising diagonal.",
+      "technicalNote": "A narrow strip of sharp stone emphasizes the tiny scale of the subject."
+    }
+  },
+  "/lens/almost-air.webp": {
+    "hash": "93eabb0a86c5e719a50240c25ef88ebfcab4b151f6e2773f2fde4b7a8eff02a1",
+    "analysis": {
+      "palette": [
+        "#55720b",
+        "#728c17",
+        "#899939",
+        "#a0a472",
+        "#c4c6a8"
+      ],
+      "lighting": "Light catches the outer seeds against a dark green field.",
+      "composition": "The round heads repeat at different heights.",
+      "technicalNote": "The fine strands stand apart from the softer background grass."
+    }
+  },
+  "/lens/one-breath.webp": {
+    "hash": "920c164eef8dd1b8c31bb84eae51bba5248e2cdbc1059b08a56a2dc5f4fed542",
+    "analysis": {
+      "palette": [
+        "#854237",
+        "#b78171",
+        "#67821f",
+        "#90a740",
+        "#bead9c"
+      ],
+      "lighting": "Even light preserves the almost transparent seed tips.",
+      "composition": "A diagonal stem connects the hand to the round seed head.",
+      "technicalNote": "A smooth background separates the delicate outline from the grass."
+    }
+  },
+  "/lens/red-note.webp": {
+    "hash": "a024895e8ad40eff4549b8da77c15520ac4c4671fdb334f12906b96c560c13aa",
+    "analysis": {
+      "palette": [
+        "#501f17",
+        "#3e5e05",
+        "#7f6d42",
+        "#709406",
+        "#b1a27d"
+      ],
+      "lighting": "A pinpoint reflection lifts the deep red skin against translucent leaves.",
+      "composition": "The stem drops into the fruit while a leaf vein crosses behind it.",
+      "technicalNote": "Selective focus keeps the cherry crisp against overlapping foliage."
+    }
   }
 }

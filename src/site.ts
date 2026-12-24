@@ -71,7 +71,8 @@ cursorButton?.addEventListener("click", () => {
 });
 
 const menuSearch = menu?.querySelector("[data-search]");
-if (menuSearch && !/Mac|iPhone|iPad/.test(navigator.platform))
+if (menuSearch && matchMedia("(pointer:coarse)").matches) menuSearch.textContent="Search site";
+else if (menuSearch && !/Mac|iPhone|iPad/.test(navigator.platform))
   menuSearch.textContent = "Search site · /";
 const trigger = document.createElement("button");
 trigger.type = "button";

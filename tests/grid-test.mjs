@@ -41,6 +41,7 @@ try {
   console.log(await anchor());
   await toggle("list");
   console.log(await anchor());
+  await p.click(".refine summary");
   await p.locator("#filters button").last().click();
   console.log("games first", await p.locator("li").first().boundingBox());
   await p.fill("input", "GTA");

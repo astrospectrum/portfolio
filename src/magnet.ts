@@ -6,6 +6,7 @@ const excluded = [
   "[inert]",
   ".proof-tile",
   ".exhibit",
+  ".open-exhibit",
   ".shot-colors",
   ".sheet-frames",
   ".proofs",

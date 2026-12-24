@@ -81,7 +81,7 @@ export function mountCursor() {
       if (lens.matches(":popover-open")) lens.hidePopover();
       lens.showPopover();
     }
-    if (el.closest(".bookmark,button.circle,.world-item button,[data-cursor]"))
+    if (el.closest(".bookmark,button.circle,[data-cursor]"))
       setMode("control");
     else if (el.closest(".proof-tile,.exhibit,#shelf li,.sheet-frames button"))
       setMode("view");

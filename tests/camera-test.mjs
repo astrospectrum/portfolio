@@ -49,6 +49,8 @@ try {
       page.screenshot({ path: tmpdir() + "/" + name + "-" + width + ".png" });
     const enabled = (selector) => page.getAttribute(selector, "aria-pressed");
     assert.equal(await enabled(".shutter-sound"), "false");
+    if (!(await page.isVisible(".shutter-sound")))
+      await page.click(".settings-toggle");
     await page.click(".shutter-sound");
     assert.equal(await enabled(".shutter-sound"), "true");
     assert.equal(await enabled("#sound"), "false");
@@ -67,8 +69,12 @@ try {
           .evaluate((el) => parseFloat(el.style.left))) - 33,
       ) < 1,
     );
+    if (!(await page.isVisible(".toggle-guides")))
+      await page.click(".settings-toggle");
     await page.click(".toggle-guides");
     assert.equal(await page.isVisible(".finder-guides"), false);
+    if (!(await page.isVisible(".toggle-guides")))
+      await page.click(".settings-toggle");
     await page.click(".toggle-guides");
     if (reduced) await page.click(".lens-controls .next");
     else
@@ -99,6 +105,8 @@ try {
     assert.equal(meta.format, "jpeg");
     assert.ok(meta.width > 1440 && meta.height > 1920);
     await page.click(".print-actions button");
+    if (!(await page.isVisible(".shutter-sound")))
+      await page.click(".settings-toggle");
     await page.click(".shutter-sound");
     await page.click("#sound");
     assert.equal(await enabled(".shutter-sound"), "false");

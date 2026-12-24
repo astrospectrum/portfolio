@@ -52,10 +52,16 @@ export async function cinema(
       ease: "power2.inOut",
     });
   };
-  window.addEventListener("pointermove", (e) => {
+  let lastAim = -Infinity;
+  function aim(e: PointerEvent) {
+    lastAim = performance.now();
     target.x = e.clientX / innerWidth;
     target.y = e.clientY / innerHeight;
-  });
+  }
+  const events = new AbortController();
+  const options = { passive: true, signal: events.signal };
+  window.addEventListener("pointermove", aim, options);
+  window.addEventListener("pointerdown", aim, options);
   document.body.prepend(canvas);
   document.body.classList.add("cinematic");
   const opening = document.querySelector<HTMLDialogElement>("#opening");
@@ -63,7 +69,6 @@ export async function cinema(
   let previous = 0,
     request = 0;
   // The middle chapters only need a redraw when their layout changes.
-  const events = new AbortController();
   const wake = () => {
     if (!request) request = requestAnimationFrame(render);
   };
@@ -125,6 +130,10 @@ export async function cinema(
     const u = scene.u;
     gpu.uniform2f(u("resolution"), width, height);
     gpu.uniform1f(u("time"), time);
+    gpu.uniform1f(
+      u("presence"),
+      Math.exp(-Math.max(0, now - lastAim - 800) / 1350),
+    );
     gpu.uniform2f(u("mouse"), mouse.x, mouse.y);
     gpu.uniform4f(
       u("sections"),

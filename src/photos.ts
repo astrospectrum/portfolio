@@ -1,5 +1,6 @@
 // Coordinates are normalized from the top-left. Keep the subject in the crop on narrow screens.
-export const photos = [
+import { seriesPhotos } from "./series.ts";
+export const campPhotos = [
   {
     src: "/lens/still-water.webp",
     width: 1920,
@@ -45,4 +46,14 @@ export const photos = [
     alt: "The water tower in silhouette against streaks of light over the mountains",
     focus: [0.44, 0.46],
   },
-];
+].map((p) => ({ ...p, series: "Yusufxona" }));
+
+// Preserve existing numeric permalinks. Append new series instead of reordering.
+export const photos = [...campPhotos, ...seriesPhotos];
+export const featured = [
+  "still-water",
+  "checkmate",
+  "looking-up",
+  "gold-between-branches",
+  "northbound",
+].map((slug) => photos.find((p) => p.src === "/lens/" + slug + ".webp")!);

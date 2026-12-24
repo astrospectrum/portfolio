@@ -1,13 +1,4 @@
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@font-face {
-  font-family: Inter;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-* {
-  box-sizing: border-box;
-}
+@import "../design.css";
 body {
   margin: 0;
   background: #110f0d;
@@ -346,3 +337,19 @@ dialog form button {
   }
 }
 main [hidden] {display:none}
+
+.artist-note {
+  margin: 1em 0;
+  border-block: 1px solid #8886;
+}
+.artist-note summary {
+  cursor: pointer;
+  line-height: 1.4;
+  padding: 14px 0;
+}
+#notes .artist-note p {
+  font:
+    400 16px/1.55 Inter,
+    sans-serif;
+  letter-spacing: -0.015em;
+}

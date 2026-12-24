@@ -55,6 +55,7 @@ function room() {
 
 export function preview(data: CaseStudy) {
   demo.querySelector("strong")!.textContent = data.preview;
+  if (data.id === "astrospectrum") return moderation();
   if (data.demo) {
     const frame = document.createElement("iframe");
     frame.title = data.preview;
@@ -65,7 +66,8 @@ export function preview(data: CaseStudy) {
 }
 
 // Local examples only. No uploads or live moderation requests.
-document.querySelector<HTMLButtonElement>(".review-demo")!.onclick = () => {
+document.querySelector<HTMLButtonElement>(".review-demo")!.onclick = moderation;
+function moderation() {
   demo.querySelector("strong")!.textContent = "AstroSpectrum · Moderation demo";
   host.append(
     document
@@ -74,6 +76,8 @@ document.querySelector<HTMLButtonElement>(".review-demo")!.onclick = () => {
   );
   const queue = host.querySelector(".review-items")!;
   const results = host.querySelector(".review-results")!;
+  const gallery = host.querySelector(".result-gallery div")!;
+  const hint = host.querySelector<HTMLElement>(".result-gallery p")!;
   const samples = photos.slice(0, 3);
   const flagged = new Set<number>();
   const checked = new Set<number>();
@@ -87,7 +91,7 @@ document.querySelector<HTMLButtonElement>(".review-demo")!.onclick = () => {
     status.setAttribute("role", "status");
     copy.append(photo.title, status);
     const action = document.createElement("button");
-    action.textContent = "Run check";
+    action.textContent = "Submit";
     action.setAttribute("aria-label", "Run check for " + photo.title);
     status.textContent = "Unchecked";
     action.onclick = () => {
@@ -97,6 +101,17 @@ document.querySelector<HTMLButtonElement>(".review-demo")!.onclick = () => {
         if (!item.isConnected) return;
         checked.add(index);
         if (index === 1) flagged.add(index);
+        else {
+          hint.hidden = true;
+          const sample = document.createElement("figure");
+          const caption = document.createElement("figcaption");
+          caption.textContent = photo.title;
+          const image = new Image();
+          image.alt = photo.alt;
+          image.src = photo.src;
+          sample.append(image, caption);
+          gallery.append(sample);
+        }
         status.textContent = flagged.has(index) ? "Simulated flag" : "No flags";
         action.textContent = "Checked";
         results.textContent =
@@ -112,4 +127,4 @@ document.querySelector<HTMLButtonElement>(".review-demo")!.onclick = () => {
     queue.append(item);
   });
   demo.showModal();
-};
+}

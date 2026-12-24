@@ -82,9 +82,9 @@ header [data-search] {
   width: min(92vw, 620px);
   height: fit-content;
   max-height: 88dvh;
-  background: #faf9f6;
+  background: var(--paper,#f3ebe2);
   color: #181715;
-  border-radius: 18px;
+  border-radius: var(--corner,4px);
   border: 0;
   padding: 0;
   box-shadow: 0 25px 100px #0004;

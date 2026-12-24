@@ -61,11 +61,7 @@ try {
     if (path === "projects") {
       for (const b of await p.locator(".preview-action").all()) {
         await b.click();
-        await p
-          .frameLocator("#demo iframe")
-          .locator("main, #stage")
-          .first()
-          .waitFor({ state: "attached" });
+        await p.waitForSelector("#demo .review-items button");
         await p.click("#demo button");
       }
     }
@@ -100,6 +96,7 @@ try {
   assert.equal(await p.textContent("#caption"), "Death Note");
   await p.selectOption("#my-rating", "9");
   await p.keyboard.press("Escape");
+  await p.click(".extras-menu summary");
   await p.click(".stats-link");
   await p.waitForSelector("#taste h2");
   assert.match(await p.innerText("#taste"), /89% match/);

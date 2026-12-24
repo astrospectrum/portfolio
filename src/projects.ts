@@ -12,14 +12,14 @@ const stage = get(".stage"),
 const tabs = Array.from(
   document.querySelectorAll<HTMLAnchorElement>(".titles a"),
 );
-const covers = Array.from(exhibit.children) as HTMLElement[];
+const covers = Array.from(
+  exhibit.querySelectorAll<HTMLElement>(":scope > span"),
+);
 const refresh = diagram(get(".system"));
 const next = get<HTMLAnchorElement>(".up-next");
 let current = -1;
 function title(element: HTMLElement, [first, last]: string[]) {
-  const italic = document.createElement("i");
-  italic.textContent = last;
-  element.replaceChildren(first, italic);
+  element.textContent = first + last;
 }
 function select(index: number) {
   if (current === index) return;
@@ -58,13 +58,16 @@ function select(index: number) {
     else link.removeAttribute("aria-current");
     covers[i].hidden = i !== index;
   });
-  get(".eyebrow b").textContent = "0" + (index + 1) + " / 04";
+
   get(".eyebrow span").textContent = data.category;
   const heading = get(".pitch h2");
   if (heading.textContent?.trim() !== data.name.join(""))
     title(heading, data.name);
   get(".pitch p").textContent = data.summary;
-  exhibit.setAttribute("aria-label", "Preview " + data.name.join(""));
+  get(".open-exhibit").setAttribute(
+    "aria-label",
+    "Preview " + data.name.join(""),
+  );
   get(".byline span").textContent = data.name.join("") + " / 0" + (index + 1);
   get(".byline span:last-child").textContent = data.role;
   get(".story h2").textContent = data.headline;
@@ -76,7 +79,11 @@ function select(index: number) {
   link.rel = "noopener";
   link.textContent = data.visit + " ↗";
   get(".review-demo").hidden = data.id !== "astrospectrum";
-  get(".code").hidden = !data.url.startsWith("/");
+  get<HTMLAnchorElement>(".code").href = data.repo;
+  const engineering = get<HTMLDetailsElement>(".engineering");
+  engineering.open = false;
+  get(".engineering summary").textContent = data.proof;
+  get(".engineering p").textContent = data.cost;
   get(".stack div").replaceChildren(
     ...data.stack.map((name) => {
       const el = document.createElement("span");
@@ -203,7 +210,7 @@ if (!reduced) {
     exhibit.removeAttribute("style");
   };
 }
-get(".preview-action").onclick = exhibit.onclick = () =>
+get(".preview-action").onclick = get(".open-exhibit").onclick = () =>
   preview(studies[current]);
 get<HTMLAnchorElement>(".cta a").onclick = (e) => {
   e.preventDefault();

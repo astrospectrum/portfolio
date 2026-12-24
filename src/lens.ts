@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { projector } from "./camera/projector";
 import { cameraAudio } from "./camera/audio";
 import { printDialog } from "./camera/print";
-import { photos } from "./photos";
+import { featured as photos, photos as archive } from "./photos";
 import "./lens.css";
 
 export function lens(reduced: boolean) {
@@ -87,10 +87,16 @@ export function lens(reduced: boolean) {
     const photo = photos[active];
     analyzer.select(photo);
     photoInfo(false);
+    const id = archive.indexOf(photo);
+    const mapped = photo.series === "Yusufxona";
     data.innerHTML =
-      '<strong></strong><span>Renessans oromgohi · Yusufxona, Uzbekistan</span><span class="dimensions"></span><a href="/map#' +
-      active +
-      '">View on map ↗</a>';
+      '<strong></strong><span></span><span class="dimensions"></span><a></a>';
+    data.querySelector("span")!.textContent = mapped
+      ? "Renessans oromgohi · Yusufxona, Uzbekistan"
+      : photo.series;
+    const link = data.querySelector("a")!;
+    link.href = (mapped ? "/map#" : "/photography#") + id;
+    link.textContent = mapped ? "View on map ↗" : "View in gallery ↗";
     data.querySelector("strong")!.textContent = photo.title;
     print.onload = () => {
       data.querySelector(".dimensions")!.textContent =
@@ -234,11 +240,78 @@ export function lens(reduced: boolean) {
     if (!e.repeat) capture();
   });
 
+  const settings = ui.querySelector<HTMLButtonElement>(".settings-toggle")!;
+  const panel = ui.querySelector<HTMLElement>("#settings-panel")!;
+  let idle = 0;
+  function reveal() {
+    stage.classList.remove("resting");
+    clearTimeout(idle);
+    if (reduced || !panel.hidden || sheetOpen) return;
+    idle = window.setTimeout(() => {
+      if (
+        inFrame() &&
+        !ui.matches(":has(:focus-visible)") &&
+        !(
+          matchMedia("(hover:hover)").matches &&
+          ui.querySelector("button:hover,a:hover")
+        )
+      )
+        stage.classList.add("resting");
+    }, 3600);
+  }
+  function toggleSettings(open: boolean) {
+    panel.hidden = !open;
+    settings.setAttribute("aria-expanded", String(open));
+    reveal();
+  }
+  settings.onclick = () => toggleSettings(!!panel.hidden);
+  stage.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) {
+      toggleSettings(false);
+      settings.focus();
+    }
+  });
+  stage.addEventListener("focusin", (e) => {
+    if (
+      !panel.hidden &&
+      e.target !== settings &&
+      !panel.contains(e.target as Node)
+    )
+      toggleSettings(false);
+    reveal();
+  });
+  stage.addEventListener("pointerdown", (e) => {
+    if (!panel.hidden && !(e.target as Element).closest(".camera-tools"))
+      toggleSettings(false);
+    reveal();
+  });
+  stage.addEventListener("pointermove", reveal, { passive: true });
+  stage.addEventListener("pointerenter", reveal);
+  stage.addEventListener("pointerup", reveal);
+  stage.addEventListener("focusout", reveal);
+  stage.addEventListener("pointerleave", reveal);
+  new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) reveal();
+      else toggleSettings(false);
+    },
+    { threshold: 0.65 },
+  ).observe(stage);
   function show(index: number, direction: number) {
     if (active === index) return;
+    reveal();
     const initial = active < 0;
     active = index;
     const photo = photos[index];
+    // Reuse the proof while a direct gallery visit decodes the full exposure.
+    const current = images[index];
+    if (initial && (location.hash === "#light" || location.hash === "#work")) {
+      const thumb = proofs.children[index].querySelector("img")!;
+      holder.style.background = `#0b0b0b url("${thumb.src}") ${current.style.objectPosition} / cover`;
+      current.fetchPriority = "high";
+      current.loading = "eager";
+      current.src = photo.src;
+    }
     if ((reduced || inFrame()) && !images[index].hasAttribute("src"))
       images[index].src = photo.src;
     images.forEach((image, i) => {
@@ -248,7 +321,7 @@ export function lens(reduced: boolean) {
       else proofs.children[i].removeAttribute("aria-current");
     });
     caption.querySelector("span")!.textContent =
-      number(index + 1) + " / " + number(count) + "  ·  Yusufxona, UZ";
+      photo.series === "Yusufxona" ? "Yusufxona, Uzbekistan" : photo.series;
     caption.querySelector("h3")!.textContent = photo.title;
     caption.querySelector("p")!.textContent = photo.note;
     const visible = !sheetOpen && inFrame();
@@ -273,9 +346,9 @@ export function lens(reduced: boolean) {
   }
 
   // The last part of the pinned scroll pulls back into the contact sheet.
-  const step = 68;
+  const step = 52;
   const roll = (count - 1) * step;
-  const length = roll + 88;
+  const length = roll + 68;
   // Shrink the current frame to its actual tile, cropping as it travels.
   // Measure the live grid so the same move works with two rows on phones.
   const pullback = { amount: 0 };
@@ -313,6 +386,7 @@ export function lens(reduced: boolean) {
     if (visible !== sheetOpen) {
       const refocus = (visible ? ui : sheet).contains(document.activeElement);
       sheetOpen = visible;
+      toggleSettings(false);
       sheetToggle.setAttribute("aria-expanded", String(visible));
       const incoming = visible ? sheet : ui;
       const outgoing = visible ? ui : sheet;
@@ -432,7 +506,7 @@ export function lens(reduced: boolean) {
     const distance = position * length;
     const phase = Math.min(count - 1, distance / step);
     const next = Math.round(phase);
-    const pull = Math.min(1, Math.max(0, (distance - roll - 13) / 55));
+    const pull = Math.min(1, Math.max(0, (distance - roll - 10) / 43));
     if (pull < 1) returnIndex = undefined;
     if (returnIndex === undefined) show(next, Math.sign(next - active));
     sheetProgress(pull * pull * (3 - 2 * pull));
@@ -453,7 +527,12 @@ export function lens(reduced: boolean) {
         (100 * phase) / Math.max(1, count - 1) + "%",
       );
       holder.style.scale = entry > 0 ? String(1 + 0.16 * entry) : "";
+      // Let the curved horizon show through as the contact sheet leaves.
       stage.style.clipPath = "inset(0 " + entry * entry * 10 + "% 0)";
+      stage.style.maskImage =
+        exit > 0
+          ? `linear-gradient(black ${100 - Math.min(11, exit * 40)}%, transparent ${100 - Math.min(4, exit * 16)}%)`
+          : "";
       renderer?.scroll(Math.abs(phase - next) * 2, entry);
     }
   }

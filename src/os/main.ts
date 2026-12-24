@@ -26,6 +26,7 @@ const reduced =
   matchMedia("(prefers-reduced-motion: reduce)").matches ||
   document.documentElement.classList.contains("lite");
 const prefs: Record<string, boolean> = {
+  quiet: read("quiet") === "true",
   local: read("local") === "true",
   motion: !reduced && read("motion") !== "false",
   clock: read("clock") !== "false",
@@ -95,6 +96,7 @@ function syncPrefs() {
     );
 }
 function apply() {
+  $("#icons").hidden = prefs.quiet;
   $(".clock").hidden = !prefs.clock;
   document.body.classList.toggle("still", !prefs.motion);
   scene.animate(prefs.motion && wall === 0);

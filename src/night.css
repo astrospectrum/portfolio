@@ -78,13 +78,6 @@
   letter-spacing: -0.085em;
   color: #fff8ed;
 }
-#contact h2 em {
-  font:
-    italic 400 1.16em/0.85 "Instrument Serif",
-    serif;
-  letter-spacing: -0.048em;
-  margin-left: 0.14em;
-}
 #contact h2 svg {
   width: 0.61em;
   height: 0.61em;
@@ -313,4 +306,85 @@
       }
     }
   }
+}
+
+.contact-mail {
+  display: flex;
+  align-items: center;
+  gap: 0 1.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #fff2;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+}
+.contact-mail > span {
+  color: #ffab7c;
+  margin-right: auto;
+  font-size: 15px;
+}
+.contact-mail a,
+#copy-email {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  user-select: text;
+}
+#copy-email {
+  color: #c0c7d6;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 680px) {
+  .contact-mail {
+    gap: 0 8px;
+    justify-content: space-between;
+    font-size: clamp(13px, 3.7vw, 17px);
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+  }
+  .contact-mail > span {
+    width: 100%;
+    font-size: 14px;
+  }
+  #copy-email {
+    font-size: 13px;
+  }
+}
+
+#wish:not([hidden]) {
+  position: absolute;
+  right: 6%;
+  top: -20px;
+  padding: 0;
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+}
+#wish span {
+  position: absolute;
+  top: 95%;
+  white-space: nowrap;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#wish:is(:focus-visible, :hover) span {
+  opacity: 1;
+}
+#wish svg {
+  filter: drop-shadow(0 0 5px #ffe3a7);
+}
+#contact .night-location::before {
+  display: none;
+}
+#contact .contact-links .micro {
+  font:
+    450 14px Inter,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
 }

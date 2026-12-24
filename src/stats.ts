@@ -100,3 +100,87 @@ if (!pairs.length) {
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
+
+// Local nearest-neighbor recommendations. The seed is a filter, never a saved rating.
+const seed = document.querySelector<HTMLSelectElement>("#seed")!;
+const prediction = document.querySelector<HTMLElement>("#prediction")!;
+const features = (title: string): string[] =>
+  details[title as keyof typeof details].genres;
+function similarity(a: string, b: string) {
+  const x = features(a),
+    y = features(b);
+  return (
+    x.filter((g) => y.includes(g)).length / Math.sqrt(x.length * y.length) || 0
+  );
+}
+if (pairs.length) seed.add(new Option("My ratings", ""));
+for (const item of [...rated].sort((a, b) => a.title.localeCompare(b.title)))
+  seed.add(new Option(item.title, item.title));
+if (!pairs.length)
+  seed.value =
+    rated.find((item) => item.id === "inception")?.title ?? rated[0].title;
+function recommend() {
+  const base = seed.value;
+  const picks = rated
+    .filter(
+      (t) =>
+        t.title !== base &&
+        !record(t.title).rating &&
+        record(t.title).status !== "watching",
+    )
+    .map((item) => {
+      const neighbors = pairs
+        .map((p) => ({ ...p, weight: similarity(p.title, item.title) }))
+        .filter((n) => n.weight > 0)
+        .sort((a, b) => b.weight - a.weight)
+        .slice(0, 3);
+      const total = neighbors.reduce((n, p) => n + p.weight, 0);
+      const estimate =
+        neighbors.reduce((n, p) => n + p.weight * p.mine, 0) / (total || 1);
+      const overlap = base ? similarity(base, item.title) : 0;
+      const score =
+        overlap * 10 +
+        (total ? estimate * neighbors[0].weight : 0) * (base ? 0.25 : 1) +
+        item.rating! * 0.15;
+      return { item, estimate, neighbors, overlap, score };
+    })
+    .filter((p) => (base ? p.overlap > 0 : p.neighbors.length > 0))
+    .sort((a, b) => b.score - a.score);
+  const best = picks[0];
+  if (!best) {
+    prediction.textContent =
+      "No similar unrated titles left. Try another starting point.";
+    return;
+  }
+  const { item, estimate, neighbors } = best;
+  const anchor = document.createElement("a");
+  anchor.href = "/shelf/" + item.id;
+  const img = new Image();
+  img.alt = "";
+  img.src = "/posters/" + item.id + ".webp";
+  const text = document.createElement("div");
+  const title = document.createElement("strong");
+  title.textContent = item.title + " ↗";
+  const evidence = document.createElement("small");
+  const reference = base || neighbors[0].title;
+  evidence.textContent =
+    features(item.title)
+      .filter((g) => features(reference).includes(g))
+      .join(" · ") +
+    " in common with " +
+    reference;
+  const score = document.createElement("small");
+  score.textContent = neighbors.length
+    ? "Estimated " +
+      estimate.toFixed(1) +
+      "/10 from your " +
+      neighbors.length +
+      " similar " +
+      (neighbors.length === 1 ? "rating" : "ratings")
+    : "Sardor’s rating " + item.rating + "/10";
+  text.append(title, evidence, score);
+  anchor.append(img, text);
+  prediction.replaceChildren(anchor);
+}
+seed.onchange = recommend;
+recommend();

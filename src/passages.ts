@@ -464,5 +464,15 @@ function scene(
     c.save();
     draw(t, ease(t / 0.43) * (1 - ease((t - 0.46) / 0.54)));
     c.restore();
+    const flare = Math.max(0, 1 - Math.abs(t - 0.45) * 7);
+    if (flare > 0) {
+      c.save();
+      c.globalAlpha = flare * flare;
+      c.fillStyle = "#ff763a";
+      c.shadowColor = "#ff5915";
+      c.shadowBlur = 14;
+      c.fillRect(w * 0.5 - 1, h * (1 - flare) * 0.5, 2, h * flare);
+      c.restore();
+    }
   };
 }

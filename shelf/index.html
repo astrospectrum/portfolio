@@ -27,56 +27,86 @@
     <main>
       <section class="cover">
         <h1>The Shelf</h1>
-        <div class="soundtrack">
-          <button type="button" aria-label="Load Sweden by C418 on Bandcamp">▶　Sweden · C418　↗ Bandcamp</button>
-          <template><iframe
-          title="Sweden by C418 on Bandcamp"
-          src="https://bandcamp.com/EmbeddedPlayer/track=890894942/size=small/bgcol=ffffff/linkcol=b33500/transparent=true/"
-          allow="autoplay"
-        ></iframe></template>
-        </div>
-      </section>
-      <a class="stats-link" href="/stats">Shelf stats &amp; taste comparison ↗</a><section aria-label="Collection">
-        <div class="library-bar">
-          <div class="lists" role="group" aria-label="Sardor’s lists">
-            <button value="all" aria-pressed="true">Collection</button>
-            <button value="watchlist">Watchlist</button>
-            <button value="watching">Currently watching</button>
-
-            <button value="favorites" title="Sardor’s ratings of 9.7 and up">
-              Favorites
+        <details class="shelf-menu extras-menu">
+          <summary>More</summary>
+          <div class="menu-body">
+            <a class="stats-link" href="/stats">Ratings and recommendations</a
+            ><button id="pick">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="4" />
+                <path
+                  stroke-linecap="round"
+                  stroke-width="3"
+                  d="M8 8h.1M12 12h.1M16 16h.1"
+                /></svg
+              >Surprise me
             </button>
-            <button value="masterpiece" title="Only titles rated 10/10">Masterpiece</button>
-            <button value="mine">My lists</button>
+            <div class="soundtrack">
+              <button type="button">
+                <span aria-hidden="true">▶</span> Sweden by C418 on Bandcamp
+              </button>
+              <template
+                ><iframe
+                  title="Sweden by C418 on Bandcamp"
+                  src="https://bandcamp.com/EmbeddedPlayer/track=890894942/size=small/bgcol=ffffff/linkcol=b33500/transparent=true/"
+                  allow="autoplay"
+                ></iframe
+              ></template>
+            </div>
           </div>
-          <button id="pick">
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              aria-hidden="true"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="4" />
-              <path
-                stroke-linecap="round"
-                stroke-width="3"
-                d="M8 8h.1M12 12h.1M16 16h.1"
-              /></svg
-            >Surprise me
-          </button>
-        </div>
-        <div id="private-lists" hidden>
-          <span>Saved on this device</span><button value="all">All saved</button
-          ><button value="watchlist">Watchlist</button
-          ><button value="watching">Currently watching</button
-          ><button value="favorites">Favorites</button>
-        </div>
+        </details>
+      </section>
+      <section aria-label="Collection">
         <div class="tools">
-          <div id="filters" role="group" aria-label="Filter by category"></div>
-          <div class="fields">
+          <details class="shelf-menu collections">
+            <summary>Collection</summary>
+            <div class="menu-body">
+              <div class="lists" role="group" aria-label="Sardor’s lists">
+                <button value="all" aria-pressed="true">Collection</button>
+                <button value="watchlist">Watchlist</button>
+                <button value="watching">Currently watching</button>
+
+                <button
+                  value="favorites"
+                  title="Sardor’s ratings of 9.7 and up"
+                >
+                  Favorites
+                </button>
+                <button value="masterpiece" title="Only titles rated 10/10">
+                  Masterpiece
+                </button>
+                <button value="mine">My lists</button>
+              </div>
+            </div>
+          </details>
+          <details class="shelf-menu refine">
+            <summary>Filters</summary>
+            <div class="menu-body fields">
+              <div
+                id="filters"
+                role="group"
+                aria-label="Filter by category"
+              ></div>
+              <label
+                >Sort by
+                <select aria-label="Sort titles">
+                  <option value="high">Highest rated</option>
+                  <option value="low">Lowest rated</option>
+                  <option value="name">A–Z</option>
+                  <option value="original">List order</option>
+                </select>
+              </label>
+            </div>
+          </details>
+          <div class="fields search-field">
             <label
               ><svg
                 viewBox="0 0 24 24"
@@ -92,38 +122,39 @@
                 aria-label="Search titles"
                 placeholder="Search titles"
             /></label>
-            <select aria-label="Sort titles">
-              <option value="high">Highest rated</option>
-              <option value="low">Lowest rated</option>
-              <option value="name">A–Z</option>
-              <option value="original">List order</option>
-            </select>
-            <div class="views" role="group" aria-label="Collection layout">
-              <button
-                value="list"
-                aria-label="List view"
-                title="List view"
-                aria-pressed="false"
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true">
-                  <path
-                    d="M1 3h3v2H1zm5 0h13v2H6zM1 9h3v2H1zm5 0h13v2H6zM1 15h3v2H1zm5 0h13v2H6z"
-                  />
-                </svg>
-              </button>
-              <button
-                value="grid"
-                aria-label="Poster grid view"
-                title="Poster grid view"
-                aria-pressed="true"
-              >
-                <svg viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z" />
-                </svg>
-              </button>
-            </div>
+          </div>
+          <div class="views" role="group" aria-label="Collection layout">
+            <button
+              value="list"
+              aria-label="List view"
+              title="List view"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M1 3h3v2H1zm5 0h13v2H6zM1 9h3v2H1zm5 0h13v2H6zM1 15h3v2H1zm5 0h13v2H6z"
+                />
+              </svg>
+            </button>
+            <button
+              value="grid"
+              aria-label="Poster grid view"
+              title="Poster grid view"
+              aria-pressed="true"
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z" />
+              </svg>
+            </button>
           </div>
         </div>
+        <div id="private-lists" hidden>
+          <span>Saved on this device</span><button value="all">All saved</button
+          ><button value="watchlist">Watchlist</button
+          ><button value="watching">Currently watching</button
+          ><button value="favorites">Favorites</button>
+        </div>
+
         <div class="columns micro">
           <span>#</span><span role="status" id="matches"></span
           ><span class="type">Category</span><span>Sardor’s rating</span>
@@ -137,7 +168,8 @@
         <dialog id="viewer" aria-labelledby="caption">
           <div class="scenery" aria-hidden="true"></div>
           <div class="detail-bar">
-            <button id="share-title">Copy link</button><button id="reroll">Another pick ↻</button>
+            <button id="share-title">Copy link</button
+            ><button id="reroll">Another pick ↻</button>
             <button class="dismiss round" aria-label="Close details" autofocus>
               ×
             </button>
@@ -160,7 +192,11 @@
 
                   <button id="favorite">♥ Favorite</button>
                 </div>
-                <label class="my-score">My rating <select aria-label="My rating" id="my-rating"></select></label><details>
+                <label class="my-score"
+                  >My rating
+                  <select aria-label="My rating" id="my-rating"></select
+                ></label>
+                <details>
                   <summary>My review</summary>
                   <textarea
                     rows="3"
@@ -198,7 +234,11 @@
         <dialog id="trailer" aria-label="Trailer">
           <div class="player">
             <div class="player-bar">
-              <a href="https://www.youtube.com/" target="_blank" rel="noopener" class="micro"
+              <a
+                href="https://www.youtube.com/"
+                target="_blank"
+                rel="noopener"
+                class="micro"
                 >Watch on YouTube ↗</a
               >
               <button class="round" aria-label="Close trailer" autofocus>

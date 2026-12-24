@@ -33,7 +33,7 @@ try {
       await p.waitForFunction(
         (n) =>
           document.querySelector("figcaption span").textContent ===
-          "Frame 0" + n + " / 05",
+          "Portrait " + n + " of 5",
         n,
       );
       await img.evaluate((el) => el.decode());

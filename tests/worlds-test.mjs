@@ -26,24 +26,17 @@ try {
         .count(),
       0,
     );
-    await p.evaluate(() =>
-      window.scrollTo(
-        0,
-        scrollY +
-          document.querySelector(".worlds").getBoundingClientRect().top -
-          90,
-      ),
-    );
+    await p
+      .locator(".worlds")
+      .evaluate((el) => el.scrollIntoView({ behavior: "instant" }));
     await p.waitForTimeout(600);
-    const items = p.locator(".world-item button");
-    assert.equal(await p.locator("#worlds-title").innerText(), "Explore my world");
-    assert.equal(await p.locator("#worlds-title").locator("*").count(), 0);
-    assert.equal(await p.getAttribute(".world-screen .current", "href"), "/shelf");
-    assert.equal(await items.first().getAttribute("aria-pressed"), "true");
-    assert.equal(await p.locator(".world-item a").first().getAttribute("href"), "/shelf");
-    if (width === 1440) await items.nth(1).hover();
+    const preview = p.locator(".world-screen .current");
+    const rows = p.locator(".world-item button");
+    assert.equal(await preview.getAttribute("href"), "/shelf");
+    await p.screenshot({ path: "/tmp/world-index" + width + ".png" });
+    if (width === 1440) await rows.nth(1).hover();
     else {
-      const rect = await p.locator(".world-screen").boundingBox();
+      const box = await preview.boundingBox();
       const session = await p.context().newCDPSession(p);
       for (const [type, x] of [
         ["touchStart", 230],
@@ -52,33 +45,44 @@ try {
       ])
         await session.send("Input.dispatchTouchEvent", {
           type,
-          touchPoints: x ? [{ x, y: rect.y + 70 }] : [],
+          touchPoints: x ? [{ x, y: box.y + 60 }] : [],
         });
+      await p.waitForSelector('.world-screen .current[href="/art"]', {
+        timeout: 3000,
+      });
+      await rows.nth(3).tap();
+      assert.equal(await preview.getAttribute("href"), "/os");
+      await rows.nth(1).tap();
     }
-    await p.waitForSelector('.world-screen a.current[href="/art"]', {
-      timeout: 3500,
-    });
-    await p.waitForTimeout(800);
-    await p.screenshot({ path: "/tmp/explore" + width + ".png" });
-    await items.nth(2).focus();
-    assert.equal(
-      await p.getAttribute(".world-screen .current", "href"),
-      "/lab",
+    assert.equal(await preview.getAttribute("href"), "/art");
+    await rows.nth(2).focus();
+    assert.equal(await preview.getAttribute("href"), "/lab");
+    const items = p.locator(".world-item a");
+    assert.equal(await p.locator(".world-grid").count(), 0);
+    if (width !== 320)
+      await p.waitForFunction(
+        () => document.querySelector(".world-lab canvas").width !== 300,
+      );
+    await rows.nth(3).focus();
+    assert(await preview.locator(".desk").isVisible());
+    assert.deepEqual(
+      await items.evaluateAll((links) =>
+        links.map((el) => el.getAttribute("href")),
+      ),
+      ["/shelf", "/art", "/lab", "/os"],
     );
-    if (width === 1440) await items.nth(3).hover();
-    else await items.nth(3).tap();
-    assert.equal(await p.getAttribute(".world-screen .current", "href"), "/os");
-    if (width === 1440) await items.first().hover();
-    else await items.first().tap();
-    await p.waitForTimeout(790);
-    await p.screenshot({ path: "/tmp/shelfPreview" + width + ".png" });
     assert.equal(
-      await p.getAttribute(".world-screen .current", "href"),
-      "/shelf",
+      await p.locator("#worlds-title").innerText(),
+      "Explore my world",
     );
+    for (const link of await items.all()) {
+      assert(await link.isVisible());
+      await link.focus();
+      assert(await link.evaluate((el) => el === document.activeElement));
+    }
     assert.equal(await p.evaluate(() => document.body.scrollWidth), width);
     if (width === 1440) await items.nth(1).click();
-    else await p.locator(".world-item a").nth(1).tap();
+    else await items.nth(1).tap();
     await p.waitForURL("**/art", { waitUntil: "commit" });
     assert.deepEqual(errors, []);
     console.log(width, "passed");

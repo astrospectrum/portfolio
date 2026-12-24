@@ -46,11 +46,44 @@ function inList(item: (typeof items)[number], filter: string) {
   return true;
 }
 const tabs = document.querySelectorAll<HTMLButtonElement>(".lists button");
+const menus = Array.from(
+  document.querySelectorAll<HTMLDetailsElement>(".shelf-menu"),
+);
+function closeMenu(menu: HTMLDetailsElement) {
+  if (menu.contains(document.activeElement))
+    menu.querySelector("summary")!.focus({ preventScroll: true });
+  menu.open = false;
+}
+for (const menu of menus) {
+  menu.ontoggle = () => {
+    if (menu.open)
+      for (const other of menus) if (other !== menu) other.open = false;
+  };
+  menu.onkeydown = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeMenu(menu);
+    }
+  };
+}
+function closeOutside(e: Event) {
+  for (const menu of menus)
+    if (!menu.contains(e.target as Node)) menu.open = false;
+}
+document.addEventListener("pointerdown", closeOutside);
+document.addEventListener("focusin", closeOutside);
+const collectionMenu =
+  document.querySelector<HTMLDetailsElement>(".collections")!;
+const filterMenu = document.querySelector<HTMLDetailsElement>(".refine")!;
 const pick = document.querySelector<HTMLButtonElement>("#pick")!;
 const empty = document.querySelector<HTMLElement>("#empty-list")!;
-pick.onclick = previews.pick;
+pick.onclick = () => {
+  closeMenu(pick.closest("details")!);
+  previews.pick();
+};
 for (const tab of tabs)
   tab.onclick = () => {
+    closeMenu(collectionMenu);
     activeList = tab.value;
     history.replaceState(
       null,
@@ -102,7 +135,7 @@ document.querySelector("#viewer")!.addEventListener("close", () => {
       );
       const focus =
         row?.querySelector<HTMLButtonElement>(".title") ??
-        document.querySelector<HTMLButtonElement>(".lists [aria-pressed=true]");
+        collectionMenu.querySelector("summary");
       focus?.focus({ preventScroll: true });
     }
   } else {
@@ -198,6 +231,7 @@ for (const name of ["All", ...Object.keys(collection)]) {
     span(String(collection[name]?.length ?? items.length), "micro"),
   );
   button.onclick = () => {
+    closeMenu(filterMenu);
     if (selected === name) return;
     selected = name;
     showResults();
@@ -212,7 +246,16 @@ function render(animate = false) {
     activeList === "mine"
       ? items.filter((item) => matches(item.title, savedFilter))
       : (publicItems.get(activeList) ?? items);
-  tools.hidden = showcase && visible.length === 1;
+  tools.classList.toggle("single", showcase && visible.length === 1);
+  const activeTab = Array.from(tabs).find((t) => t.value === activeList)!;
+  collectionMenu.querySelector("summary")!.textContent =
+    activeTab.firstChild!.textContent!.trim();
+  filterMenu.querySelector("summary")!.textContent =
+    selected === "All" ? "Filters" : selected;
+  filterMenu.classList.toggle(
+    "filtered",
+    selected !== "All" || order.value !== "high",
+  );
   list.dataset.view = showcase ? "showcase" : preferredLayout;
   updateTabs();
   const totals = new Map<string, number>();
@@ -304,7 +347,11 @@ function showResults() {
   if (top < 0) window.scrollBy({ top, behavior: "instant" });
   render(document.activeElement !== search);
 }
-search.oninput = order.onchange = showResults;
+search.oninput = showResults;
+order.onchange = () => {
+  closeMenu(filterMenu);
+  showResults();
+};
 
 reset.onclick = () => {
   selected = "All";
@@ -323,7 +370,7 @@ window.addEventListener("hashchange", () => {
   const target = Array.from(tabs).find((t) => t.value === (filter || "all"));
   if (target) {
     target.click();
-    target.scrollIntoView({ block: "center" });
+    collectionMenu.scrollIntoView({ block: "center" });
   }
 });
 const linked = location.pathname.split("/")[2];

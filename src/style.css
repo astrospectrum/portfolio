@@ -1,18 +1,5 @@
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@font-face {
-  font-family: Inter;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-* {
-  box-sizing: border-box;
-}
+@import "./design.css";
 :root {
-  --paper: #f3ebe2;
-  --ink: #11110f;
-  --orange: #ff4d0a;
   --pad: 4.15vw;
 }
 :root.user-navigation { scroll-behavior: smooth; }
@@ -738,8 +725,9 @@ html.cursor-motion #navigation nav a { transition: color .22s; }
 .portrait-frame [hidden]{display:none}
 .portraits figcaption{display:flex;align-items:center;gap:9px;padding-top:16px}
 .portraits figcaption span{margin-right:auto;display:flex;align-items:center;gap:10px}
-.portraits figcaption span:before{content:"";height:8px;width:8px;border-radius:50%;background:var(--orange)}
-.portraits .circle{border-color:#17141066}
+.portraits figcaption {justify-content:flex-end}
+.portraits figcaption span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.portraits .circle {border:none;border-radius:0}
 .portraits button:first-of-type svg{rotate:180deg}
 .portraits button:hover{border-color:var(--orange)}
 @media(max-width:850px){
@@ -909,3 +897,55 @@ body:has(#cinema, .lens-track) :is(main, footer) :is(a, button, [tabindex]):focu
   .menu-tools [data-cursor] { gap: 5px; }
   .menu-tools, .menu-tools .lite-toggle { font-size: 13px; }
 }
+
+#about .split > .bio-note {
+  font-size: clamp(16px, 1.3vw, 23px);
+  line-height: 1.45;
+  font-weight: 430;
+  letter-spacing: -0.025em;
+  color: #50463f;
+  margin: 1.1em 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) header .brand:is(:hover, :focus-visible) > svg:first-child {
+    animation: mark-exposure 0.95s ease both;
+  }
+  @keyframes mark-exposure {
+    45% {
+      color: #ff6324;
+      filter: drop-shadow(0 0 6px #ff591481);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .menu-tools [data-cursor] {
+    display: none;
+  }
+}
+#about .bio-note + .bio-note {
+  margin-top: -0.4em;
+}
+#about .selected {
+  margin-top: 2em;
+}
+.bio h3.micro {
+  font:
+    550 16px Inter,
+    sans-serif;
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+
+.menu-head .replay {
+  font-size: 14px;
+  min-height: 44px;
+}
+@media (max-width: 680px) {
+  #about.chapter {
+    padding-top: 84px;
+  }
+}
+
+@media(max-width:680px) { #about.chapter {scroll-margin-top:0} }

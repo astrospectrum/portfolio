@@ -1,14 +1,4 @@
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@font-face {
-  font-family: Inter;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-* {
-  box-sizing: border-box;
-}
+@import "../design.css";
 :root {
   --line: #e4e3ff38;
   --bar: calc(40px + env(safe-area-inset-top));
@@ -1096,4 +1086,24 @@ body.still *:after {
 }
 .window:not(.front) {
   filter: brightness(0.87);
+}
+
+#icons[hidden]{display:none}
+
+.thumbs {
+  position: relative;
+  justify-content: flex-start;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+.thumbs button {
+  flex: none;
+  min-width: 52px;
+}
+.wallpapers {
+  max-height: 30dvh;
+  overflow-y: auto;
+  padding: 5px;
 }

@@ -35,7 +35,7 @@ export const links = [
     "/lab#" + name.toLowerCase().replaceAll(" ", "-"),
     "Lab",
   ]),
-  ...photos.map((p, i) => [p.title, "/photography#" + i, "Photo"]),
+  ...photos.map((p, i) => [p.title, "/photography#" + i, "Photo · " + p.series]),
   ...catalog.map((t) => [
     t.title,
     "/shelf/" + t.id,

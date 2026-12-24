@@ -230,6 +230,7 @@ export function nightSky(reduced: boolean) {
   };
   sky.onclick = (e) => {
     if ((e.target as Element).closest("button,a")) return;
+    wished = performance.now();
     shoot(
       e.clientX,
       Math.min(e.clientY - sky.getBoundingClientRect().top, h * 0.47),

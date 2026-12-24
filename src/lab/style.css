@@ -1,21 +1,9 @@
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@font-face {
-  font-family: Inter;
-  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-* {
-  box-sizing: border-box;
-}
+@import "../design.css";
 :root {
   color-scheme: dark;
   --pad: 4.1vw;
-  --fire: #ff6028;
   --line: #ffffff36;
   --bar: clamp(86px, 11dvh, 126px);
-  --ease: cubic-bezier(0.19, 1, 0.22, 1);
 }
 body {
   margin: 0;
@@ -842,3 +830,5 @@ input {
   box-shadow: 0 0 0 2px #151515;
   translate: -50% -50%;
 }
+
+#panel .panel-bottom button {padding-inline:4px;min-width:0;font-size:clamp(12px,3.45vw,15px)}

@@ -134,6 +134,9 @@ export function mount(host: HTMLElement, id: App, os: System, index?: number) {
           el.setAttribute("aria-pressed", String(current === i)),
         );
         host.querySelector("strong")!.textContent = p.title;
+        const strip=host.querySelector<HTMLElement>(".thumbs")!;
+        const selected=items[current];
+        strip.scrollLeft=selected.offsetLeft-(strip.clientWidth-selected.offsetWidth)/2;
       }
       items.forEach((el, i) => (el.onclick = () => show(i)));
       prev.onclick = () => show(current - 1);
@@ -187,7 +190,7 @@ export function mount(host: HTMLElement, id: App, os: System, index?: number) {
           .join("") +
         "</div>" +
         volumeControl() +
-        '<label><input type="checkbox" data-pref="motion"> Animate sky and windows</label><label><input type="checkbox" data-pref="clock"> Show desktop clock</label><label><input type="checkbox" data-pref="local"> Use my local time</label>';
+        '<label><input type="checkbox" data-pref="motion"> Animate sky and windows</label><label><input type="checkbox" data-pref="quiet"> Hide desktop icons</label><label><input type="checkbox" data-pref="clock"> Show desktop clock</label><label><input type="checkbox" data-pref="local"> Use my local time</label>';
       break;
     case "trash":
       host.innerHTML =

@@ -1,10 +1,12 @@
 // Coordinates refer to the uncropped image at 540px wide. The viewBox scales
 // them to the actual photograph, independently of the surrounding letterbox.
+import annotations from "./series-guides.json";
 type Guide = {
   lines: string[];
-  points: [number, number][];
+  points: number[][];
 };
 const guides: Record<string, Guide> = {
+  ...annotations,
   "/lens/still-water.webp": {
     lines: [
       "M0 168 L35 170 110 204 173 231 211 206 252 200 323 217 420 218 540 225",

@@ -4,6 +4,9 @@ export interface CaseStudy {
   name: [string, string];
   category: string;
   role: string;
+  proof: string;
+  cost: string;
+  repo: string;
   summary: string;
   headline: string;
   problem: string;
@@ -23,6 +26,9 @@ export interface CaseStudy {
 export const studies: CaseStudy[] = [
   {
     id: "astrospectrum",
+    proof: "What happens to a flagged photo?",
+    cost: "I chose Sightengine to screen uploads. The trade-off is a network call during submission. Try Still Water and In Bloom below to see how the two outcomes affect the gallery.",
+    repo: "https://github.com/astrospectrum/astro-project",
     name: ["Astro", "Spectrum"],
     category: "Photography platform",
     role: "Creator · Backend development",
@@ -33,11 +39,10 @@ export const studies: CaseStudy[] = [
       "I wanted photographers to share the story behind a shot, from the location to the camera settings. Opening the gallery to submissions also meant finding a way to check incoming images.",
     decision:
       "I integrated Sightengine into the submission backend to automate image moderation. I use PostgreSQL to track submissions and keep each photograph connected to its location and camera settings.",
-    stack: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Sightengine"],
+    stack: ["Next.js", "TypeScript", "Kysely", "PostgreSQL", "Sightengine"],
     url: "https://astrospectrum.uz/photos",
     visit: "Visit AstroSpectrum",
-    preview: "My photography · Local gallery",
-    demo: "/photography",
+    preview: "AstroSpectrum · Submission demo",
     flow: "Automated image moderation",
     steps: [
       [
@@ -67,6 +72,9 @@ export const studies: CaseStudy[] = [
   },
   {
     id: "astro-meet",
+    proof: "What survives a call?",
+    cost: "The chat keeps up to 100 received messages in each tab. Keeping that history in the browser avoids a server archive, but someone joining late can’t read the earlier exchange.",
+    repo: "https://github.com/astrospectrum/astro-meet",
     name: ["Astro", " Meet"],
     category: "Browser video calls",
     role: "Intern · Unicon Soft",
@@ -116,6 +124,9 @@ export const studies: CaseStudy[] = [
   },
   {
     id: "lab",
+    proof: "Two steps per frame at 60 fps",
+    cost: "At 60 frames per second, each frame spans two physics steps. At 30, it spans four. That costs more computation on a slow frame, but keeps the orbit from changing with the display refresh rate.",
+    repo: "https://github.com/astrospectrum/portfolio/tree/main/src/lab",
     name: ["The", " Lab"],
     category: "Interactive simulations",
     role: "Design · Creative development",
@@ -165,6 +176,9 @@ export const studies: CaseStudy[] = [
   },
   {
     id: "shelf",
+    proof: "A second way to load a film",
+    cost: "The fallback ships a snapshot with the site. If the service goes down, the film still opens. The trade-off is freshness. A corrected synopsis may need a new build before it reaches that snapshot.",
+    repo: "https://github.com/astrospectrum/portfolio/blob/main/src/posters.ts",
     name: ["The", " Shelf"],
     category: "Personal media library",
     role: "Design · Full-stack development",

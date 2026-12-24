@@ -6,13 +6,6 @@
   color: #645b54;
   letter-spacing: 0.1em;
 }
-.bio h3:before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #f45115;
-}
 .bio .row {
   padding: 0.72em 0 0.22em;
   font-weight: 560;
@@ -54,7 +47,7 @@
   color: var(--paper);
   font-size: 0.86em;
   padding: 0.9em 1.45em;
-  border-radius: 50px;
+  border-radius: var(--corner);
   transition: background 0.25s;
 }
 .resume svg {
@@ -69,17 +62,24 @@
 .experience p a:hover {
   color: #b43100;
 }
-.worlds {
+.worlds.chapter {
+  scroll-margin-top: 0;
+  padding: 0 6.1vw max(10svh, 9vw);
   background: var(--paper);
   color: var(--ink);
-  padding: 0 6.1vw max(9svh, 8vw);
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 4vw 5vw;
-  align-items: center;
 }
 .cinematic .worlds {
   background-clip: content-box;
+}
+
+.world-index {
+  min-height: min(90svh, 70vw);
+  padding-block: max(84px, 8svh) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: min(4vw, 6svh) 5vw;
+  align-items: center;
+  align-content: center;
 }
 #worlds-title {
   grid-column: 1/-1;
@@ -243,8 +243,8 @@
       background 0.35s,
       color 0.35s;
   }
-  .world-screen .current > img,
-  .world-screen .current > .filmwall {
+  html:not(.lite) .world-screen .current > img,
+  html:not(.lite) .world-screen .current > .filmwall {
     animation: world-drift 14s ease-in-out infinite alternate;
     animation-play-state: var(--drift, paused);
   }
@@ -258,13 +258,12 @@
   }
 }
 @media (max-width: 850px) {
-  .worlds {
-    grid-template-columns: 100%;
+  .world-index {
+    grid-template-columns: minmax(0, 1fr);
     gap: 5vw;
-    padding: 6vw var(--pad) 15vw;
   }
   #worlds-title {
-    font-size: 12vw;
+    font-size: 11.6vw;
   }
   .world-screen {
     aspect-ratio: 1.7;
@@ -273,15 +272,104 @@
     font-size: clamp(24px, 6.2vw, 36px);
     padding: 0.45em 0;
   }
-  .bio h3.micro {
-    margin-top: 2.35em;
+}
+
+.world-screen {
+  container-type: inline-size;
+}
+.world-lab canvas,
+.desk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.desk > span {
+  display: flex;
+  justify-content: space-between;
+  color: white;
+  background: #1b15186b;
+  padding: 1.6cqw 3cqw;
+  font-size: 2.6cqw;
+}
+.desk b,
+.desk code {
+  transform: translate(var(--tx, 0), var(--ty, 0));
+  transition: transform 0.4s var(--ease);
+  display: block;
+  width: 61%;
+  background: #161417ec;
+  color: #f9eee4;
+  padding: 2cqw 3cqw;
+  font: 3cqw/1.6 monospace;
+  text-align: left;
+  margin: auto;
+}
+.desk b {
+  margin-top: 7%;
+  font:
+    500 2.8cqw Inter,
+    sans-serif;
+  text-align: center;
+  background: #332f32;
+  color: white;
+  border-radius: 2cqw 2cqw 0 0;
+}
+.desk code {
+  padding-block: 4cqw;
+  border-radius: 0 0 2cqw 2cqw;
+  box-shadow: 0 12px 40px #20120e77;
+}
+.desk i {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  vertical-align: middle;
+  background: #ff945f;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) .current .desk i {
+    animation: blink 0.85s steps(2) infinite;
+    animation-play-state: var(--drift, paused);
   }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  html:not(.lite) .world-art.current > img {
+    animation-name: painting-drift;
+  }
+  @keyframes painting-drift {
+    from {
+      scale: 1.025;
+      object-position: 34% center;
+    }
+    to {
+      scale: 1.13;
+      object-position: 68% center;
+    }
+  }
+  html:not(.lite) .filmwall img {
+    transition:
+      transform 0.4s var(--ease),
+      filter 0.4s var(--ease);
+  }
+  html:not(.lite) .filmwall img:hover {
+    transform: scale(1.07);
+    filter: brightness(1.12);
+    z-index: 1;
+  }
+}
+@media (max-width: 650px) {
   .selected > div {
+    font-size: 15px;
     gap: 6px;
-    font-size: clamp(14px, 4vw, 20px);
   }
   .resume {
-    padding: 0.9em 1em;
-    gap: 5px;
+    padding: 10px;
+    font-size: 13px;
   }
 }

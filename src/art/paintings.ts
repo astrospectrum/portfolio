@@ -1,6 +1,8 @@
 export const paintings = [
   {
     id: "night",
+    making:
+      "I kept the path steady and let the sky move. Try pausing the painting. The curved strokes still suggest a current, even when the pixels stop moving.",
     title: "Electric Dusk",
     style: "Post-Impressionism",
     alt: "A traveler in red overlooks a mountain village beneath a swirling blue and yellow sky.",
@@ -8,6 +10,8 @@ export const paintings = [
   },
   {
     id: "pass",
+    making:
+      "I used the slope of the path to set the traveler’s stride. Scroll slowly over the crest and watch where each foot meets the ground.",
     title: "Sun Pass",
     style: "Ukiyo-e",
     alt: "An orange sun rises over overlapping teal mountains and a solitary figure on a rocky path.",
@@ -15,6 +19,8 @@ export const paintings = [
   },
   {
     id: "lake",
+    making:
+      "I wanted the red coat to stay readable against the pink water. Follow it through the transition as the walk gives way to a rowing rhythm.",
     title: "Rosewater",
     style: "Impressionism",
     alt: "A red figure rows on a lilac mountain lake edged with poppies.",
@@ -22,6 +28,8 @@ export const paintings = [
   },
   {
     id: "city",
+    making:
+      "Look at the roofs as the village comes into view. The angles change abruptly, so I eased the camera around the traveler’s feet to hold your place.",
     title: "Sun in Pieces",
     style: "Cubism",
     alt: "A figure climbs through a village of ochre roofs and deep blue shadows.",
@@ -29,6 +37,8 @@ export const paintings = [
   },
   {
     id: "mist",
+    making:
+      "I left more of this frame empty. Watch the size of the red coat against the bridge. It gives the valley a scale that the mist alone can’t convey.",
     title: "The Crossing",
     style: "Shan shui",
     alt: "A red traveler crosses a narrow bridge below ink-wash peaks and a windswept pine.",

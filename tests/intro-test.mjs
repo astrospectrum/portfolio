@@ -27,7 +27,8 @@ try {
   assert(await p.evaluate(() => !window.testAudio));
   await p.reload();
   assert(!(await p.isVisible("#opening")));
-  await p.click(".hero-links a[href='/?intro']");
+  await p.click("#menu");
+  await p.click("#navigation a[href='/?intro']");
   await p.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
     [1280, 800],

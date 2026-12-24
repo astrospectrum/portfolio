@@ -114,11 +114,7 @@ try {
   });
   await mobile.goto("/");
   await mobile.tap("#menu");
-  await mobile.tap("[data-cursor]");
-  assert.equal(
-    await mobile.getAttribute("[data-cursor]", "aria-pressed"),
-    "true",
-  );
+  assert.equal(await mobile.isVisible("[data-cursor]"),false);
   assert.doesNotMatch(
     await mobile.locator("body").evaluate((el) => getComputedStyle(el).cursor),
     /cursor\.svg/,

@@ -4,7 +4,13 @@ uniform sampler2D previousFrame, nextFrame, ridge;
 uniform float nightHeight;
 uniform vec4 frame, sections, crop;
 uniform vec2 resolution, mouse;
-uniform float time;
+uniform float time, presence;
+// Pin the beam at the summit. Only the column above it refracts.
+float deflection(vec2 p, float center){
+  float offset=mouse.x-center;
+  float freeEnd=1.-smoothstep(.035,.238,p.y);
+  return presence*freeEnd*.027*tanh(offset*6.)*exp(-offset*offset*5.);
+}
 out vec4 pixel;
 const vec3 paper=vec3(.953,.922,.886);
 const vec3 amber=vec3(1.,.245,.025);
@@ -16,6 +22,10 @@ float hash(vec2 p){
   return fract((v.x+v.y)*v.z);
 }
 vec3 photo(sampler2D tex,vec2 p,float id){
+  if(id<.5){
+    float nearRay=1.-smoothstep(.028,.105,abs(p.x-.808));
+    p.x-=nearRay*deflection(p,crop.x+.808*crop.z);
+  }
   if(id>1.5) p.y=(p.y-.13)/.87;
   vec3 c=texture(tex,p).rgb;
   return mix(paper,c,smoothstep(0.,id>1.5?.018:.075,p.y));
@@ -46,6 +56,10 @@ vec3 landscape(vec2 uv,float grain){
   }
   float fire=max(0.,c.r-c.g);
   c+=fire*vec3(.13,.12,.045)*(.6+.4*sin(time*1.65+p.y*4.));
+  if(frame.y<.5){
+    float halo=exp(-abs(p.x-.808)*14.-abs(p.y-.26)*8.);
+    c+=amber*halo*presence*(.06+fire*.34)*frame.z;
+  }
   float mist=sin(uv.x*5.+time*.24)*.035+grain*.038;
   float curtain=smoothstep(mix(.82,.60,push),.99,uv.y*sections.y+scroll*.82+push*.3+mist*(.28+.72*push));
   c=mix(c,ink,curtain);
@@ -91,7 +105,7 @@ vec3 night(vec2 uv,float aspect){
   vec3 rock=texture(ridge,p).rgb;
   float fire=max(0.,rock.r-rock.g);
   float solid=1.-smoothstep(.59,.845,rock.b);
-  float beam=abs(p.x-.808);
+  float beam=abs(p.x-.808-deflection(p,peak));
   if(p.y<.237 && beam<.018)solid=0.;
   float ray=exp(-beam*113.)*.44+exp(-beam*710.);
   float breath=.86+.14*sin(time*1.4);
@@ -113,11 +127,18 @@ void main(){
     // Two curved horizons, registered to the actual section boundaries.
     float curve=(pow(uv.x-.5,2.)-.125)*.28;
     float dawn=uv.y-sections.z-curve;
+    // Carry a warmer rim along the horizon as the sheet recedes.
+    float reveal=smoothstep(.0,.3,sections.z)*(1.-smoothstep(.72,1.,sections.z));
+    dawn+=reveal*.012*sin(uv.x*3.14);
     float dusk=sections.w-uv.y-curve-.045*(1.-smoothstep(0.,.35,sections.w));
     float h=min(dawn,dusk);
     float width=.003+fwidth(h);
     c=mix(ink,paper,smoothstep(-width,width,h));
-    c+=amber*(exp(-abs(h)*34.)*.52+exp(-abs(h)*290.)*.84);
+    // Finish the fade inside the About padding, before its solid paper starts.
+    float edge=uv.y-sections.z;
+    float falloff=dawn<dusk ? 1.-smoothstep(.038,.085,edge) : 1.;
+    c+=amber*falloff*(exp(-abs(h)*34.)*.52+exp(-abs(h)*290.)*.84
+                    +reveal*.17*exp(-abs(dawn)*18.));
     float veil=1.-smoothstep(-width,width,dusk);
     if(veil>0.){
       vec2 sky=vec2(uv.x,(uv.y-sections.w)/nightHeight);

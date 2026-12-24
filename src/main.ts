@@ -22,8 +22,10 @@ const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Tashkent",
   timeStyle: "medium",
 });
+const clocks = document.querySelectorAll("time");
 function tick() {
-  $("time").textContent = clock.format(new Date());
+  const time = clock.format(new Date());
+  clocks.forEach((el) => (el.textContent = time));
 }
 tick();
 setInterval(tick, 1000);
@@ -59,7 +61,8 @@ function updateNavigation() {
   current = id;
   const hash = "#" + id;
   sectionName.textContent =
-    shortcuts.find((a) => a.hash === hash)?.textContent ?? "Index";
+    shortcuts.find((a) => a.hash === hash)?.textContent ??
+    (id === "explore" ? "Explore" : "Index");
   for (const a of links) {
     if (a.hash === hash) a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
@@ -206,6 +209,7 @@ if (!reduced) {
       move((0.5 - e.clientX / innerWidth) * 1.8);
   };
   const intro = $(".intro");
+  const heroLinks = $(".hero-links");
   const rail = $(".rail");
 
   const ease = (x: number) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
@@ -219,7 +223,7 @@ if (!reduced) {
     if (exit !== lastExit) {
       lastExit = exit;
       intro.style.translate = "0 " + exit * 12 + "vh";
-      intro.inert = exit >= 1 / 1.4;
+      heroLinks.inert = exit >= 1 / 1.4;
       rail.inert = exit >= 0.5;
       intro.style.opacity = String(1 - ease(exit * 1.4));
       rail.style.opacity = String(1 - ease(exit * 2));
@@ -302,7 +306,17 @@ function chime(i: number) {
   const o = audio.createOscillator(),
     gain = audio.createGain(),
     t = audio.currentTime;
-  o.frequency.value = [440, 554.37, 659.25][i];
+  const pitch = [440, 554.37, 659.25][i % 3];
+  o.frequency.value = pitch;
+  const overtone = audio.createOscillator();
+  const decay = audio.createGain();
+  overtone.frequency.value = pitch * 2.002;
+  decay.gain
+    .setValueAtTime(0.006, t)
+    .exponentialRampToValueAtTime(0.0001, t + 0.6);
+  overtone.connect(decay).connect(audio.destination);
+  overtone.start(t);
+  overtone.stop(t + 0.61);
   gain.gain
     .setValueAtTime(0, t)
     .linearRampToValueAtTime(0.035, t + 0.05)
@@ -314,14 +328,27 @@ function chime(i: number) {
 sound.onclick = async () => {
   if (!audio) {
     audio = audioContext();
+    // Let the high harmonics recede as the daylight scene gives way to night.
+    const room = audio.createBiquadFilter();
+    room.type = "lowpass";
+    room.Q.value = 0.45;
+    room.connect(audio.destination);
+    new IntersectionObserver(([entry]) => {
+      if (audio)
+        room.frequency.setTargetAtTime(
+          entry.isIntersecting ? 165 : 750,
+          audio.currentTime,
+          0.65,
+        );
+    }).observe($("#contact"));
     for (const hz of [110, 110.15, 164.81, 220.2, 329.63]) {
       const tone = audio.createOscillator(),
         gain = audio.createGain();
       tone.frequency.value = hz;
       gain.gain
         .setValueAtTime(0, audio.currentTime)
-        .linearRampToValueAtTime(0.018, audio.currentTime + 2);
-      tone.connect(gain).connect(audio.destination);
+        .linearRampToValueAtTime(0.012, audio.currentTime + 2);
+      tone.connect(gain).connect(room);
       tone.start();
     }
   }
@@ -335,22 +362,32 @@ sound.onclick = async () => {
   } else await audio.suspend();
 };
 setupOpening(sound, reduced);
-let copied = 0;
-$("#copy-phone").onclick = async () => {
-  const number = $('#contact a[href^="tel:"]').getAttribute("href")!.slice(4);
-  const status = $("#copy-status");
-  try {
-    await navigator.clipboard.writeText(number);
-    status.textContent = "Number copied ✓";
-  } catch {
-    status.textContent = number;
-  }
-  clearTimeout(copied);
-  copied = window.setTimeout(
-    () => (status.textContent = "Copy phone number"),
-    3200,
-  );
-};
+function bindCopy(button: string, scheme: string, confirmation: string) {
+  const trigger = $(button);
+  const label = trigger.querySelector("span")!;
+  const initial = label.textContent;
+  const link = $('#contact a[href^="' + scheme + '"]');
+  let timer = 0;
+  trigger.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        link.getAttribute("href")!.slice(scheme.length),
+      );
+      label.textContent = confirmation;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      label.textContent = "Copy manually";
+    }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (label.textContent = initial), 3200);
+  };
+}
+bindCopy("#copy-phone", "tel:", "Number copied ✓");
+bindCopy("#copy-email", "mailto:", "Email copied ✓");
 const images = plates.map((p) => p.querySelector("img")!);
 lens(reduced);
 nightSky(reduced);

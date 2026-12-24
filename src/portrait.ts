@@ -10,11 +10,7 @@ export function portraits() {
     photos[index].hidden = true;
     index = i;
     photos[index].hidden = false;
-    label.textContent =
-      "Frame " +
-      String(index + 1).padStart(2, "0") +
-      " / " +
-      String(photos.length).padStart(2, "0");
+    label.textContent = `Portrait ${index + 1} of ${photos.length}`;
   }
   async function advance(step: number) {
     wanted = (wanted + step + photos.length) % photos.length;

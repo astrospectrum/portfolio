@@ -140,6 +140,8 @@ function render(now: number) {
       number(index + 1) + " / " + number(frames.length);
     get("#notes h3").textContent = work.title + " · " + work.style;
     get("#note").textContent = work.note;
+    get("#making").textContent = work.making;
+    get<HTMLDetailsElement>(".artist-note").open = false;
   }
   if (motion.hidden !== (minimal() || !draw))
     motion.hidden = minimal() || !draw;

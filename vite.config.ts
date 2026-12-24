@@ -9,7 +9,7 @@ import {
   titlePage,
   titleImage,
 } from "./scripts/title-pages.ts";
-import { readFileSync } from "node:fs";
+import { cpSync,readFileSync } from "node:fs";
 import shelf from "./api/shelf.js";
 import { defineConfig, loadEnv, type Connect } from "vite";
 
@@ -144,12 +144,16 @@ export default defineConfig({
   plugins: [
     {
       name: "photo-previews",
+      // Keep the unedited camera roll out of production, including unused files.
+      writeBundle(options) {
+        cpSync("public",options.dir!,{recursive:true,filter:file=>file!=="public/images"});
+      },
       apply: "build",
       async generateBundle() {
         for (const photo of photos) {
           for (const width of [540, 960]) {
             const source = await sharp("public" + photo.src)
-              .resize({ width })
+              .resize({ width,withoutEnlargement:true })
               .webp({ quality: 88 })
               .toBuffer();
             this.emitFile({
@@ -294,6 +298,7 @@ export default defineConfig({
     },
   ],
   build: {
+    copyPublicDir:false,
     rolldownOptions: {
       input: pages,
     },

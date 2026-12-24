@@ -31,6 +31,7 @@
 <dialog id="navigation" aria-label="Navigation">
   <div class="menu-head">
     <a class="micro" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg> Index</a>
+    <a href="/?intro" class="replay">Play intro</a>
     <button id="close">Close ×</button>
   </div>
   <nav aria-label="Main">
@@ -54,7 +55,7 @@
     <button type="button" data-cursor aria-label="Custom cursor" aria-pressed="false" title="Custom cursor for mouse or trackpad">
       <span><span class="cursor-prefix">Custom </span>cursor</span><i aria-hidden="true"></i>
     </button>
-    <button data-search>Search site ⌘ K</button>
+    <button data-search aria-label="Search site">Search site ⌘ K</button>
   </div>
 </dialog>
 <main>
@@ -67,7 +68,7 @@
 <div class="intro">
 <h1><span>Between</span><span>Code &amp; Light</span></h1>
 <p>Software engineer &amp; photographer<br>based in Tashkent, Uzbekistan.</p>
-<div class="hero-links"><a href="/projects">View projects ↗</a><a href="/?intro">Play intro</a></div>
+<div class="hero-links"><a href="/projects">View projects</a></div>
 </div>
 <div class="rail micro">
 <a href="#light"><span class="circle"><svg class="down"><use href="#arrow"/></svg></span>Scroll to explore</a>
@@ -88,10 +89,13 @@
         </div>
         <div class="lens-heading">
           <h2 id="lens-heading">Through My Lens</h2>
-          <a href="https://astrospectrum.uz/photos" target="_blank" rel="noopener">AstroSpectrum ↗</a>
-          <a class="map-link" href="/photography">Full gallery ↗</a>
+          <a href="https://astrospectrum.uz/photos" target="_blank" rel="noopener">AstroSpectrum</a>
+          <a class="map-link" href="/photography">Full gallery</a>
+          <a href="#about" class="skip-lens">Skip to About ↓</a>
         </div>
         <div class="camera-tools">
+          <button class="settings-toggle" aria-label="Camera settings" aria-controls="settings-panel" aria-expanded="false" title="Camera settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+          <div id="settings-panel" hidden>
           <button class="shutter-sound" aria-label="Shutter off" aria-pressed="false" title="Camera sound">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l5-5v16l-5-5H2z"/><path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m15 9 6 6m0-6-6 6"/></svg>
             <span>Shutter off</span>
@@ -99,6 +103,7 @@
           <button class="toggle-guides" aria-pressed="true" aria-label="Viewfinder guides" title="Viewfinder guides">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="4"/></svg>
           </button>
+          </div>
           <button class="show-sheet" aria-controls="contact-sheet" aria-expanded="false" aria-label="Show contact sheet" title="Contact sheet">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
           </button>
@@ -119,9 +124,9 @@
         </div>
       </div>
       <div class="contact-sheet" id="contact-sheet" inert aria-hidden="true" aria-label="Contact sheet" role="group">
-        <div class="sheet-title"><h2>Contact <em>sheet</em></h2><button class="circle" aria-label="Return to photograph">×</button></div>
+        <div class="sheet-title"><h2>Contact sheet</h2><button class="circle" aria-label="Return to photograph">×</button></div>
         <div class="sheet-frames"></div>
-        <div class="sheet-foot micro">Director’s Cut · Yusufxona <a href="/photography">Full gallery ↗</a></div>
+        <div class="sheet-foot micro">Selected photographs <a href="/photography">Full gallery</a></div>
       </div>
     </div>
   </div>
@@ -149,13 +154,15 @@
     <img src="/sardor-mirror.webp" width="1600" height="1194" loading="lazy" hidden alt="Sardor making a peace sign in a mirror">
   </div>
   <figcaption>
-    <span class="micro" aria-live="polite">Frame 01 / 05</span>
+    <span aria-live="polite">Portrait 1 of 5</span>
     <button class="circle" aria-label="Previous portrait"><svg><use href="#arrow"/></svg></button>
     <button class="circle" aria-label="Next portrait"><svg><use href="#arrow"/></svg></button>
   </figcaption>
 </figure>
 <div class="split">
-  <p>I’m a software engineer and photographer based in Tashkent, Uzbekistan. Outside of work, I love games, movies and anime.</p>
+  <p>I’m Sardor, a software engineer and photographer from Tashkent, Uzbekistan.</p>
+  <p class="bio-note">I built AstroSpectrum because I wanted to know what happened outside the frame. Where was the photographer standing? How long did they wait for the light?</p>
+  <p class="bio-note">Away from the camera, I spend an unreasonable amount of time thinking about movies.</p>
   <div class="experience">
     <h3 class="micro">Experience</h3>
     <div class="row">Unicon Soft <small>Intern · Present</small></div>
@@ -164,22 +171,23 @@
     <p>I built the photo submission backend and integrated Sightengine for automated image moderation.</p>
   </div>
   <div class="selected">
-    <h3 class="micro">Selected work</h3>
+
     <div>
-      <a href="/projects">View projects ↗</a>
+      <a href="/projects">Selected projects</a>
       <a class="resume" href="/Sardor-Sunatullayev.pdf" download>Download résumé <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </div>
 </div>
 </div>
 </section>
-<section class="worlds" aria-labelledby="worlds-title">
+<section class="worlds chapter" id="explore" aria-labelledby="worlds-title">
+  <div class="world-index">
   <h2 id="worlds-title">Explore my world</h2>
   <div class="world-screen">
     <a href="/shelf" aria-label="Open The Shelf" class="current"><span class="filmwall"><img loading="lazy" data-src="/posters/inception.webp" alt=""><img loading="lazy" data-src="/posters/your-name.webp" alt=""><img loading="lazy" data-src="/posters/death-note.webp" alt=""><img loading="lazy" data-src="/posters/interstellar.webp" alt=""><img loading="lazy" data-src="/posters/the-prestige.webp" alt=""><img loading="lazy" data-src="/posters/ponyo.webp" alt=""><img loading="lazy" data-src="/posters/tenet.webp" alt=""><img loading="lazy" data-src="/posters/princess-mononoke.webp" alt=""><img loading="lazy" data-src="/posters/parasite.webp" alt=""><img loading="lazy" data-src="/posters/suzume.webp" alt=""><img loading="lazy" data-src="/posters/wall-e.webp" alt=""><img loading="lazy" data-src="/posters/oldboy.webp" alt=""></span></a>
-    <a href="/art" aria-label="Open Art" inert><img loading="lazy" data-src="/art/night.webp" alt=""></a>
-    <a href="/lab" aria-label="Open The Lab" inert><img loading="lazy" data-src="/lab/0.webp" alt=""></a>
-    <a href="/os" aria-label="Open SardorOS" inert><img loading="lazy" data-src="/os/dusk.webp" alt=""></a>
+    <a href="/art" aria-label="Open Art" class="world-art" inert><img loading="lazy" data-src="/art/night.webp" alt=""></a>
+    <a href="/lab" aria-label="Open The Lab" class="world-lab" inert><img loading="lazy" data-src="/lab/0.webp" alt=""><canvas aria-hidden="true"></canvas></a>
+    <a href="/os" aria-label="Open SardorOS" inert><img loading="lazy" data-src="/os/dusk.webp" alt=""><span class="desk" aria-hidden="true"><span>SardorOS <time></time></span><b>Terminal</b><code>~ $ whoami<br>sardor<br>~ $ <i></i></code></span></a>
     <span class="world-count micro" aria-live="polite">01 / 04</span>
   </div>
   <div class="world-list">
@@ -200,27 +208,29 @@
       <a href="/os" aria-label="Open SardorOS"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
   </div>
+  </div>
 </section>
 </main>
 <footer class="chapter" id="contact">
 <div class="night-view">
   <canvas id="starlight" aria-hidden="true"></canvas>
   <div class="night-invite">
-    <span class="micro night-location">Contact &nbsp; / &nbsp; Tashkent, UZ</span>
+    <span class="micro night-location">Tashkent, UZ &nbsp; / &nbsp; <time aria-label="Local time in Tashkent"></time></span>
 <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener" aria-label="Let’s talk on Telegram"><h2>Let's talk <svg aria-hidden="true"><use href="#arrow"/></svg></h2></a>
-    <button id="wish" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3ZM19 1V9M15 5H23"/></svg><span>Make a wish</span></button>
+    <button id="wish" aria-label="Make a wish" title="Make a wish" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 13 1 13Q10 13 10 23Q10 13 19 13Q10 13 10 3ZM19 1V9M15 5H23"/></svg><span>Make a wish</span></button>
   </div>
 </div>
 <div class="night-base">
+<div class="contact-mail"><span>Open to freelance projects</span><a href="mailto:sardor091019@gmail.com">sardor091019@gmail.com</a><button id="copy-email"><span role="status">Copy email</span></button></div>
 <div class="contact-links">
-  <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener"><span class="micro">Telegram</span>@astro_spectrum ↗</a>
-  <a href="https://www.instagram.com/astro_spectrum/" target="_blank" rel="noopener"><span class="micro">Instagram</span>@astro_spectrum ↗</a>
-  <a href="https://github.com/astrospectrum" target="_blank" rel="noopener"><span class="micro">GitHub</span>astrospectrum ↗</a>
+  <a href="https://t.me/astro_spectrum" target="_blank" rel="noopener"><span class="micro">Telegram</span>@astro_spectrum</a>
+  <a href="https://www.instagram.com/astro_spectrum/" target="_blank" rel="noopener"><span class="micro">Instagram</span>@astro_spectrum</a>
+  <a href="https://github.com/astrospectrum" target="_blank" rel="noopener"><span class="micro">GitHub</span>astrospectrum</a>
   <div class="phone-contact">
   <a href="tel:+998990991112"><span class="micro">Phone</span>+998-99-099-11-12</a>
   <button id="copy-phone"><span role="status" id="copy-status">Copy phone number</span></button>
   </div>
-  <a href="https://www.linkedin.com/in/astrospectrum/" target="_blank" rel="noopener"><span class="micro">LinkedIn</span>Sardor Sunatullayev ↗</a>
+  <a href="https://www.linkedin.com/in/astrospectrum/" target="_blank" rel="noopener"><span class="micro">LinkedIn</span>Sardor Sunatullayev</a>
 </div>
 <div class="extras"><a href="/contact">Contact card ↓</a><a href="/guestbook">Guestbook</a><a href="/journal">Journal</a><a href="/uses">Uses</a><a href="/archive">Archive</a><button data-search>Search site</button></div>
 <div class="night-end"><span>© 2026 Sardor Sunatullayev</span><a class="micro top" href="#home">Back to top ↑</a></div>

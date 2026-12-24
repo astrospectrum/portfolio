@@ -6,24 +6,41 @@
     <title>Photography — Sardor Sunatullayev</title>
     <meta
       name="description"
-      content="Five photographs from Renessans oromgohi in Uzbekistan."
+      content="A collection of photographs by Sardor Sunatullayev, from the blue hour in Yusufxona to the slow arcs of stars."
     />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/work.css" />
   </head>
-  <body class="work">
+  <body class="work photo-book">
     <header>
       <a class="brand" href="/"
         ><img src="/mark.svg" alt="" />Sardor Sunatullayev</a
       ><a href="/#about">← Portfolio</a>
     </header>
     <main>
-      <h1>Photography</h1>
-      <div class="photo-heading">
-        <p>Renessans oromgohi, Uzbekistan</p>
-        <a id="gallery-map" href="/map">Photo map ↗</a>
+      <div class="cover-print">
+        <img
+          src="/lens/northbound.webp"
+          alt=""
+          fetchpriority="high"
+          width="1280"
+          height="960"
+        />
+        <h1>Photography</h1>
+        <button type="button" aria-haspopup="dialog">
+          Northbound <span aria-hidden="true">↗</span>
+        </button>
       </div>
+      <div class="photo-heading">
+        <p id="photo-count" role="status"></p>
+        <a id="gallery-map" href="/map">Photo map</a>
+      </div>
+      <div
+        class="series-nav"
+        role="group"
+        aria-label="Photographic series"
+      ></div>
       <section class="proofs-grid" aria-label="Photographs"></section>
       <dialog id="print" aria-labelledby="print-name">
         <div>
@@ -33,10 +50,28 @@
           ><button aria-label="Close photograph">×</button>
         </div>
         <img alt="" />
-        <div class="print-caption"><span></span><a href="/map">Map ↗</a></div>
+        <figure id="grade" hidden>
+          <div>
+            <img alt="" />
+            <b aria-hidden="true">Original</b><b aria-hidden="true"></b>
+            <i aria-hidden="true">↔</i>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              aria-label="Original image percentage"
+            />
+          </div>
+        </figure>
+        <div class="print-caption">
+          <span></span><a href="/map">Map</a>
+          <button id="compare" aria-pressed="false" aria-controls="grade">
+            Compare
+          </button>
+        </div>
       </dialog>
       <div class="next">
-        <a href="/journal">Journal →</a><a href="/#contact">Contact ↗</a>
+        <a href="/journal">Journal →</a><a href="/#contact">Contact</a>
       </div>
     </main>
     <script type="module" src="/src/photography.ts"></script>

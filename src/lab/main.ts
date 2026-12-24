@@ -380,7 +380,12 @@ function choose(n: number, initial = false) {
   s.knobs = presets[id];
   reset();
   controls();
-  if (!initial) history.replaceState(null, "", "#" + slug(id));
+  if (!initial) {
+    const url = new URL(location.href);
+    url.searchParams.delete("tune");
+    url.hash = slug(id);
+    history.replaceState(null, "", url);
+  }
   const [title, hint] = scenes[id];
   $("h1").textContent = title;
   $("#hint").textContent = engine
@@ -420,6 +425,57 @@ window.onhashchange = () => {
   choose(current());
 };
 choose(current(), true);
+// Share the instrument settings, never camera, sound or playback permissions.
+const tuning = new URLSearchParams(location.search).get("tune");
+if (tuning && location.hash === "#" + slug(s.scene)) {
+  const values = tuning.split(",").map(Number);
+  const [a, b, c, variant, speed, zoom, body] = values;
+  if (
+    values.length === 7 &&
+    [a, b, c].every((v) => Number.isInteger(v) && v >= 0 && v <= 100) &&
+    [0, 1].includes(variant) &&
+    rates.some((button) => Number(button.dataset.rate) === speed) &&
+    zoom >= 55 &&
+    zoom <= 240 &&
+    Number.isInteger(body) &&
+    body >= 0 &&
+    body < planets.length
+  ) {
+    s.knobs.splice(0, 3, a / 100, b / 100, c / 100);
+    s.mode = !!variant;
+    if (s.scene === 6) {
+      planet.value = String(body);
+      planet.dispatchEvent(new Event("change"));
+    }
+    s.zoom = zoom / 100;
+    setRate(speed);
+    updateMode();
+    controls();
+    invalidate();
+  }
+}
+const shareLab = $("#share-lab");
+shareLab.onclick = async () => {
+  const url = new URL("/lab", location.origin);
+  url.hash = slug(s.scene);
+  url.searchParams.set(
+    "tune",
+    [
+      ...s.knobs.map((v) => Math.round(v * 100)),
+      Number(s.mode),
+      rate,
+      Math.round(s.zoom * 100),
+      s.planet,
+    ].join(","),
+  );
+  try {
+    await navigator.clipboard.writeText(url.href);
+    shareLab.textContent = "Copied ✓";
+    setTimeout(() => (shareLab.textContent = "Copy link"), 1800);
+  } catch {
+    window.prompt("Copy this experiment link", url.href);
+  }
+};
 window.addEventListener("keydown", (e) => {
   if (document.querySelector("dialog:modal")) return;
   if (
