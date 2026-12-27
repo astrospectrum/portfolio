@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>End credits — Between Code &amp; Light</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/mark.svg" />
+    <style>
+      body {
+        margin: 0;
+        background: #0d0d0c;
+        color: #f7eee3;
+        font: 16px/1.5 system-ui;
+        text-align: center;
+      }
+      main {
+        padding: 30vh 5vw 35vh;
+      }
+      h1 {
+        font: 500 clamp(42px, 9vw, 120px)/0.95 system-ui;
+        letter-spacing: -0.075em;
+      }
+      p {
+        font-size: clamp(20px, 3vw, 43px);
+        letter-spacing: -0.04em;
+        margin: 11vh auto;
+      }
+      small {
+        display: block;
+        font: 12px monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #f99b62;
+        margin: 1rem;
+      }
+      a,
+      button {
+        color: inherit;
+        background: none;
+        border: none;
+        font: inherit;
+      }
+      button {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        cursor: pointer;
+        background: #181817;
+        padding: 12px;
+        border-radius: 30px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <small>End credits</small>
+      <h1>Between Code<br />&amp; Light</h1>
+      <p>
+        <small>Design · Development · Photography</small>Sardor Sunatullayev
+      </p>
+      <p><small>Photographed in</small>Tashkent &amp; Yusufxona</p>
+      <p><small>Type</small>Inter · IBM Plex Mono<br />Instrument Serif</p>
+      <p><small>Motion &amp; graphics</small>GSAP · WebGL</p>
+      <p>
+        <small>Weather</small><a href="https://open-meteo.com/">Open-Meteo</a>
+      </p>
+      <p><small>The guestbook sky</small>Everyone who left a note</p>
+      <p><small>And finally</small>Thanks for staying.</p>
+      <a href="/">Back to the beginning ↗</a>
+    </main>
+    <button>Pause</button>
+    <script type="module">
+      const button = document.querySelector("body>button");
+      let frame = 0,
+        start = 0,
+        initial = 0;
+      function roll(now) {
+        if (!start) start = now;
+        scrollTo(0, initial + (now - start) * 0.046);
+        if (scrollY + innerHeight < document.documentElement.scrollHeight - 1)
+          frame = requestAnimationFrame(roll);
+        else stop();
+      }
+      function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        button.textContent = "Play credits";
+      }
+      function play() {
+        start = 0;
+        initial =
+          scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+            ? 0
+            : scrollY;
+        button.textContent = "Pause";
+        frame = requestAnimationFrame(roll);
+      }
+      button.onclick = () => (frame ? stop() : play());
+      for (const type of ["wheel", "touchmove", "keydown"])
+        addEventListener(type, stop, { passive: true });
+      if (
+        matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        document.documentElement.classList.contains("lite")
+      )
+        stop();
+      else play();
+    </script>
+  </body>
+</html>

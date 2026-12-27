@@ -1,9 +1,18 @@
+import { terminal } from "./terminal";
+import { scenes, type Launch, type Sound } from "./archive";
+import { scene, prints } from "./scenes";
 import ryukUrl from "./ryuk.png";
 import "./secrets.css";
 import { apple, rain, resonance } from "./visuals";
 type Tone = (hz: number) => void;
 let dispose = () => {};
-export async function reveal(name: string, tone: Tone) {
+export async function reveal(
+  name: string,
+  tone: Tone,
+  launch: Launch,
+  sound: Sound,
+  origin: { x: number; y: number },
+) {
   dispose();
   const calm =
     matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -26,9 +35,16 @@ export async function reveal(name: string, tone: Tone) {
     if (box.open) box.close();
     dispose = () => {};
     box.remove();
+    window.dispatchEvent(new Event("secret-resume"));
   };
+  window.addEventListener("secret-stop", dispose, { signal });
   close.onclick = dispose;
+
   window.addEventListener("pagehide", dispose, { signal });
+  if (name === "polaroid") {
+    prints(box, close, calm, signal, dispose);
+    return;
+  }
   if (name === "sudo" || name === "sardor") {
     box.ariaLabel =
       name === "sudo" ? "Portfolio terminal" : "A note from Sardor";
@@ -36,8 +52,35 @@ export async function reveal(name: string, tone: Tone) {
     box.onclick = (e) => {
       if (e.target === box) dispose();
     };
-    if (name === "sudo") terminal(box, tone, dispose);
-    else
+
+    function leave() {
+      if (calm || name !== "sudo") return dispose();
+      if (signal.aborted || box.dataset.leaving) return;
+      box.dataset.leaving = "true";
+      box.animate(
+        [
+          { opacity: 1, transform: "none" },
+          { opacity: 0, transform: "scale(.7)" },
+        ],
+        {
+          duration: 200,
+          fill: "forwards",
+          easing: "cubic-bezier(.5,0,.85,.45)",
+        },
+      ).onfinish = stopModal;
+    }
+    const stopModal = dispose;
+    if (name === "sudo") {
+      terminal(box, tone, leave, launch, sound, signal);
+      close.onclick = leave;
+      box.oncancel = (e) => {
+        e.preventDefault();
+        leave();
+      };
+      box.onclick = (e) => {
+        if (e.target === box) leave();
+      };
+    } else
       box.innerHTML = `<div class="postcard"><img src="/lens/still-water.webp" alt="A shaft of light over the lake at Renessans oromgohi"><div class="paper"><div class="stamp">Renessans oromgohi &nbsp; / &nbsp; UZ</div><h2>Hey, you found this.</h2>
   <p>There’s a moment in this photo when the sun gets through the clouds and touches just one patch of water.</p>
   <p>I wanted to keep that little piece of light. Now you’ve seen it too.</p>
@@ -45,12 +88,25 @@ export async function reveal(name: string, tone: Tone) {
     box.append(close);
     document.body.append(box);
     box.showModal();
+    if (name === "sudo") {
+      const r = box.getBoundingClientRect();
+      box.style.transformOrigin =
+        origin.x * innerWidth -
+        r.left +
+        "px " +
+        (origin.y * innerHeight - r.top) +
+        "px";
+    }
     box.querySelector("input")?.focus();
     tone(name === "sudo" ? 310 : 554);
     if (!calm)
       box.animate(
         [
-          { opacity: 0, transform: "translateY(16px) scale(.97)" },
+          {
+            opacity: 0,
+            transform:
+              name === "sudo" ? "scale(.67)" : "translateY(16px) scale(.97)",
+          },
           { opacity: 1, transform: "none" },
         ],
         { duration: 380, easing: "cubic-bezier(.2,.8,.18,1)" },
@@ -96,6 +152,10 @@ export async function reveal(name: string, tone: Tone) {
       return;
     }
     if (signal.aborted) return;
+  }
+  if (scenes.includes(name) || name === "afterglow") {
+    scene(name, box, ctx, calm, signal, stop, sound, tone);
+    return;
   }
   const draw =
     name === "ryuk"
@@ -160,128 +220,4 @@ export async function reveal(name: string, tone: Tone) {
       { signal },
     );
   }
-}
-function terminal(box: HTMLDialogElement, tone: Tone, close: () => void) {
-  box.innerHTML = `<div class="shell"><div class="shell-bar"><i></i> sardor@tashkent &nbsp; ~/portfolio</div>
- <div class="scrollback" role="log"></div>
- <form autocomplete="off"><label for="prompt">~ <b>❯</b></label><input id="prompt" aria-label="Terminal command" autocapitalize="off" autocomplete="off" spellcheck="false" autofocus maxlength="140"><button>Run ↵</button></form></div>`;
-  const log = box.querySelector<HTMLElement>(".scrollback")!,
-    input = box.querySelector("input")!;
-  const history: string[] = [];
-  let cursor = 0;
-  const paths: Record<string, string> = {
-    home: "/",
-    about: "/#about",
-    photos: "/photography",
-    projects: "/projects",
-    now: "/now",
-    lab: "/lab",
-    shelf: "/shelf",
-    journal: "/journal",
-    contact: "/contact",
-  };
-  function print(text: string, kind = "") {
-    const line = document.createElement("div");
-    line.className = kind;
-    line.textContent = text;
-    log.append(line);
-    if (log.childElementCount > 100) log.firstElementChild?.remove();
-    log.scrollTop = log.scrollHeight;
-  }
-  print("Between Code & Light", "welcome");
-  print("Portfolio terminal  /  Type help to begin.\n");
-  const commands = [
-    "help",
-    "whoami",
-    "ls",
-    "open",
-    "time",
-    "pick",
-    "clear",
-    "exit",
-    "secrets",
-  ];
-  input.onkeydown = (e) => {
-    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-      e.preventDefault();
-      cursor = Math.min(
-        history.length,
-        Math.max(0, cursor + (e.key === "ArrowUp" ? -1 : 1)),
-      );
-      input.value = history[cursor] ?? "";
-    }
-    if (e.key === "Tab" && input.value && !e.shiftKey) {
-      const match = [
-        ...commands,
-        ...Object.keys(paths).map((p) => "open " + p),
-      ].filter((c) => c.startsWith(input.value));
-      if (match.length) {
-        e.preventDefault();
-        if (match.length === 1) input.value = match[0];
-        else print(match.join("   "));
-      }
-    }
-  };
-  box.querySelector("form")!.onsubmit = (e) => {
-    e.preventDefault();
-    const command = input.value.trim();
-    input.value = "";
-    input.focus();
-    if (!command) return;
-    history.push(command);
-    cursor = history.length;
-    print("~ ❯ " + command, "echo");
-    tone(330);
-    const [cmd, arg] = command.toLowerCase().split(/\s+/);
-    switch (cmd) {
-      case "help":
-        print(
-          "whoami       Meet Sardor\nls           List pages\nopen <page>  Jump to a page\ntime         Tashkent clock\npick         A random Shelf title\nsecrets      Find more shortcuts\nclear        Clear the screen\nexit         Return to the page\n\n↑ ↓ History     Tab Complete",
-        );
-        break;
-      case "whoami":
-        print(
-          "Sardor Sunatullayev\nSoftware engineer and photographer in Tashkent.\nBuilding AstroSpectrum. Learning at Unicon Soft.",
-        );
-        break;
-      case "time":
-        print(
-          new Date().toLocaleString("en-GB", { timeZone: "Asia/Tashkent" }) +
-            " · Tashkent",
-        );
-        break;
-      case "ls":
-        print(Object.keys(paths).join("    "));
-        break;
-      case "open":
-        if (Object.hasOwn(paths, arg)) {
-          close();
-          location.assign(paths[arg]);
-        } else print("Try ls to see available pages.");
-        break;
-      case "pick":
-        void import("../catalog").then(({ catalog }) => {
-          const item = catalog[Math.floor(Math.random() * catalog.length)];
-          const a = document.createElement("a");
-          a.href = "/shelf/" + item.id;
-          a.textContent = item.title + " ↗";
-          log.append(a);
-          log.scrollTop = log.scrollHeight;
-        });
-        break;
-      case "secrets":
-        print(
-          "Outside the terminal, type\nryuk   matrix   sardor   wuwa   light   orbit\n\nFor experiment 09\n↑ ↑ ↓ ↓ ← → ← → B A",
-        );
-        break;
-      case "clear":
-        log.replaceChildren();
-        break;
-      case "exit":
-        close();
-        break;
-      default:
-        print("Unknown command. Type help for the list.");
-    }
-  };
 }

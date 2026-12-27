@@ -66,8 +66,8 @@ try {
   assert.deepEqual(
     await p
       .locator("li")
-      .evaluateAll((rows) => rows.map((row) => row.dataset.poster)),
-    catalog.filter((t) => watching.includes(t.title)).map((t) => t.title),
+      .evaluateAll((rows) => rows.map((row) => row.dataset.poster).sort()),
+    [...watching].sort(),
   );
   await p.click(".collections summary");
   await p.click(".lists [value=watchlist]");

@@ -1,3 +1,4 @@
+import { reduced } from "./preferences";
 export function portraits() {
   const gallery = document.querySelector<HTMLElement>(".portraits")!;
   const area = gallery.querySelector<HTMLElement>(".portrait-frame")!;
@@ -10,6 +11,14 @@ export function portraits() {
     photos[index].hidden = true;
     index = i;
     photos[index].hidden = false;
+    if (!reduced)
+      photos[index].animate(
+        [
+          { opacity: 0.52, scale: 1.04 },
+          { opacity: 1, scale: 1 },
+        ],
+        { duration: 360, easing: "ease-out" },
+      );
     label.textContent = `Portrait ${index + 1} of ${photos.length}`;
   }
   async function advance(step: number) {
@@ -35,16 +44,30 @@ export function portraits() {
       advance(e.key === "ArrowLeft" ? -1 : 1);
     }
   };
-  let start: Touch | undefined;
-  area.ontouchstart = (e) => {
-    start = e.touches.length === 1 ? e.touches[0] : undefined;
+  let start: PointerEvent | undefined;
+  area.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    start = e;
+    area.setPointerCapture(e.pointerId);
   };
-  area.ontouchend = (e) => {
+  area.onpointermove = (e) => {
+    if (!start || reduced) return;
+    const x = e.clientX - start.clientX;
+    area.style.transform =
+      "translateX(" +
+      Math.tanh(x / 270) * 48 +
+      "px) rotate(" +
+      Math.tanh(x / 160) * 6 +
+      "deg)";
+  };
+  function release(e: PointerEvent) {
     if (!start) return;
-    const dx = e.changedTouches[0].clientX - start.clientX,
-      dy = e.changedTouches[0].clientY - start.clientY;
-    if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.35))
-      advance(dx > 0 ? -1 : 1);
+    const x = e.clientX - start.clientX,
+      y = e.clientY - start.clientY;
+    if (e.type === "pointerup" && Math.abs(x) > Math.max(36, Math.abs(y) * 1.3))
+      void advance(x > 0 ? -1 : 1);
+    area.style.removeProperty("transform");
     start = undefined;
-  };
+  }
+  area.onpointerup = area.onpointercancel = release;
 }

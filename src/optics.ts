@@ -1,0 +1,507 @@
+import { reduced } from "./preferences";
+import { cover } from "./library";
+import "./explore.css";
+
+export const awards = [
+  "Overview",
+  "Projectionist",
+  "Double vision",
+  "Perfect guess",
+  "After hours",
+  "Collector",
+];
+export const seals = new Set<string>();
+try {
+  for (const name of JSON.parse(localStorage.getItem("shelf-seals") || "[]"))
+    if (awards.includes(name)) seals.add(name);
+} catch {}
+
+// A single small WebGL surface follows the leading poster during fast motion.
+function liquid() {
+  const output = document.createElement("canvas");
+  output.className = "liquid";
+  output.width = 256;
+  output.height = 384;
+  const gl = output.getContext("webgl", {
+    alpha: false,
+    antialias: false,
+    preserveDrawingBuffer: true,
+  });
+  if (!gl) return;
+  const program = gl.createProgram()!;
+  function shader(kind: number, source: string) {
+    const s = gl!.createShader(kind)!;
+    gl!.shaderSource(s, source);
+    gl!.compileShader(s);
+    gl!.attachShader(program, s);
+  }
+  shader(
+    gl.VERTEX_SHADER,
+    "attribute vec2 p; varying vec2 uv; void main(){gl_Position=vec4(p,0.,1.);uv=vec2(p.x,-p.y)*.5+.5;}",
+  );
+  shader(
+    gl.FRAGMENT_SHADER,
+    `precision mediump float; varying vec2 uv; uniform sampler2D art; uniform float flow;
+ void main(){vec2 q=uv; q.x+=flow*.047*sin(uv.y*5.4)*sin(uv.x*3.14159);q.y+=flow*.013*sin(uv.x*6.)*sin(uv.y*3.14159); gl_FragColor=texture2D(art,q);}`,
+  );
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW,
+  );
+  const p = gl.getAttribLocation(program, "p");
+  gl.enableVertexAttribArray(p);
+  gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+    gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  const uniform = gl.getUniformLocation(program, "flow");
+  return (node: HTMLElement | null, flow: number) => {
+    const image = node?.querySelector("img");
+    if (
+      !node ||
+      !image?.naturalWidth ||
+      Math.abs(flow) < 0.055 ||
+      gl.isContextLost()
+    ) {
+      output.remove();
+      return;
+    }
+    if (output.parentElement !== node) {
+      output.remove();
+      try {
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          image,
+        );
+      } catch {
+        return;
+      }
+      node.append(output);
+    }
+    gl.uniform1f(uniform, flow);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+}
+export function optics(list: HTMLOListElement) {
+  const body = document.body;
+  const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
+  const toast = document.createElement("div");
+  toast.className = "shelf-toast";
+  toast.setAttribute("role", "status");
+  body.append(toast);
+  let timer = 0;
+  function notify(message: string) {
+    toast.textContent = message;
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (toast.textContent = ""), 2200);
+  }
+  function earn(name: string) {
+    if (seals.has(name)) return;
+    seals.add(name);
+    try {
+      localStorage.setItem("shelf-seals", JSON.stringify([...seals]));
+    } catch {}
+    notify("✦  " + name + "  ·  " + seals.size + " / " + awards.length);
+  }
+  function noir() {
+    body.classList.toggle("noir");
+    if (body.classList.contains("noir")) earn("After hours");
+  }
+  async function fullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else {
+        await document.documentElement.requestFullscreen();
+        earn("Projectionist");
+      }
+    } catch {
+      notify("Fullscreen unavailable in this browser");
+    }
+  }
+  const sample = document.createElement("canvas");
+  sample.width = sample.height = 12;
+  const c = sample.getContext("2d", { willReadFrequently: true })!;
+  function tint(image: HTMLImageElement) {
+    try {
+      c.drawImage(image, 0, 0, 12, 12);
+      const pixels = c.getImageData(0, 0, 12, 12).data;
+      let best = 0,
+        color = "#ff8147";
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i],
+          g = pixels[i + 1],
+          b = pixels[i + 2];
+        const weight =
+          Math.max(r, g, b) -
+          Math.min(r, g, b) -
+          Math.abs((r + g + b) / 3 - 128) * 0.5;
+        if (weight > best) {
+          best = weight;
+          color = "rgb(" + [r, g, b].join(",") + ")";
+        }
+      }
+      body.style.setProperty("--spectrum", color);
+    } catch {
+      body.style.removeProperty("--spectrum");
+    }
+  }
+  let audio: AudioContext | undefined,
+    sound = false,
+    last = 0;
+  function tick(pan = 0) {
+    if (!sound || !audio || performance.now() - last < 72) return;
+    last = performance.now();
+    const ctx = audio,
+      t = ctx.currentTime,
+      source = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter(),
+      gain = ctx.createGain(),
+      position = ctx.createStereoPanner();
+    const buffer = ctx.createBuffer(
+      1,
+      Math.ceil(ctx.sampleRate * (pan ? 0.09 : 0.04)),
+      ctx.sampleRate,
+    );
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    source.buffer = buffer;
+    position.pan.value = pan;
+    filter.type = "bandpass";
+    filter.frequency.value = pan ? 520 : 1750;
+    filter.Q.value = pan ? 1 : 4;
+    gain.gain.setValueAtTime(pan ? 0.035 : 0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + buffer.duration);
+    source
+      .connect(filter)
+      .connect(position)
+      .connect(gain)
+      .connect(ctx.destination);
+    source.start();
+  }
+  function toggleSound() {
+    try {
+      audio ??= new AudioContext();
+      void audio.resume();
+      sound = !sound;
+      tick();
+    } catch {
+      notify("Sound unavailable");
+    }
+    return sound;
+  }
+  const dust = document.createElement("div");
+  dust.className = "dust";
+  dust.ariaHidden = "true";
+  const cursor = document.createElement("div");
+  cursor.className = "wall-pointer";
+  cursor.ariaHidden = "true";
+  if (!reduced) {
+    list.before(dust);
+    body.append(cursor);
+    const grain = document.createElement("canvas");
+    grain.width = grain.height = 156;
+    const ctx = grain.getContext("2d")!,
+      pixels = ctx.createImageData(156, 156);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = 255;
+      pixels.data[i + 3] = Math.random() * 26;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    list.style.setProperty("--grain", "url(" + grain.toDataURL() + ")");
+    for (let i = 0; i < 28; i++) {
+      const mote = document.createElement("i");
+      mote.style.cssText =
+        "left:" +
+        Math.random() * 100 +
+        "%;top:" +
+        Math.random() * 100 +
+        "%;animation-delay:-" +
+        Math.random() * 16 +
+        "s";
+      dust.append(mote);
+    }
+  }
+  let ripple: ReturnType<typeof liquid>,
+    initialized = false;
+  function motion(node: HTMLElement, speed: number, dx: number) {
+    if (reduced) return;
+    if (speed > 0.35 && !initialized) {
+      initialized = true;
+      ripple = liquid();
+    }
+    ripple?.(node, speed * Math.sign(dx || 1));
+    if (speed > 0.36) tick(Math.sign(dx) * 0.6);
+    dust.style.translate = -Math.sign(dx) * speed * 26 + "px 0";
+  }
+  let hovered: HTMLElement | null = null,
+    compare = false,
+    first = "",
+    moved = false;
+  let startX = 0,
+    startY = 0,
+    source = "",
+    dragId = -1;
+  const ghost = new Image();
+  ghost.className = "compare-ghost";
+  cursor.hidden = true;
+  function clear() {
+    hovered?.classList.remove("living");
+    hovered = null;
+    cursor.hidden = true;
+  }
+  function lean(row: HTMLElement, x: number, y: number) {
+    hovered = row;
+    const box = row.getBoundingClientRect();
+    const u = Math.max(-0.5, Math.min(0.5, (x - box.left) / box.width - 0.5)),
+      v = Math.max(-0.5, Math.min(0.5, (y - box.top) / box.height - 0.5));
+    row.classList.add("living");
+    row.style.setProperty("--rx", -v * 14 + "deg");
+    row.style.setProperty("--ry", u * 18 + "deg");
+    row.style.setProperty("--mx", 50 + 100 * u + "%");
+    row.style.setProperty("--my", 50 + 100 * v + "%");
+    row.style.setProperty("--offset", -u * 6 + "% " + -v * 6 + "%");
+    return { u, v };
+  }
+  function reset() {
+    clear();
+    compare = false;
+    first = source = "";
+    dragId = -1;
+    ghost.remove();
+    body.classList.remove("comparing");
+    list.querySelector(".chosen")?.classList.remove("chosen");
+    ripple?.(null, 0);
+  }
+  list.addEventListener("pointerleave", clear);
+  list.addEventListener("wheel", clear, { passive: true });
+  window.addEventListener("pointerup", clear);
+  window.addEventListener("pointercancel", clear);
+  list.addEventListener("pointerdown", (e) => {
+    clear();
+    const row = (e.target as Element).closest<HTMLElement>("li");
+    if (!row || e.button !== 0) return;
+    if (!compare) {
+      if (
+        e.pointerType === "touch" &&
+        e.isPrimary &&
+        !reduced &&
+        !list.classList.contains("atlas") &&
+        body.classList.contains("immersive")
+      )
+        lean(row, e.clientX, e.clientY);
+      return;
+    }
+    startX = e.clientX;
+    startY = e.clientY;
+    source = row.dataset.poster!;
+    dragId = e.pointerId;
+    // A tap also generates a click, potentially on the just-opened comparison.
+    if (e.pointerType === "touch")
+      list.addEventListener("touchend", (ev) => ev.preventDefault(), {
+        once: true,
+        passive: false,
+      });
+    moved = false;
+    list.setPointerCapture(dragId);
+  });
+  list.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" && hovered && e.isPrimary)
+      lean(hovered, e.clientX, e.clientY);
+    if (compare && dragId === e.pointerId) {
+      if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
+        moved = true;
+        ghost.src = cover(source);
+        body.append(ghost);
+      }
+      ghost.style.transform =
+        "translate(" +
+        e.clientX +
+        "px," +
+        e.clientY +
+        "px) translate(-50%,-50%) rotate(-7deg)";
+      return;
+    }
+    if (
+      reduced ||
+      e.pointerType !== "mouse" ||
+      e.buttons ||
+      !body.classList.contains("immersive")
+    )
+      return;
+    const row = (e.target as Element).closest<HTMLElement>("li");
+    if (row !== hovered) clear();
+    const overview = list.classList.contains("atlas");
+    cursor.hidden = !!(e.target as Element).closest(".bookmark");
+    const label = compare
+      ? "Pair"
+      : overview
+        ? "Explore"
+        : row
+          ? "Open"
+          : "Drag";
+    if (cursor.textContent !== label) cursor.textContent = label;
+    let x = e.clientX,
+      y = e.clientY;
+    if (row && !overview) {
+      const { u, v } = lean(row, x, y);
+      x -= u * 14;
+      y -= v * 14;
+    }
+    cursor.style.transform =
+      "translate(" + x + "px," + y + "px) translate(18px,16px)";
+  });
+  function pair(a: string, b: string) {
+    if (!a || !b || a === b) return;
+    reset();
+    earn("Double vision");
+    list.dispatchEvent(new CustomEvent("pair", { detail: [a, b] }));
+  }
+  list.addEventListener("pointerup", (e) => {
+    if (dragId !== e.pointerId) return;
+    dragId = -1;
+    ghost.remove();
+    const b = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest<HTMLElement>("li")?.dataset.poster;
+    if (!b) return;
+    if (moved) pair(source, b);
+    else if (first && first !== b) pair(first, b);
+    else {
+      first = b;
+      list.querySelector(".chosen")?.classList.remove("chosen");
+      list
+        .querySelectorAll("li")
+        .forEach((n) => n.classList.toggle("chosen", n.dataset.poster === b));
+      notify("Select a second poster");
+    }
+  });
+  list.addEventListener("pointercancel", () => {
+    dragId = -1;
+    ghost.remove();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && compare) reset();
+  });
+  function consume(e: MouseEvent) {
+    if (!compare) return false;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    if (!e.detail) {
+      const b = (e.target as Element).closest<HTMLElement>("li")?.dataset
+        .poster;
+      if (b) {
+        if (first) pair(first, b);
+        else {
+          first = b;
+          notify("Select a second poster");
+        }
+      }
+    }
+    return true;
+  }
+  const full = viewer.querySelector<HTMLElement>(".full-art")!;
+  const ease = "cubic-bezier(.18,.8,.2,1)";
+  function fly(
+    host: HTMLElement,
+    image: HTMLImageElement,
+    from: DOMRect,
+    to: DOMRect,
+  ) {
+    if (!from.width || !to.width || !image.naturalWidth) return;
+    const copy = image.cloneNode() as HTMLImageElement;
+    copy.className = "flying-art";
+    copy.alt = "";
+    copy.style.cssText =
+      "left:" +
+      to.x +
+      "px;top:" +
+      to.y +
+      "px;width:" +
+      to.width +
+      "px;height:" +
+      to.height +
+      "px";
+    host.append(copy);
+    copy.animate(
+      [
+        {
+          transform:
+            "translate(" +
+            (from.x - to.x) +
+            "px," +
+            (from.y - to.y) +
+            "px) scale(" +
+            from.width / to.width +
+            "," +
+            from.height / to.height +
+            ")",
+        },
+        { transform: "none" },
+      ],
+      { duration: 480, easing: ease },
+    ).onfinish = () => copy.remove();
+  }
+  function expand(row: HTMLElement) {
+    clear();
+    if (reduced) return;
+    const rect = row.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      if (!viewer.open || !rect.width) return;
+      fly(
+        viewer,
+        row.querySelector("img")!,
+        rect,
+        full.getBoundingClientRect(),
+      );
+    });
+  }
+  let origin: DOMRect | undefined;
+  function remember() {
+    origin = full.getBoundingClientRect();
+  }
+  viewer.addEventListener("cancel", remember);
+  viewer.querySelector(".dismiss")!.addEventListener("click", remember, true);
+  viewer.addEventListener("close", () => {
+    const rect = origin;
+    origin = undefined;
+    if (!rect || reduced || !body.classList.contains("immersive")) return;
+    const row = Array.from(list.children).find(
+      (n) =>
+        (n as HTMLElement).dataset.poster ===
+        viewer.querySelector("#caption")!.textContent,
+    );
+    const img = row?.querySelector("img");
+    if (!row || !img || row.hasAttribute("hidden")) return;
+    fly(body, img, rect, row.getBoundingClientRect());
+  });
+  return {
+    reset,
+    earn,
+    tick,
+    notify,
+    toggleSound,
+    enabled: () => sound,
+    noir,
+    fullscreen,
+    expand,
+    tint,
+    motion,
+    consume,
+    comparing: () => compare,
+    compare: () => {
+      compare = true;
+      body.classList.add("comparing");
+      notify("Drag one poster onto another, or tap two");
+    },
+  };
+}

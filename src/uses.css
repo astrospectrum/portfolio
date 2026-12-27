@@ -1,0 +1,131 @@
+.gear {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(36px, 5vw, 80px) 2vw;
+  margin-bottom: 6vw;
+}
+.gear figure {
+  margin: 0;
+}
+.gear-photo {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.55;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  background: #f9f9f9;
+  cursor: zoom-in;
+}
+.gear-photo::after {
+  content: "+";
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font: 22px/1 Arial;
+  color: #161616;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 8px #0001;
+}
+.gear-photo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gear-photo.asus {
+  background: #e2e2df;
+}
+.gear-photo.imac {
+  background: #fafafa;
+}
+.gear-photo.imac img {
+  height: 90%;
+}
+.gear-photo.oneplus {
+  background: #dbe2ed;
+}
+.gear-photo:is(.oneplus, .gamepad) img {
+  object-fit: cover;
+  object-position: right center;
+}
+.gear figcaption {
+  padding-top: 20px;
+}
+.gear h2,
+#desk-note {
+  font-size: clamp(24px, 2.45vw, 38px);
+  margin: 0 0 6px;
+  letter-spacing: -0.045em;
+}
+.gear p {
+  margin: 0 0 8px;
+}
+.gear a {
+  font-size: 14px;
+  color: #555;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.gear a:hover {
+  color: var(--ink);
+}
+html:has(#gear-view[open]) {
+  overflow: hidden;
+}
+#gear-view {
+  margin: auto;
+  padding: 0;
+  border: none;
+  width: min(94vw, 1050px);
+  background: #f9f9f9;
+  color: #151515;
+}
+#gear-view::backdrop {
+  background: #08090bce;
+}
+#gear-view img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 68dvh;
+  object-fit: contain;
+}
+#gear-view form {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px;
+}
+#gear-view button {
+  background: #161616;
+  color: white;
+  cursor: pointer;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 30px;
+}
+#desk-note {
+  padding: 18px;
+  text-align: center;
+}
+@media (max-width: 680px) {
+  .gear {
+    grid-template-columns: 1fr;
+    margin-bottom: 44px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gear-photo img {
+    transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .gear-photo:hover img {
+    transform: scale(1.045);
+  }
+}

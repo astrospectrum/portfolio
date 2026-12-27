@@ -634,12 +634,23 @@ input {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rail button[aria-current]::after { animation: select-scene .55s var(--ease); }
-  @keyframes select-scene { from { scale: 0 1; } }
+  .rail button[aria-current]::after {
+    animation: select-scene 0.55s var(--ease);
+  }
+  @keyframes select-scene {
+    from {
+      scale: 0 1;
+    }
+  }
   body:has(#run[aria-label="Pause"]) .number i {
     animation: live-scene 1.6s ease-in-out infinite alternate;
   }
-  @keyframes live-scene { to { box-shadow: 0 0 0 6px #ff451800; scale: 1.25; } }
+  @keyframes live-scene {
+    to {
+      box-shadow: 0 0 0 6px #ff451800;
+      scale: 1.25;
+    }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -794,19 +805,46 @@ input {
   }
 }
 
-#panel .lite-toggle {margin-bottom:12px; min-height:38px}
+#panel .lite-toggle {
+  margin-bottom: 12px;
+  min-height: 38px;
+}
 
-.unlocked .rail button{min-width:0;flex-shrink:1}
-@media(min-width:851px){.unlocked #choices{grid-template-columns:repeat(3,minmax(0,1fr))}.unlocked #library{width:min(960px,92vw)}.unlocked .thumbnail{aspect-ratio:2.25}}
-@media(max-width:620px){.unlocked .rail button{width:11.11%}.unlocked .rail svg{max-width:94%}}
+.unlocked .rail button {
+  min-width: 0;
+  flex-shrink: 1;
+}
+@media (min-width: 851px) {
+  .unlocked #choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .unlocked #library {
+    width: min(960px, 92vw);
+  }
+  .unlocked .thumbnail {
+    aspect-ratio: 2.25;
+  }
+}
+@media (max-width: 620px) {
+  .unlocked .rail button {
+    width: 11.11%;
+  }
+  .unlocked .rail svg {
+    max-width: 94%;
+  }
+}
 
-#stage-keys, .stage-point {
+#stage-keys,
+.stage-point {
   position: fixed;
   pointer-events: none;
   display: none;
   z-index: 2;
 }
-#stage:focus-visible { outline: 3px solid var(--fire); outline-offset: -5px; }
+#stage:focus-visible {
+  outline: 3px solid var(--fire);
+  outline-offset: -5px;
+}
 #stage:focus-visible ~ #stage-keys {
   display: block;
   top: 17%;
@@ -831,4 +869,100 @@ input {
   translate: -50% -50%;
 }
 
-#panel .panel-bottom button {padding-inline:4px;min-width:0;font-size:clamp(12px,3.45vw,15px)}
+#panel .panel-bottom button {
+  padding-inline: 4px;
+  min-width: 0;
+  font-size: clamp(12px, 3.45vw, 15px);
+}
+
+#playground {
+  width: min(94vw, 1060px);
+  max-height: 94dvh;
+  overflow: auto;
+}
+#particles,
+#art-room {
+  margin: 18px 12px 0 0;
+}
+#instruments {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+#particles,
+#art-room,
+#instruments button {
+  border-radius: 32px;
+  border: 1px solid #fff5;
+  padding: 0 15px;
+  min-height: 40px;
+  font-size: 14px;
+}
+#instruments button[aria-pressed="true"],
+#particles:hover {
+  background: #fff2dc;
+  color: #161516;
+}
+#installation canvas {
+  width: 100%;
+  height: 52dvh;
+  touch-action: none;
+  cursor: crosshair;
+}
+#playground p {
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+#playground h2 {
+  font-size: clamp(22px, 4vw, 40px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #playground[open] {
+    animation: particles-in 0.28s ease-out;
+  }
+  @keyframes particles-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+}
+
+#installation-room {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: #101011;
+}
+#installation-room iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+#installation-room button {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #171718;
+  color: white;
+  border-radius: 18px;
+  top: -90px;
+  padding: 10px 20px;
+}
+#installation-room button:focus-visible {
+  top: 10px;
+}
+#art-room:hover {
+  background: #fff2dc;
+  color: #161516;
+}

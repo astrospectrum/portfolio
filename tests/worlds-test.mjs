@@ -1,3 +1,4 @@
+import {tmpdir} from "node:os";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const b = await chromium.launch({
@@ -16,15 +17,15 @@ try {
     p.on("pageerror", (err) => errors.push(err));
     await p.goto(
       (process.env.SITE_URL || "http://127.0.0.1:5174") + "/#about",
-      { waitUntil: "networkidle" },
+      { waitUntil: "domcontentloaded" },
     );
     await p.waitForTimeout(950);
-    await p.screenshot({ path: "/tmp/bio" + width + ".png" });
+    await p.screenshot({ path: tmpdir()+"/bio" + width + ".png" });
     assert.equal(
       await p
-        .locator('#about [href="/now"],#about [href="/credentials"]')
+        .locator('#about [href="/credentials"]')
         .count(),
-      0,
+      1,
     );
     await p
       .locator(".worlds")
@@ -32,8 +33,10 @@ try {
     await p.waitForTimeout(600);
     const preview = p.locator(".world-screen .current");
     const rows = p.locator(".world-item button");
+    assert.equal(await p.locator(".world-count").innerText(), "01 / 04");
+    assert.equal(await p.locator(".world-screen a").count(), 4);
     assert.equal(await preview.getAttribute("href"), "/shelf");
-    await p.screenshot({ path: "/tmp/world-index" + width + ".png" });
+    await p.screenshot({ path: tmpdir()+"/world-index" + width + ".png" });
     if (width === 1440) await rows.nth(1).hover();
     else {
       const box = await preview.boundingBox();
@@ -51,8 +54,10 @@ try {
         timeout: 3000,
       });
       await rows.nth(3).tap();
+      await p.waitForSelector('.world-screen .current[href="/os"]');
       assert.equal(await preview.getAttribute("href"), "/os");
       await rows.nth(1).tap();
+      await p.waitForSelector('.world-screen .current[href="/art"]');
     }
     assert.equal(await preview.getAttribute("href"), "/art");
     await rows.nth(2).focus();

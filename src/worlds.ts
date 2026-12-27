@@ -1,7 +1,9 @@
+import {profile} from "./profile";
 import "./worlds.css";
 
 export function worlds(reduced: boolean, chime: (index: number) => void) {
   const screen = document.querySelector<HTMLElement>(".world-screen")!;
+  profile();
   const updateLab = reduced ? undefined : livePreviews(screen);
   const frames = Array.from(screen.querySelectorAll("a"));
   const items = Array.from(
@@ -74,6 +76,7 @@ export function worlds(reduced: boolean, chime: (index: number) => void) {
     button.onpointerdown = (event) => {
       pointer = event.pointerType;
     };
+    button.onpointerup = (event) => { if(event.pointerType === "touch") show(i); };
     button.onclick = (event) => {
       if (event.detail && pointer === "mouse") frames[i].click();
       else show(i);

@@ -1,3 +1,4 @@
+import { cover, custom } from "./library";
 import gsap from "gsap";
 import { reduced } from "./preferences";
 import { slug } from "./catalog";
@@ -19,8 +20,7 @@ async function loadDetails(): Promise<typeof import("./details.json")> {
 }
 
 type Item = { title: string; category: string; rating?: number };
-const source = (title: string, kind = "posters") =>
-  "/" + kind + "/" + slug(title) + ".webp";
+const source = cover;
 export function posters(list: HTMLOListElement) {
   const floating = document.querySelector<HTMLElement>(".floating-art")!;
   const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
@@ -61,7 +61,7 @@ export function posters(list: HTMLOListElement) {
     ].join("  ·  ");
     row.querySelector(".feature-copy")!.textContent = data.description;
   }
-  loadDetails().then((details) => {
+  const ready = loadDetails().then((details) => {
     info = details;
     list.querySelectorAll<HTMLElement>(".feature-row").forEach(describeFeature);
     if (viewer.open) updateMetadata(entries[index]);
@@ -79,7 +79,41 @@ export function posters(list: HTMLOListElement) {
       "?autoplay=1&playsinline=1&rel=0";
     trailer.querySelector("a")!.href = "https://www.youtube.com/watch?v=" + id;
     screen.replaceChildren(player);
+    const from = full.getBoundingClientRect();
     trailer.showModal();
+    if (!reduced && from.width) {
+      const to = screen.getBoundingClientRect();
+      screen.animate(
+        [
+          {
+            transform:
+              "translate(" +
+              (from.left + from.width / 2 - to.left - to.width / 2) +
+              "px," +
+              (from.top + from.height / 2 - to.top - to.height / 2) +
+              "px) scale(" +
+              from.width / to.width +
+              "," +
+              from.height / to.height +
+              ")",
+            opacity: 0.42,
+          },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 530, easing: "cubic-bezier(.18,.86,.2,1)" },
+      );
+      const art = document.createElement("img");
+      art.src = cover(title);
+      art.alt = "";
+      art.style.cssText =
+        "position:absolute;inset:0;object-fit:cover;width:100%;height:100%;pointer-events:none";
+      screen.append(art);
+      art.animate([{ opacity: 1 }, { opacity: 0 }], {
+        delay: 210,
+        duration: 450,
+        fill: "both",
+      }).onfinish = () => art.remove();
+    }
   };
   trailer.querySelector("button")!.onclick = () => trailer.close();
   trailer.onclick = (e) => {
@@ -292,8 +326,19 @@ export function posters(list: HTMLOListElement) {
     }
     viewer.scrollTop = 0;
     if (!viewer.open && !location.pathname.split("/")[2])
-      backURL = location.pathname + location.search + location.hash;
-    history.replaceState(null, "", "/shelf/" + slug(item.title));
+      backURL =
+        location.pathname +
+        (new URLSearchParams(location.search).has("title")
+          ? ""
+          : location.search) +
+        location.hash;
+    history.replaceState(
+      null,
+      "",
+      custom.has(item.title)
+        ? "/shelf?title=" + custom.get(item.title)
+        : "/shelf/" + slug(item.title),
+    );
     document.title = item.title + " · The Shelf — Sardor Sunatullayev";
     share.textContent = "Copy link";
     editTitle(item.title);
@@ -388,6 +433,8 @@ export function posters(list: HTMLOListElement) {
   reroll.onclick = pick;
   return {
     pick,
+    ready,
+    details: (title: string) => info[title],
     update(data: Item[]) {
       nearby.disconnect();
       hide();
@@ -430,7 +477,7 @@ export function posters(list: HTMLOListElement) {
         else img.src = url;
         art.append(img);
         row.append(art);
-      } else {
+      } else if (list.dataset.view !== "wall") {
         nearby.observe(row);
         row.onpointerenter = row.onpointermove = (e) => follow(e, i);
       }

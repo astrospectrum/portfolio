@@ -11,6 +11,7 @@
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/work.css" />
+    <link rel="stylesheet" href="/src/uses.css" />
   </head>
   <body class="work">
     <header>
@@ -19,51 +20,132 @@
       ><a href="/#about">← Portfolio</a>
     </header>
     <main>
-      <h1>Uses</h1>
+      <h1>What I use</h1>
+      <div class="gear">
+        <figure>
+          <button
+            type="button"
+            class="gear-photo asus"
+            aria-label="Enlarge ASUS TUF Gaming A15"
+            aria-haspopup="dialog"
+          >
+            <img
+              src="/gear/asus.webp"
+              alt="Dark gray ASUS laptop with the keyboard lit up"
+            />
+          </button>
+          <figcaption>
+            <h2>ASUS TUF Gaming A15</h2>
+            <p>At home · Ryzen 7 6800H · RTX 3060</p>
+            <a
+              href="https://www.asus.com/laptops/for-gaming/tuf-gaming/asus-tuf-gaming-a15-2022/"
+              >Photo by ASUS ↗</a
+            >
+          </figcaption>
+        </figure>
+        <figure>
+          <button
+            type="button"
+            class="gear-photo imac"
+            aria-label="Enlarge iMac M1"
+            aria-haspopup="dialog"
+          >
+            <img
+              src="/gear/imac.webp"
+              alt="Green iMac with a colorful courtyard on screen"
+            />
+          </button>
+          <figcaption>
+            <h2>iMac M1</h2>
+            <p>At Unicon Soft · Light green</p>
+            <a
+              href="https://www.apple.com/newsroom/2021/04/imac-features-all-new-design-in-vibrant-colors-m1-chip-and-45k-retina-display/"
+              >Photo by Apple ↗</a
+            >
+          </figcaption>
+        </figure>
+        <figure>
+          <button
+            type="button"
+            class="gear-photo oneplus"
+            aria-label="Enlarge OnePlus Ace 6"
+            aria-haspopup="dialog"
+          >
+            <img
+              src="/gear/oneplus.webp"
+              alt="Back of the white OnePlus Ace 6 under cool light"
+              loading="lazy"
+            />
+          </button>
+          <figcaption>
+            <h2>OnePlus Ace 6</h2>
+            <p>My everyday phone · White</p>
+            <a href="https://www.oneplus.com/cn/ace-6">Photo by OnePlus ↗</a>
+          </figcaption>
+        </figure>
+        <figure>
+          <button
+            type="button"
+            class="gear-photo gamepad"
+            aria-label="Enlarge 8BitDo Ultimate 2"
+            aria-haspopup="dialog"
+          >
+            <img
+              src="/gear/controller.webp"
+              alt="White 8BitDo controller held in both hands"
+              loading="lazy"
+            />
+          </button>
+          <figcaption>
+            <h2>8BitDo Ultimate 2</h2>
+            <p>For games · White</p>
+            <a href="https://www.8bitdo.com/ultimate-2-wireless-controller/"
+              >Photo by 8BitDo ↗</a
+            >
+          </figcaption>
+        </figure>
+      </div>
+      <dialog id="gear-view" aria-labelledby="desk-note">
+        <form method="dialog"><button autofocus>Close ×</button></form>
+        <img alt="" />
+        <h2 id="desk-note"></h2>
+      </dialog>
+      <script type="module">
+        const viewer = document.querySelector("#gear-view");
+        const photo = viewer.querySelector("img");
+        for (const button of document.querySelectorAll(".gear-photo")) {
+          button.addEventListener("click", () => {
+            const original = button.querySelector("img");
+            photo.src = original.src;
+            photo.alt = original.alt;
+            viewer.querySelector("h2").textContent = button
+              .closest("figure")
+              .querySelector("h2").textContent;
+            viewer.showModal();
+            dispatchEvent(new Event("portfolio-tick"));
+          });
+        }
+        viewer.addEventListener("click", (event) => {
+          if (event.target === viewer) viewer.close();
+        });
+      </script>
       <section class="community">
-        <h2>Computers</h2>
+        <h2>Software</h2>
         <div>
           <p>
-            At home I use an ASUS TUF Gaming A15 with a Ryzen 7 6800H and an RTX
-            3060.
+            I write TypeScript and keep my projects on GitHub. I use Vite to run
+            this portfolio locally and Playwright to test it in Chrome.
           </p>
-          <p>At Unicon Soft I work on an M1 iMac.</p>
-        </div>
-      </section>
-      <section class="community">
-        <h2>Phone &amp; controller</h2>
-        <div>
           <p>
-            My phone is a OnePlus Ace 6. For games I use an 8BitDo Ultimate 2
-            controller.
+            GSAP handles the motion here. In <a href="/lab">the Lab</a>, I use
+            WebGL for graphics and Web Audio for sound.
+          </p>
+          <p>
+            I built
+            <a href="https://astrospectrum.uz/photos">AstroSpectrum</a> with
+            Next.js. Prisma and PostgreSQL keep track of photo submissions.
           </p>
         </div>
-      </section>
-      <section class="community">
-        <h2>Everyday tools</h2>
-        <p>
-          I use Git and GitHub for version history. For this site I run Vite
-          locally and check the layouts in Chrome with Playwright, down to a
-          320-pixel screen.
-        </p>
-      </section>
-      <section class="community">
-        <h2>Photography</h2>
-        <p>
-          I publish photos on
-          <a href="https://astrospectrum.uz/photos">AstroSpectrum</a>. For this
-          portfolio I use WebP files and a separate set of thumbnails, so
-          opening the gallery controls doesn’t mean downloading every full-size
-          shot.
-        </p>
-      </section>
-      <section class="community">
-        <h2>Web development</h2>
-        <p>
-          TypeScript for both sites. On AstroSpectrum I use Next.js, Prisma and
-          PostgreSQL to track photo submissions. Here, I use GSAP for motion,
-          WebGL for <a href="/lab">the experiments</a> and Web Audio for sound.
-        </p>
       </section>
       <div class="next">
         <a href="/projects">Projects →</a><a href="/#contact">Contact ↗</a>

@@ -23,6 +23,8 @@ Artwork belongs to its respective rights holders. These are the sources for the 
 - [The Flash](https://images.metahub.space/poster/medium/tt0439572/img)
 - [Tenet](https://images.metahub.space/poster/medium/tt6723592/img)
 - [The New Avengers*](https://images.metahub.space/poster/medium/tt20969586/img)
+- [Avengers: Infinity War](https://images.metahub.space/poster/medium/tt4154756/img) · [backdrop](https://images.metahub.space/background/medium/tt4154756/img)
+- [Avengers: Endgame](https://images.metahub.space/poster/medium/tt4154796/img) · [backdrop](https://images.metahub.space/background/medium/tt4154796/img)
 - [Avatar](https://images.metahub.space/poster/medium/tt0499549/img)
 - [Obsession](https://images.metahub.space/poster/medium/tt37287335/img)
 - [The Batman](https://images.metahub.space/poster/medium/tt1877830/img)

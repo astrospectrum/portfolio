@@ -1,0 +1,157 @@
+.place {
+  background: #10100f;
+  color: #f6f0e8;
+  min-height: 100svh;
+  font-family: Inter, sans-serif;
+}
+.place > header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  inset: auto;
+  width: auto;
+  padding: 18px 5vw;
+  font-size: 15px;
+  mix-blend-mode: normal;
+}
+.place .brand img {
+  width: 32px;
+  filter: none;
+  margin-right: 10px;
+}
+.place main {
+  width: min(90%, 1550px);
+  margin: 4vh auto 10vh;
+}
+.place h1 {
+  font:
+    500 clamp(46px, 7vw, 116px)/0.99 Inter,
+    sans-serif;
+  letter-spacing: -0.075em;
+  margin: 0 0 1rem;
+}
+.place p {
+  font-size: clamp(16px, 1.3vw, 22px);
+  line-height: 1.5;
+  color: #d7d2c9;
+  max-width: 70ch;
+  margin-bottom: 20px;
+}
+#instruments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 22px 0;
+}
+#instruments :is(a, button),
+#installation > div button,
+#installation > div a {
+  font:
+    14px Inter,
+    sans-serif;
+  border: 1px solid #fff4;
+  border-radius: 40px;
+  min-height: 44px;
+  padding: 0 17px;
+  display: inline-flex;
+  align-items: center;
+  margin: 3px;
+}
+#instruments :is(a, button):hover,
+#instruments [aria-pressed="true"],
+#installation > div button:hover {
+  background: #f5eadb;
+  color: #181512;
+}
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.rooms button {
+  position: relative;
+  overflow: hidden;
+  min-height: 46vh;
+  border-radius: 4px;
+  isolation: isolate;
+}
+.rooms img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    scale 0.8s,
+    filter 0.6s;
+  filter: brightness(0.78);
+}
+.rooms button:hover img {
+  scale: 1.06;
+  filter: none;
+}
+.rooms span {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: left;
+  background: linear-gradient(transparent, #000c);
+  padding: 90px 14px 18px;
+  font-size: clamp(15px, 1.45vw, 25px);
+  letter-spacing: -0.04em;
+  color: white;
+}
+@media (max-width: 780px) {
+  .rooms {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rooms button {
+    min-height: 29vh;
+  }
+  .rooms button:last-child {
+    grid-column: span 2;
+  }
+  .place > header {
+    font-size: 13px;
+  }
+
+  .place .brand {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rooms img {
+    transition: none;
+  }
+}
+
+.place > header,
+.place .museum header {
+  translate: 0 !important;
+  max-width: none;
+  width: auto;
+  left: 0;
+  right: 0;
+}
+.place .museum header {
+  border: none;
+}
+.place main > h1 {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.place > header,
+.place > header .brand,
+.place > header a {
+  color: #fff8eb;
+}
+.place > header {
+  white-space: normal;
+}
+.place .museum > header {
+  color: #fff8eb;
+}
+
+#installation iframe{width:100%;height:57vh;border:none;margin-bottom:20px}

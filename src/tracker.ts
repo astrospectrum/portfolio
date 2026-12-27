@@ -36,6 +36,9 @@ function save(title: string, entry: RecordEntry) {
     notice.textContent = "Storage unavailable. Changes only last until reload.";
   }
 }
+export function rateTitle(title: string, rating: number) {
+  if (rating >= 1 && rating <= 10) save(title, { ...record(title), rating });
+}
 export function setProgress(title: string, status?: Progress) {
   save(title, { ...record(title), status });
 }

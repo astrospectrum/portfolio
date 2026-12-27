@@ -70,13 +70,9 @@ try {
           "/shelf",
           "/photography",
           "/map",
-          "/stats",
-          "/archive",
-          "/now",
           "/credentials",
           "/contact",
           "/guestbook",
-          "/journal",
           "/uses",
           "/",
         ]
@@ -88,7 +84,7 @@ try {
     await page.waitForSelector("#passage", { state: "detached" });
     assert.equal(new URL(page.url()).pathname, mobile ? "/uses" : "/shelf");
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await visit("/journal");
+    await visit("/photography");
     assert.equal(await page.locator("#passage").count(), 0);
     await page.evaluate(() => localStorage.setItem("portfolio-lite", "on"));
     await page.emulateMedia({ reducedMotion: "no-preference" });

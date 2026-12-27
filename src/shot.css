@@ -508,3 +508,20 @@ dialog.full-photo > .shot-toggle {
     justify-content: space-between;
   }
 }
+.sheet-switch{font:500 15px Inter,sans-serif;border:1px solid currentColor;border-radius:30px;padding:12px 20px;margin-bottom:24px}
+.sheet-switch[aria-pressed=true]{background:#181817;color:white}
+.proofs-grid.film-sheet{grid-template-columns:repeat(auto-fill,minmax(min(145px,42%),1fr));gap:22px 10px;background:#191916;padding:16px;color:#fff;counter-reset:frame}
+.film-sheet .proof-tile:nth-child(n){grid-column:auto;align-self:start;display:block;counter-increment:frame}
+.film-sheet .proof-tile[hidden]{display:none}
+.film-sheet .proof-tile img{aspect-ratio:4/3;object-fit:contain;background:#090908}
+.film-sheet .proof-tile span{font:12px/1.4 monospace;color:white}
+.film-sheet .proof-tile span:before{content:counter(frame,decimal-leading-zero) "  ";color:#ffa05a}
+.film-sheet small{display:none}
+#print .print-caption{flex-wrap:wrap;gap:8px;position:relative;background:#10100f;z-index:3}
+#print .print-caption button{font:500 14px Inter,sans-serif;min-height:44px;border:1px solid #fff5;border-radius:24px;padding:0 12px}
+#print .print-caption span{max-height:12vh;overflow:auto;overflow-wrap:anywhere}
+#print.zoomed{overflow:hidden}
+#print.zoomed>div:first-child{position:relative;z-index:3;background:#10100f}
+#print.zoomed>img{will-change:transform}
+#print .print-caption [hidden]{display:none}
+@media(max-width:540px){#print .print-caption button{font-size:12px;padding-inline:9px}#print .print-caption{gap:4px}}

@@ -25,10 +25,17 @@ try {
   assert.equal((await send("Test note")).status, 202);
   assert.equal((await send("Repeated")).status, 429);
   assert.deepEqual(await (await fetch(url)).json(), []);
+  const sky = async () => (await fetch(url + "?sky=1")).json();
+  assert.deepEqual(await sky(), []);
   const [{ id }] = await list("pending");
   await moderate("approve", id);
   assert.equal((await (await fetch(url)).json())[0].message, "Test note");
+  const [star] = await sky();
+  assert.equal(star.id, id);
+  assert.equal(star.message, "Test note");
+  assert.equal(star.profile, undefined);
   await moderate("remove", id);
+  assert.deepEqual(await sky(), []);
   assert.deepEqual(await (await fetch(url)).json(), []);
   console.log("Guestbook passed");
 } finally {

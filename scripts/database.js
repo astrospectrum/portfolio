@@ -90,6 +90,23 @@ export function createStore(query) {
  digest text PRIMARY KEY, account text NOT NULL, expires timestamptz NOT NULL)`,
       [],
     );
+    await query(
+      `ALTER TABLE public.portfolio_guestbook
+ ADD COLUMN IF NOT EXISTS profile jsonb NOT NULL DEFAULT '{}',
+ ADD COLUMN IF NOT EXISTS reply text NOT NULL DEFAULT '',
+ ADD COLUMN IF NOT EXISTS hearts integer NOT NULL DEFAULT 0`,
+      [],
+    );
+    await query(
+      `CREATE TABLE IF NOT EXISTS public.portfolio_content(
+ kind text, id text, value jsonb NOT NULL, image text, updated timestamptz DEFAULT now(), PRIMARY KEY(kind,id))`,
+      [],
+    );
+    await query(
+      `CREATE TABLE IF NOT EXISTS public.portfolio_views(
+ day date DEFAULT current_date, page text, hits integer DEFAULT 1, PRIMARY KEY(day,page))`,
+      [],
+    );
   }
   async function run(text, values = []) {
     // Existing installations only need data permissions. Skip three
@@ -98,7 +115,7 @@ export function createStore(query) {
     try {
       return await query(text, values);
     } catch (error) {
-      if (error.code !== "42P01") throw error;
+      if (!["42P01", "42703"].includes(error.code)) throw error;
       ready ??= init().finally(() => {
         ready = undefined;
       });
@@ -107,14 +124,73 @@ export function createStore(query) {
     }
   }
   return {
+    content(kind = null) {
+      return run(
+        "SELECT kind,id,value,updated FROM public.portfolio_content WHERE ($1::text IS NULL OR kind=$1) ORDER BY updated DESC",
+        [kind],
+      );
+    },
+    async image(id) {
+      return (
+        await run(
+          "SELECT image FROM public.portfolio_content WHERE kind='photos' AND id=$1",
+          [id],
+        )
+      )[0]?.image;
+    },
+    async save(kind, id, value, image = null) {
+      await run(
+        `INSERT INTO public.portfolio_content(kind,id,value,image) VALUES($1,$2,$3::jsonb,$4)
+      ON CONFLICT(kind,id) DO UPDATE SET value=excluded.value, image=coalesce(excluded.image,portfolio_content.image),updated=now()`,
+        [kind, id, JSON.stringify(value), image],
+      );
+    },
+    remove(kind, id) {
+      return run(
+        "DELETE FROM public.portfolio_content WHERE kind=$1 AND id=$2",
+        [kind, id],
+      );
+    },
+    async reply(id, text) {
+      return (
+        (
+          await run(
+            "UPDATE public.portfolio_guestbook SET reply=$2 WHERE id=$1 AND published RETURNING id",
+            [id, text],
+          )
+        ).length > 0
+      );
+    },
+    async heart(id, address) {
+      const result = await run(
+        `WITH expired AS (DELETE FROM public.portfolio_guest_limits WHERE expires<=now() AND fingerprint<>$1),
+      allowed AS (INSERT INTO public.portfolio_guest_limits AS limits(fingerprint,expires)
+      SELECT $1,now()+interval '24 hours' FROM public.portfolio_guestbook WHERE id=$2 AND published
+      ON CONFLICT(fingerprint) DO UPDATE SET expires=excluded.expires WHERE limits.expires<=now() RETURNING fingerprint)
+      UPDATE public.portfolio_guestbook SET hearts=hearts+1 FROM allowed WHERE id=$2 AND published RETURNING hearts`,
+        [digest("heart:" + id + ":" + address), id],
+      );
+      return result[0]?.hearts;
+    },
+    visit(page, arrival = false) {
+      return run(
+        "INSERT INTO public.portfolio_views(page) SELECT $1::text UNION ALL SELECT '@visits' WHERE $2::boolean ON CONFLICT(day,page) DO UPDATE SET hits=portfolio_views.hits+1",
+        [page, arrival],
+      );
+    },
+    stats() {
+      return run(
+        "SELECT page,sum(hits)::int AS total,coalesce(sum(hits) FILTER(WHERE day=current_date),0)::int AS today FROM public.portfolio_views WHERE day>current_date-30 GROUP BY page ORDER BY total DESC",
+      );
+    },
     list(state) {
       if (!["pending", "public"].includes(state)) throw Error("Unknown list");
       return run(
-        "SELECT id,name,message,date FROM public.portfolio_guestbook WHERE published=$1 ORDER BY date DESC",
+        "SELECT id,name,message,date,profile,reply,hearts FROM public.portfolio_guestbook WHERE published=$1 ORDER BY date DESC",
         [state === "public"],
       );
     },
-    async submit(name, message, address) {
+    async submit(name, message, address, profile = {}) {
       const fingerprint = digest(address);
       const rows = await run(
         `WITH expired AS (
@@ -122,8 +198,8 @@ export function createStore(query) {
  ), allowed AS (
  INSERT INTO public.portfolio_guest_limits AS limits(fingerprint,expires) VALUES ($1,now()+interval '60 seconds')
  ON CONFLICT(fingerprint) DO UPDATE SET expires=excluded.expires WHERE limits.expires<=now() RETURNING fingerprint)
- INSERT INTO public.portfolio_guestbook(id,name,message) SELECT $2::uuid,$3,$4 FROM allowed RETURNING id`,
-        [fingerprint, randomUUID(), name, message],
+ INSERT INTO public.portfolio_guestbook(id,name,message,profile) SELECT $2::uuid,$3,$4,$5::jsonb FROM allowed RETURNING id`,
+        [fingerprint, randomUUID(), name, message, JSON.stringify(profile)],
       );
       return rows.length === 1;
     },

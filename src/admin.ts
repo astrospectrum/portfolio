@@ -1,4 +1,5 @@
-type Entry = { id: string; date: string; message: string; name: string };
+import { decorate, type Entry } from "./notes";
+import { studio, resetStudio, updateCount } from "./studio";
 const get = (id: string) => document.getElementById(id)!;
 const notice = get("notice"),
   gate = get("gate"),
@@ -10,12 +11,15 @@ let selected: (typeof tabs)[number] = "pending";
 let data: { pending: Entry[]; published: Entry[] } | undefined;
 let busy = false;
 function clear() {
+  document.getElementById("frame-monitor")?.remove();
+  resetStudio();
   data = undefined;
   notes.replaceChildren();
   queue.hidden = logout.hidden = gate.hidden = true;
 }
 function draw() {
   if (!data) return;
+  updateCount(data.pending.length);
   notes.replaceChildren();
   for (const tab of tabs) {
     get(tab).textContent =
@@ -29,7 +33,9 @@ function draw() {
     heading.className = "entry-heading";
     const date = document.createElement("small");
     date.textContent = new Date(item.date).toLocaleString();
-    heading.append(item.name, date);
+    const author = document.createElement("strong");
+    author.textContent = item.name;
+    heading.append(author, date);
     const p = document.createElement("p");
     p.textContent = item.message;
     const controls = document.createElement("div");
@@ -49,7 +55,52 @@ function draw() {
       };
       controls.append(button);
     }
-    article.append(heading, p, controls);
+    article.append(heading, p);
+    decorate(article, author, item, true);
+    article.append(controls);
+    if (selected === "published") {
+      const answer = document.createElement("button");
+      answer.textContent = item.reply ? "Edit reply" : "Reply";
+      const editor = document.createElement("form");
+      editor.className = "editor";
+      editor.hidden = true;
+      const text = document.createElement("textarea");
+      text.value = item.reply || "";
+      text.maxLength = 1000;
+      text.setAttribute("aria-label", "Reply as Sardor");
+      text.placeholder = "Write a public reply…";
+      const save = document.createElement("button");
+      save.className = "solid";
+      save.textContent = "Publish reply";
+      const actions = document.createElement("div");
+      actions.append(save);
+      if (item.reply) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Remove reply";
+        remove.onclick = () => {
+          if (confirm("Remove your public reply?"))
+            void refresh("reply", item.id, "");
+        };
+        actions.append(remove);
+      }
+      editor.append(text, actions);
+      article.append(editor);
+      editor.onsubmit = (e) => {
+        e.preventDefault();
+        if (text.value.trim()) void refresh("reply", item.id, text.value);
+      };
+      answer.onclick = () => {
+        editor.hidden = !editor.hidden;
+        answer.textContent = editor.hidden
+          ? item.reply
+            ? "Edit reply"
+            : "Reply"
+          : "Cancel";
+        if (!editor.hidden) text.focus();
+      };
+      controls.append(answer, "♡ " + (item.hearts || 0));
+    }
     notes.append(article);
   }
   if (!notes.childElementCount)
@@ -91,7 +142,7 @@ function signIn(configured: boolean, expired = false) {
             "Unable to complete sign-in. Please try again.")
           : "";
 }
-async function refresh(action = "", id = "") {
+async function refresh(action = "", id = "", text = "") {
   if (busy) return;
   busy = true;
   queue.inert = true;
@@ -108,7 +159,14 @@ async function refresh(action = "", id = "") {
     if (action) {
       const response = await fetch(
         "/api/admin?" + new URLSearchParams({ action, id }),
-        { method: "POST", headers: { "X-Portfolio-Action": "moderate" } },
+        {
+          method: "POST",
+          headers: {
+            "X-Portfolio-Action": "moderate",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ text }),
+        },
       );
       if (response.status === 401)
         return signIn((await response.json()).configured, true);
@@ -121,10 +179,50 @@ async function refresh(action = "", id = "") {
     if (!response.ok) throw Error();
     data = await response.json();
     gate.hidden = true;
-    queue.hidden = logout.hidden = false;
+    logout.hidden = false;
+    studio(() => signIn(true, true));
+    let monitor = document.getElementById("frame-monitor");
+    if (!monitor) {
+      monitor = document.createElement("details");
+      monitor.id = "frame-monitor";
+      logout.parentElement!.after(monitor);
+      monitor.innerHTML = "<summary>Performance · This tab</summary>";
+      try {
+        for (const key of Object.keys(sessionStorage).filter((k) =>
+          k.startsWith("frame-log-"),
+        )) {
+          const sample = JSON.parse(sessionStorage.getItem(key)!);
+          const row = document.createElement("p");
+          row.textContent =
+            key.slice(10) +
+            " · " +
+            sample.fps +
+            " fps · " +
+            sample.slow +
+            " slow frames · " +
+            sample.load +
+            " ms to DOM ready" +
+            (sample.lcp ? " · LCP " + sample.lcp + " ms" : "") +
+            (sample.shift !== undefined
+              ? " · Layout shift " + sample.shift
+              : "") +
+            (sample.worst ? " · Longest input " + sample.worst + " ms" : "") +
+            (sample.eco ? " · Adaptive Lite" : "");
+          monitor.append(row);
+        }
+      } catch {}
+      monitor.append(
+        "Samples cover four seconds after page load. Visit public pages in this tab to collect readings.",
+      );
+    }
     draw();
     notice.textContent = "";
   } catch {
+    if (data) {
+      notice.textContent =
+        "Connection lost. Your edits are still here. Try again.";
+      return;
+    }
     clear();
     notice.textContent =
       "Couldn’t reach the review service. Reload to try again.";
@@ -140,6 +238,23 @@ for (const tab of tabs)
   };
 logout.onclick = () => refresh("logout");
 get("refresh").onclick = () => refresh();
+setInterval(() => {
+  if (
+    data &&
+    !document.hidden &&
+    !busy &&
+    !notes.querySelector("form:not([hidden])")
+  )
+    void refresh();
+}, 60000);
+document.addEventListener("visibilitychange", () => {
+  if (
+    document.visibilityState === "visible" &&
+    data &&
+    !notes.querySelector("form:not([hidden])")
+  )
+    void refresh();
+});
 window.addEventListener("pagehide", clear);
 window.addEventListener("pageshow", () => refresh());
 if (document.readyState === "complete") void refresh();

@@ -117,3 +117,27 @@
     scale(calc(var(--size) * 0.72));
   transition-duration: 0.1s;
 }
+
+#light-cursor[data-mode="idle"] {
+  opacity: 0;
+}
+#light-cursor.visible:not([data-mode="idle"]) .cursor-glass {
+  opacity: 0.84;
+}
+
+#light-cursor:is([data-mode="link"], [data-mode="save"], [data-mode="control"])
+  .cursor-glass {
+  --size: 0.29;
+  --shift: 10px;
+  background: #ff762c35;
+  box-shadow: inset 0 0 0 3px #ff702b;
+}
+#light-cursor:is([data-mode="link"], [data-mode="save"], [data-mode="control"])
+  .cursor-action {
+  display: none;
+}
+#light-cursor:is([data-mode="enter"], [data-mode="open"], [data-mode="view"])
+  .cursor-glass {
+  --size: 0.74;
+  --shift: 34px;
+}

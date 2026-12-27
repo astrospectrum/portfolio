@@ -5,14 +5,34 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/analyze-shot.js": { "includeFiles": "public/lens/*.webp" }
+    "api/analyze-shot.js": {
+      "includeFiles": "public/lens/*.webp"
+    }
   },
   "rewrites": [
-    { "source": "/os", "destination": "/os/index.html" },
-    { "source": "/art", "destination": "/art/index.html" },
     {
-      "source": "/now",
-      "destination": "/now/index.html"
+      "source": "/photography/rooms",
+      "destination": "/photography/rooms/index.html"
+    },
+    {
+      "source": "/behind",
+      "destination": "/behind/index.html"
+    },
+    {
+      "source": "/credits",
+      "destination": "/credits/index.html"
+    },
+    {
+      "source": "/updates",
+      "destination": "/updates/index.html"
+    },
+    {
+      "source": "/os",
+      "destination": "/os/index.html"
+    },
+    {
+      "source": "/art",
+      "destination": "/art/index.html"
     },
     {
       "source": "/map",
@@ -39,14 +59,6 @@
       "destination": "/photography/index.html"
     },
     {
-      "source": "/journal",
-      "destination": "/journal/index.html"
-    },
-    {
-      "source": "/archive",
-      "destination": "/archive/index.html"
-    },
-    {
       "source": "/uses",
       "destination": "/uses/index.html"
     },
@@ -59,10 +71,6 @@
       "destination": "/contact/index.html"
     },
     {
-      "source": "/stats",
-      "destination": "/stats/index.html"
-    },
-    {
       "source": "/admin",
       "destination": "/admin/index.html"
     }
@@ -71,7 +79,10 @@
     {
       "source": "/assets/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
@@ -90,6 +101,43 @@
           "value": "DENY"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/archive",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/time-machine",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/observatory",
+      "destination": "/#sky",
+      "permanent": true
+    },
+    {
+      "source": "/playground",
+      "destination": "/lab?particles=1",
+      "permanent": true
+    },
+    {
+      "source": "/now",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/stats",
+      "destination": "/shelf#stats",
+      "permanent": true
+    },
+    {
+      "source": "/journal",
+      "destination": "/photography#stories",
+      "permanent": true
     }
   ]
 }

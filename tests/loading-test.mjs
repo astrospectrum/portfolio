@@ -48,23 +48,35 @@ try {
     () => document.querySelector(".world-screen img").naturalWidth,
   );
 
-  await page.goto("/photography");
-  const tile = page.locator(".proof-tile").first();
+  // Test responsive selection independently of any full-size copy cached during the homepage tour.
+  const fresh = await browser.newPage({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    deviceScaleFactor: 2,
+    hasTouch: true,
+  });
+  fresh.on("pageerror", (e) => errors.push(e));
+  await fresh.goto("/photography");
+  const tile = fresh.locator(".proof-tile").first();
   const source = await tile.locator("img").evaluate(async (img) => {
     await img.decode();
     return new URL(img.currentSrc).pathname;
   });
   assert.equal(source, "/preview/960/lens/still-water.webp");
   await tile.tap();
-  await page.locator("#print > img").evaluate(async (img) => {
+  await fresh.locator("#print > img").evaluate(async (img) => {
     await img.decode();
     if (img.naturalWidth !== 1920)
       throw Error("Expected the original photograph");
   });
 
+  await fresh.close();
   await page.route("https://bandcamp.com/**", (route) =>
     route.fulfill({ body: "Player" }),
   );
+  // Check deferred grid posters independently of the randomized wall.
+  await page.evaluate(()=>localStorage.setItem("shelf-layout-v2","grid"));
   await page.goto("/shelf/tenet");
   await page.waitForSelector("#viewer[open]");
   assert.equal(await page.textContent("#caption"), "Tenet");

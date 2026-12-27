@@ -1,3 +1,5 @@
+import { journey } from "./journey";
+import { discover, homeKeys, names } from "./secrets/archive";
 import { passages } from "./passages";
 // Focus the destination without changing routes that use fragment navigation.
 const content = document.querySelector<HTMLElement>("body > main");
@@ -71,7 +73,8 @@ cursorButton?.addEventListener("click", () => {
 });
 
 const menuSearch = menu?.querySelector("[data-search]");
-if (menuSearch && matchMedia("(pointer:coarse)").matches) menuSearch.textContent="Search site";
+if (menuSearch && matchMedia("(pointer:coarse)").matches)
+  menuSearch.textContent = "Search site";
 else if (menuSearch && !/Mac|iPhone|iPad/.test(navigator.platform))
   menuSearch.textContent = "Search site · /";
 const trigger = document.createElement("button");
@@ -86,7 +89,7 @@ if (!document.querySelector("[data-search]"))
 let audio: AudioContext | undefined;
 let enabled = false;
 try {
-  enabled = localStorage.getItem(key) === "on";
+  enabled = window === top && localStorage.getItem(key) === "on";
 } catch {}
 let last = -100;
 function note(hz = 440) {
@@ -108,7 +111,9 @@ function note(hz = 440) {
     last = performance.now();
   } catch {}
 }
+if (window === top) journey();
 passages(note);
+window.addEventListener("portfolio-tick", () => note(415));
 const palette = document.createElement("dialog");
 palette.id = "site-search";
 palette.setAttribute("aria-label", "Search the site");
@@ -118,11 +123,41 @@ let results: HTMLElement;
 let announcement: HTMLElement;
 let mute: HTMLButtonElement;
 let records: string[][] = [];
+let bed: GainNode | undefined;
 function sync() {
   if (nativeSound)
     enabled = nativeSound.getAttribute("aria-pressed") === "true";
+  if (!nativeSound && !location.pathname.startsWith("/admin")) {
+    const ctx = enabled ? sound() : audio;
+    if (ctx && !bed && enabled) {
+      bed = ctx.createGain();
+      bed.gain.value = 0;
+      bed.connect(ctx.destination);
+      for (const hz of [110, 110.15, 164.81, 220.2, 329.63]) {
+        const osc = ctx.createOscillator();
+        osc.frequency.value = hz;
+        const phase = 2 * Math.PI * (((Date.now() / 1000) * hz) % 1);
+        osc.setPeriodicWave(
+          ctx.createPeriodicWave([0, Math.sin(phase)], [0, Math.cos(phase)]),
+        );
+        osc.connect(bed);
+        osc.start();
+      }
+    }
+    if (ctx && bed)
+      bed.gain.setTargetAtTime(
+        enabled && !document.hidden ? 0.006 : 0,
+        ctx.currentTime,
+        0.25,
+      );
+  }
   if (mute) mute.textContent = enabled ? "Sound on" : "Sound off";
 }
+document.addEventListener("visibilitychange", sync);
+for (const type of ["pointerup", "keydown"])
+  window.addEventListener(type, () => {
+    if (enabled && audio?.state === "suspended") void audio.resume();
+  });
 if (nativeSound)
   new MutationObserver(sync).observe(nativeSound, {
     attributeFilter: ["aria-pressed"],
@@ -137,12 +172,12 @@ function apply(value: boolean) {
   sync();
 }
 window.addEventListener("storage", (e) => {
-  if (e.key === key) apply(e.newValue === "on");
+  if (window === top && e.key === key) apply(e.newValue === "on");
 });
 window.addEventListener("pageshow", () => {
   if (!document.querySelector("#opening[open]"))
     try {
-      apply(localStorage.getItem(key) === "on");
+      apply(window === top && localStorage.getItem(key) === "on");
     } catch {}
 });
 document.addEventListener("click", (e) => {
@@ -155,6 +190,18 @@ document.addEventListener("click", (e) => {
   )
     note(494);
 });
+function commandFor(value: string) {
+  const word = value.trim().toLowerCase().replace(/^\/+/, "");
+  if (word === "↑↑↓↓←→←→ba") return "nine";
+  if (homePage && word === "b" && (openedBySlash || value.startsWith("/")))
+    return "b";
+  if (
+    keys.includes(word) &&
+    (value.startsWith("/") || openedBySlash || word !== "light")
+  )
+    return word;
+  return "";
+}
 function draw() {
   const q = input.value.trim().toLowerCase();
   const matches = records.filter(([name, , keywords]) =>
@@ -168,6 +215,15 @@ function draw() {
         : `${matches.length} results`
     : "";
   results.replaceChildren();
+  const secret = commandFor(q);
+  if (secret) {
+    const run = document.createElement("button");
+    run.className = "run-secret";
+    run.textContent = "Run " + q.replace(/^\/+/, "") + " ↵";
+    run.onclick = () => hidden(secret);
+    results.append(run);
+    announcement.textContent = "Easter egg available. Press Enter to run.";
+  }
   for (const [name, url, kind] of matches.slice(0, q ? 30 : 18)) {
     const a = document.createElement("a");
     a.href = url;
@@ -190,7 +246,7 @@ function draw() {
     };
     results.append(a);
   }
-  if (!matches.length)
+  if (!matches.length && !secret)
     results.textContent = "No matches. Try a project, film or photograph.";
   results.scrollTop = 0;
 }
@@ -224,24 +280,18 @@ async function openSearch(fromSlash = false) {
       if (e.key === "Enter" && e.target === input) {
         e.preventDefault();
         const command = input.value.trim().toLowerCase();
-        const secret = command.startsWith("/") ? command.slice(1) : "";
-        if (keys.includes(secret) || secret === "↑↑↓↓←→←→ba") {
-          palette.close();
-          document
-            .querySelectorAll<HTMLDialogElement>(
-              "#navigation[open],#panel[open],#library[open]",
-            )
-            .forEach((d) => d.close());
-          hidden(secret === "↑↑↓↓←→←→ba" ? "nine" : secret);
-          return;
-        }
+        const secret = commandFor(command);
+        if (secret) return hidden(secret);
         if (command === "/admin" || (openedBySlash && command === "admin"))
           location.assign("/admin");
         else results.querySelector("a")?.click();
       }
       if (["ArrowDown", "ArrowUp"].includes(e.key)) {
         e.preventDefault();
-        const choices = [input, ...results.querySelectorAll("a")];
+        const choices = [
+          input,
+          ...results.querySelectorAll<HTMLElement>("button,a"),
+        ];
         choices[
           (choices.indexOf(document.activeElement as HTMLInputElement) +
             (e.key === "ArrowDown" ? 1 : -1) +
@@ -287,7 +337,36 @@ window.addEventListener(
   { capture: true },
 );
 
-const keys = ["ryuk", "matrix", "sudo", "sardor", "wuwa", "orbit", "light"];
+const homePage = !!document.querySelector("#home .landscape");
+let lastTyped = 0;
+const keys = names.filter(
+  (k) =>
+    k !== "b" &&
+    k !== "nine" &&
+    (homePage || !homeKeys.includes(k) || k === "orbit"),
+);
+let pendingB = 0;
+const origin = { x: 0.5, y: 0.5 };
+window.addEventListener(
+  "pointermove",
+  (e) => {
+    if (!document.getElementById("secret-dialog")) {
+      origin.x = e.clientX / innerWidth;
+      origin.y = e.clientY / innerHeight;
+    }
+  },
+  { passive: true },
+);
+function sound() {
+  if (!enabled || !window.AudioContext) return;
+  try {
+    audio ??= new AudioContext();
+    if (audio.state === "suspended") void audio.resume();
+    return audio;
+  } catch {
+    return;
+  }
+}
 const sequence = [
   "ArrowUp",
   "ArrowUp",
@@ -304,8 +383,26 @@ let code = "",
   step = 0,
   lastKey = 0;
 function hidden(name: string) {
+  clearTimeout(pendingB);
+  window.dispatchEvent(new Event("secret-stop"));
+  if (!homePage && homeKeys.includes(name) && name !== "orbit")
+    return location.assign("/?egg=" + encodeURIComponent(name));
+  discover(name);
   code = "";
   step = 0;
+  if (palette.open) palette.close();
+  document
+    .querySelectorAll<HTMLDialogElement>(
+      "#opening[open],#navigation[open],#panel[open],#library[open]",
+    )
+    .forEach((d) => d.close());
+  if (homePage) {
+    window.dispatchEvent(new CustomEvent("day-secret", { detail: name }));
+    if (homeKeys.includes(name)) {
+      if (!["blackhole", "rewind", "eclipse"].includes(name)) return;
+      document.getElementById("home")?.scrollIntoView({ behavior: "instant" });
+    }
+  }
   if (name === "orbit") return location.assign("/lab#solar-atlas");
   if (name === "light") return location.assign("/?intro");
   if (name === "nine") {
@@ -317,17 +414,20 @@ function hidden(name: string) {
     else location.assign("/lab#silk-current");
     return;
   }
-  void import("./secrets").then(({ reveal }) => reveal(name, note));
+  void import("./secrets").then(({ reveal }) =>
+    reveal(name, note, hidden, sound, origin),
+  );
 }
 window.addEventListener(
   "keydown",
   (e) => {
     if (e.repeat || e.isComposing || e.key === "Shift") return;
+    clearTimeout(pendingB);
     if (
       e.ctrlKey ||
       e.metaKey ||
       e.altKey ||
-      document.querySelector("dialog:modal") ||
+      document.querySelector("dialog:modal:not(#opening,#navigation)") ||
       (e.target instanceof Element &&
         e.target.closest(
           'textarea,input,select,[contenteditable],#stage,.window[data-id="games"]',
@@ -338,12 +438,17 @@ window.addEventListener(
       return;
     }
     const now = performance.now();
-    if (now - lastKey > 2400) {
+    if (now - lastKey > 4000) {
       step = 0;
       code = "";
     }
     lastKey = now;
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const k =
+      /^Key[A-Z]$/.test(e.code) && !/^[a-z]$/i.test(e.key)
+        ? e.code.slice(3).toLowerCase()
+        : e.key.length === 1
+          ? e.key.toLowerCase()
+          : e.key;
     step = k === sequence[step] ? step + 1 : k === sequence[0] ? 1 : 0;
     if (step >= 2) {
       e.preventDefault();
@@ -351,14 +456,44 @@ window.addEventListener(
       if (step === sequence.length) hidden("nine");
       return;
     }
-    code = k.length === 1 ? (code + k).slice(-6) : "";
+    if (k === "b" && homePage && (!code || now - lastTyped > 650)) {
+      pendingB = window.setTimeout(() => hidden("b"), 650);
+    }
+    lastTyped = now;
+    code = k.length === 1 ? (code + k).slice(-12) : "";
     const hit = keys.find((word) => code.endsWith(word));
     if (hit) hidden(hit);
   },
   true,
 );
+const requested = new URLSearchParams(location.search).get("egg");
+if (homePage && requested && homeKeys.includes(requested)) {
+  history.replaceState(history.state, "", "/");
+  window.addEventListener("load", () => hidden(requested), { once: true });
+}
 window.addEventListener("blur", () => {
+  clearTimeout(pendingB);
   step = 0;
   code = "";
 });
 export {};
+const pagePath = location.pathname.replace(/\/$/, "") || "/";
+if (
+  !pagePath.startsWith("/admin") &&
+  navigator.doNotTrack !== "1" &&
+  window === top
+) {
+  const page = pagePath.startsWith("/shelf/") ? "/shelf" : pagePath;
+  // Only send a yes/no visit flag. No visitor identifier leaves the browser.
+  let arrival = false;
+  try {
+    const previous = Number(sessionStorage.getItem("last-page-view"));
+    arrival = Date.now() - previous > 30 * 60 * 1000;
+    sessionStorage.setItem("last-page-view", String(Date.now()));
+  } catch {}
+  void fetch("/api/content?view=" + encodeURIComponent(page), {
+    method: "POST",
+    headers: { "X-Page-View": "1", "X-New-Visit": arrival ? "1" : "0" },
+    keepalive: true,
+  }).catch(() => {});
+}

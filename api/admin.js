@@ -1,3 +1,4 @@
+import { body, content } from "../scripts/content.js";
 import { connection, database, databaseReason } from "../scripts/database.js";
 import {
   authorization,
@@ -140,6 +141,13 @@ export default async function admin(req, res) {
       if (params.get("session") === "1")
         return json(200, { configured, authenticated: await authenticated() });
       if (!(await authenticated())) return json(401, { configured });
+      if (params.has("dashboard")) {
+        const [entries, stats] = await Promise.all([
+          database().content(),
+          database().stats(),
+        ]);
+        return json(200, { entries, stats });
+      }
       const pending = await database().list("pending");
       const published = await database().list("public");
       return json(200, { pending, published });
@@ -157,7 +165,31 @@ export default async function admin(req, res) {
       set("session", "", 0);
       return json(200);
     }
+    if (action === "save") {
+      const item = content(await body(req, 3000000));
+      if (!item) return json(400);
+      if (item.remove) await database().remove(item.kind, item.id);
+      else {
+        if (
+          item.kind === "photos" &&
+          !item.image &&
+          !(await database().image(item.id))
+        )
+          return json(400);
+        await database().save(item.kind, item.id, item.value, item.image);
+      }
+      return json(200);
+    }
     const id = params.get("id");
+    if (
+      action === "reply" &&
+      /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)
+    ) {
+      const data = await body(req);
+      if (typeof data?.text !== "string" || data.text.length > 1000)
+        return json(400);
+      return json((await database().reply(id, data.text.trim())) ? 200 : 404);
+    }
     if (
       !["approve", "reject", "remove"].includes(action) ||
       !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)

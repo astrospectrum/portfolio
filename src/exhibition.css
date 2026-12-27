@@ -1,0 +1,323 @@
+body .museum[open] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #181716;
+  color: #fffaed;
+  display: block;
+}
+.museum header,
+.museum footer {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2vh 4vw;
+  z-index: 3;
+  color: #eee6d5;
+  background: transparent;
+  mix-blend-mode: normal;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.museum footer {
+  top: auto;
+  bottom: 1vh;
+  justify-content: center;
+  gap: 16px;
+}
+.museum button,
+.cropper button,
+.cropper a {
+  font:
+    14px Inter,
+    sans-serif;
+  color: inherit;
+  border: 1px solid #fff6;
+  border-radius: 50px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 17px;
+  background: #16151199;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.museum button:hover,
+.cropper a:hover {
+  background: #f4eee2;
+  color: #151414;
+}
+.hall {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  perspective-origin: 50% 42%;
+  background: linear-gradient(#100f0d, #50463b 27%, #181716 72%);
+}
+.hall:active {
+  cursor: grabbing;
+}
+.turntable {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform-style: preserve-3d;
+}
+.gallery-wall {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  height: 69dvh;
+  backface-visibility: hidden;
+  background: radial-gradient(
+    ellipse 74% 90% at 50% 14%,
+    #f1e8d8,
+    #a09688 56%,
+    #625749 100%
+  );
+  filter: brightness(var(--focus));
+  border-bottom: 1vh solid #463d32;
+  box-shadow: 0 20px 30px #100e0c80;
+}
+.gallery-wall::before {
+  content: "";
+  position: absolute;
+  width: 28%;
+  top: 2%;
+  height: 4px;
+  background: #fffcdb;
+  box-shadow: 0 4px 22px 7px #fff1bb80;
+}
+.gallery-wall img {
+  width: auto;
+  height: auto;
+  max-width: 76%;
+  max-height: 45dvh;
+  object-fit: contain;
+  padding: min(1.3vw, 1.9vh);
+  background: #f8f6ef;
+  box-sizing: border-box;
+  border: 5px solid #302a26;
+  box-shadow:
+    1px 2px 0 #0a0908,
+    0 8px 12px #22160966,
+    0 26px 48px #23180a4d;
+}
+.gallery-floor {
+  position: absolute;
+  inset: 64% 0 0;
+  background:
+    linear-gradient(transparent, #100f0f 85%),
+    repeating-linear-gradient(107deg, #544433 0, #6a5949 78px, #392e23 80px);
+}
+.museum section {
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 10vh;
+  text-align: center;
+  background: linear-gradient(transparent, #100f0f 65%);
+  padding: 6vh 5vw 1vh;
+}
+.museum section h2 {
+  font:
+    480 clamp(23px, 4vh, 52px)/1.1 Inter,
+    sans-serif;
+  margin: 7px 0;
+  letter-spacing: -0.045em;
+}
+.museum section p {
+  font:
+    15px/1.4 Inter,
+    sans-serif;
+  margin: 0 auto;
+  max-width: 65ch;
+}
+.museum section small {
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  color: #ffd298;
+}
+.cropper[open] {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  background: #191818;
+  color: #fff;
+  padding: 18px;
+  border: none;
+  border-radius: 12px;
+}
+.cropper canvas {
+  max-width: 75vw;
+  max-height: 50dvh;
+}
+.photo-modes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+.photo-modes button {
+  border: 1px solid #7778;
+  border-radius: 30px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.photo-modes button[aria-pressed="true"],
+.photo-modes button:first-child {
+  background: #1a1917;
+  color: white;
+}
+.proofs-grid.roll {
+  display: flex;
+  overflow-x: auto;
+  gap: 14px;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  background: #151412;
+  padding: 30px 14px;
+  cursor: grab;
+  color: white;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #eee 0 9px,
+    transparent 9px 17px
+  );
+  background-size: 100% 7px;
+  background-position: 0 8px;
+  background-repeat: no-repeat;
+}
+.proofs-grid.roll .proof-tile {
+  flex: 0 0 auto;
+  scroll-snap-align: center;
+  width: auto;
+  margin: 0;
+  pointer-events: auto;
+  color: #eee;
+}
+.proofs-grid.roll .proof-tile img {
+  height: clamp(180px, 36vh, 450px);
+  width: auto;
+  max-width: 80vw;
+  object-fit: contain;
+  background: none;
+}
+.proofs-grid.roll .proof-tile div {
+  aspect-ratio: auto;
+}
+.proofs-grid.roll .proof-tile small {
+  color: #ddd;
+}
+.proofs-grid.roll:active {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) .proof-tile img.pending {
+    filter: blur(6px);
+    opacity: 0.32;
+  }
+  .proof-tile img {
+    transition:
+      opacity 0.45s,
+      filter 0.6s;
+  }
+  .proofs-grid.negatives img {
+    filter: invert(1) sepia(0.3);
+  }
+  .proofs-grid.negatives .proof-tile:is(:focus-visible, :hover) img {
+    filter: none;
+    transition-duration: 1.5s;
+  }
+  html:not(.lite) #print.develop > img {
+    animation: darkroom-develop 1.9s both;
+  }
+}
+@keyframes darkroom-develop {
+  0% {
+    filter: invert(1) grayscale(1);
+  }
+  38% {
+    filter: invert(0.25) grayscale(1) brightness(0.65);
+  }
+  100% {
+    filter: none;
+  }
+}
+@media (max-width: 600px) {
+  .gallery-wall img {
+    max-width: 87%;
+  }
+  .museum section p {
+    font-size: 13px;
+  }
+  .museum header span {
+    font-size: 10px;
+  }
+  .museum footer {
+    gap: 8px;
+  }
+}
+@media (max-height: 530px) {
+  .museum section p,
+  .museum section small {
+    display: none;
+  }
+  .museum section {
+    bottom: 14vh;
+  }
+  .museum header {
+    padding: 3px 4vw;
+  }
+  .museum footer {
+    padding: 0;
+  }
+}
+
+.photo-modes a {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.museum[data-wing="0"] .gallery-wall {
+  background: radial-gradient(ellipse at 50% 16%, #fffbdc, #ab784c 88%);
+}
+.museum[data-wing="1"] .gallery-wall {
+  background:
+    radial-gradient(ellipse at 50% 15%, #b4c9a6, transparent 82%),
+    repeating-linear-gradient(90deg, #324035 0 12px, #232c21 13px 15px);
+}
+.museum[data-wing="2"] .gallery-wall {
+  background:
+    radial-gradient(ellipse at 50% 16%, #f5f5f5, transparent),
+    repeating-linear-gradient(0deg, #87888b 0 110px, #666 111px 112px);
+}
+.museum[data-wing="3"] .gallery-wall {
+  background: radial-gradient(ellipse at 50% 16%, #485078, #080b13);
+}
+.museum[data-wing="4"] .gallery-wall {
+  background: linear-gradient(#f5efe5, #acaaa4);
+}
+.museum[data-wing] header span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.museum[data-wing] header button {
+  padding: 0 10px;
+}

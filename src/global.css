@@ -245,10 +245,10 @@ html.arriving::view-transition-new(root) {
 }
 @keyframes passage-depart {
   0% { opacity: 1; transform: scale(1) }
-  44%, 100% { opacity: 0; transform: scale(.964) }
+  48%, 100% { opacity: 0; transform: translate(var(--shift-x,0px),var(--shift-y,0px)) scale(.92) }
 }
 @keyframes passage-arrive {
-  0%, 40% { opacity: 0; transform: scale(1.055) }
+  0%, 32% { opacity: 0; transform: scale(1.095) }
   100% { opacity: 1; transform: scale(1) }
 }
 
@@ -294,3 +294,73 @@ html.arriving::view-transition-new(root) {
     cursor: url("/cursor.svg") 6 6, pointer;
   }
 }
+main[aria-busy=true]::before{content:"";position:fixed;left:0;top:0;width:100%;height:3px;background:#e75b27;z-index:9999;pointer-events:none}
+.offline-note{font:15px/1.5 Inter,sans-serif;padding:12px 16px;color:#482610;background:#ffebd5}
+#sign details{display:grid;gap:12px}
+#sign details summary{cursor:pointer;line-height:1.5;padding:12px 0}
+#sign details label,#sign details small{display:block;margin-bottom:16px}
+#sign details button,#messages button{display:inline-flex;min-height:44px;padding:8px 12px;align-items:center;font-size:15px;border-radius:24px;background:#eeebe4;color:#222;margin:10px 0}
+#messages .community>div{min-width:0;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){html:not(.lite) main[aria-busy=true]::before{animation:studio-load 1.2s ease-in-out infinite}}
+@keyframes studio-load{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+html.world-arrival::view-transition-group(world){
+  z-index:4;
+  animation-duration:.78s;
+  animation-timing-function:cubic-bezier(.22,.74,.18,1);
+}
+html.world-arrival::view-transition-old(world){
+  animation:world-unfold .78s ease both;
+  object-fit:cover;
+  height:100%;
+  mix-blend-mode:normal;
+}
+html.world-arrival::view-transition-new(world){opacity:0}
+html.world-arrival::view-transition-new(root){animation:world-entry .78s ease both}
+html.world-arrival::view-transition-old(root){animation:outgoing .4s both}
+@keyframes world-unfold{0%,42%{opacity:1}100%{opacity:0}}
+@keyframes world-entry{from{opacity:0;transform:scale(1.045)}to{opacity:1;transform:none}}
+#site-search .run-secret {
+  display:flex;
+  align-items:center;
+  padding:10px 14px;
+  border-radius:9px;
+  min-height:46px;
+  width:100%;
+  background:#231f1c;
+  color:#fff8ed;
+  font:inherit;
+}
+#site-search .run-secret:is(:hover,:focus-visible){background:#813410}
+
+html.arriving::view-transition-old(root),html.arriving::view-transition-new(root){transform-origin:var(--portal,50% 50%)}
+html.arriving.retracing::view-transition-old(root){animation-name:passage-arrive;animation-direction:reverse}
+html.arriving.retracing::view-transition-new(root){animation-name:passage-depart;animation-direction:reverse}
+html.eco.arriving{--passage-time:410}
+html.eco .airborne{display:none}
+@media(max-width:600px){#home .frames{position:static;transform:none;translate:none}}
+
+.booklet[open]{position:fixed;inset:0;margin:auto;background:#f7efdf;color:#262720;border:0;border-radius:6px;width:min(92vw,490px);height:fit-content;max-height:88dvh;overflow:auto;padding:clamp(24px,4vw,46px);font:16px/1.5 Inter,sans-serif;box-sizing:border-box}
+.booklet::backdrop{background:#0e0d0ac9;backdrop-filter:blur(7px)}
+.booklet h2{font:500 36px/1.1 Inter,sans-serif;letter-spacing:-.05em;margin:22px 0 12px}
+.booklet button{background:#24211c;color:#fff;border:0;border-radius:32px;padding:12px 16px;display:block;margin-top:12px;font:14px Inter,sans-serif;cursor:pointer}
+.booklet form button{position:absolute;right:12px;top:0;font-size:18px}
+.booklet small{font:12px monospace;color:#954015}
+.booklet i{display:inline-block;rotate:-5deg;font:12px monospace;border:2px dashed currentColor;border-radius:50%;padding:13px 9px;margin:6px;color:#776f63}
+.booklet .earned{color:#a33812;border-style:solid}
+.booklet progress{display:block;accent-color:#b84d21;width:100%;height:8px}
+html.copper{--orange:#c77244;--paper:#f1decc;--pop:#d78650}
+html.copper body.work{background-color:#f5e6d6}
+html.copper :is(.landscape,#cinema,.proof-tile img,.world-screen){filter:sepia(.22) saturate(1.18)}
+html.copper .booklet{background:#edc297}
+.commentary summary{cursor:pointer;padding:15px 0;border-bottom:1px solid #7775}
+.margin-note{color:var(--accent);font:22px/1.35 "Segoe Print","Bradley Hand",cursive;rotate:-2deg;margin:24px 0}
+
+
+
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite) :is(.field-links,.hero-links,.extras,.next) a{position:relative}
+ html:not(.lite) :is(.field-links,.hero-links,.extras,.next) a:before{content:"";position:absolute;inset:auto 0 0;height:1px;background:currentColor;scale:0 1;transform-origin:var(--edge,left);transition:scale .33s cubic-bezier(.2,.85,.23,1)}
+ html:not(.lite) :is(.field-links,.hero-links,.extras,.next) a:is(:hover,:focus-visible):before{scale:1}
+ html:not(.lite) :is(.photo-modes,.strip-tools,.sky-tools,#instruments,.menu-tools,.controls) button:active{scale:.94}
+}
+

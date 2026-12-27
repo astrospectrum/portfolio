@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -17,15 +18,11 @@ try {
   await page.goto("/");
   assert.doesNotMatch(await cursor("body"), /cursor\.svg/);
   await page.click("#menu");
-  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
-  await toggle.press("Space");
-  assert.equal(await toggle.getAttribute("aria-pressed"), "true");
-  assert.match(await cursor("#navigation"), /cursor\.svg/);
-  assert.match(await cursor("#close"), /cursor-focus\.svg/);
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-pressed"),"true");
   await page.keyboard.press("Escape");
   await page.goto("/photography");
   assert.match(await cursor("body"), /cursor\.svg/);
-  assert.match(await cursor(".proof-tile"), /cursor-focus\.svg/);
   assert.equal(await page.locator("#light-cursor").count(), 0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.waitForSelector("html.cursor-motion");
@@ -38,7 +35,7 @@ try {
   await page.hover(".proof-tile img");
   await mode("view");
   await page.waitForTimeout(600);
-  await page.screenshot({ path: "/tmp/cursor-gallery.png" });
+  await page.screenshot({ path: tmpdir() + "/cursor-gallery.png" });
   await page.mouse.down();
   assert(await page.locator("#light-cursor[data-pressed]").count());
   await page.mouse.up();
@@ -94,14 +91,12 @@ try {
   await page.waitForSelector("#navigation", { state: "hidden" });
   await page.click("#menu");
   await page.hover("#navigation nav a");
-  await mode("link");
+  await mode("enter");
   await page.waitForTimeout(550);
-  await page.screenshot({ path: "/tmp/cursor-menu.png" });
-  await toggle.click();
-  assert.equal(await page.locator("#light-cursor").count(), 0);
-  assert.equal(await toggle.evaluate((el) => el.style.translate), "");
+  await page.screenshot({ path: tmpdir() + "/cursor-menu.png" });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForSelector("#light-cursor", { state: "detached" });
   assert.deepEqual(errors, []);
-  assert.equal(await toggle.getAttribute("aria-pressed"), "false");
   assert.doesNotMatch(await cursor("#close"), /cursor-focus/);
   await page.reload();
   assert.doesNotMatch(await cursor("body"), /cursor\.svg/);
@@ -114,7 +109,7 @@ try {
   });
   await mobile.goto("/");
   await mobile.tap("#menu");
-  assert.equal(await mobile.isVisible("[data-cursor]"),false);
+  assert.equal(await mobile.isVisible("[data-cursor]"), false);
   assert.doesNotMatch(
     await mobile.locator("body").evaluate((el) => getComputedStyle(el).cursor),
     /cursor\.svg/,

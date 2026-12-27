@@ -38,6 +38,7 @@
 <script>
   (() => {
     const opening = document.getElementById("opening");
+    if(window!==top)return;
     const replay = new URLSearchParams(location.search).has("intro");
     const home = location.pathname === "/" || location.pathname === "/index.html";
     try {

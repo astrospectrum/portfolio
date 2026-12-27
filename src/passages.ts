@@ -1,3 +1,4 @@
+import { limited } from "./preferences";
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 const tau = Math.PI * 2;
@@ -46,7 +47,7 @@ export function passages(note: (frequency: number) => void) {
     const density = Math.min(
       1.5,
       devicePixelRatio,
-      Math.sqrt(1200000 / (w * h)),
+      Math.sqrt((limited ? 420000 : 1200000) / (w * h)),
     );
     canvas.width = Math.round(w * density);
     canvas.height = Math.round(h * density);
@@ -67,7 +68,7 @@ export function passages(note: (frequency: number) => void) {
       const t = clamp(
         (performance.now() - start) / duration + (fallback ? 0.45 : 0),
       );
-      paint(t);
+      paint(canvas.dataset.back ? 1-t : t);
       if (t < 1) requestAnimationFrame(tick);
       else if (fallback) canvas.remove();
     }

@@ -412,39 +412,20 @@ body:has(dialog:modal) {
   transition: color .22s, translate .32s ease-out;
 }
 html.cursor-motion #navigation nav a { transition: color .22s; }
-.menu-explore {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 2vw;
-  color: #d3cbc2;
-  font-size: clamp(17px, 1.8vw, 34px);
-}
-#explore-title {
-  grid-column: 1 / -1;
-  margin: 0 0 12px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #f3ebe238;
-  color: var(--orange);
-}
 #navigation :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 @media (max-width: 720px) and (orientation: portrait) {
   #navigation nav { grid-template-columns: 1fr; align-content: center; gap: 4svh; }
   .menu-primary { font-size: min(13.3vw, 7.5svh); }
-  .menu-explore { font-size: 18px; }
 }
 @media (max-height: 650px) and (orientation: portrait) {
   #navigation[open] { padding-block: 6px; }
   #navigation nav { padding-block: 8px; gap: 12px; }
   .menu-primary { font-size: min(13vw, 7svh); }
-  #explore-title { margin-bottom: 2px; padding-bottom: 6px; }
   .menu-tools { padding-top: 0; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   #navigation[open] { padding-block: 4px; }
   #navigation nav { padding-block: 3px; gap: 3vw; grid-template-columns: 1.35fr 1fr; }
-  .menu-explore { font-size: 15px; }
-  #navigation .menu-explore a { min-height: clamp(36px, 11svh, 44px); }
-  #explore-title { margin-bottom: 0; padding-bottom: 6px; }
   .menu-tools { padding-top: 0; }
 }
 @media (hover: hover) {
@@ -949,3 +930,5 @@ body:has(#cinema, .lens-track) :is(main, footer) :is(a, button, [tabindex]):focu
 }
 
 @media(max-width:680px) { #about.chapter {scroll-margin-top:0} }
+.intro p strong{font-size:1.16em;font-weight:580}
+@media(max-width:370px){.hero-links{gap:6px}.hero-links a{font-size:14px;padding-inline:4px}}

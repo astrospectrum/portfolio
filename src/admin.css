@@ -105,3 +105,198 @@
     width: 22px;
   }
 }
+.desk main {
+  width: min(92%, 1080px);
+}
+#studio {
+  margin: 32px auto;
+}
+#sections,
+.studio-tools,
+.totals,
+.studio-row,
+.statline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#sections {
+  gap: 4px;
+  margin-bottom: 44px;
+}
+#sections button,
+#panel button,
+.entry button {
+  padding: 12px 18px;
+  min-height: 44px;
+  border-radius: 28px;
+  background: #eae8e3;
+  font-size: 15px;
+}
+#sections button[aria-pressed="true"],
+#panel button.solid {
+  background: #171915;
+  color: #fff;
+}
+#studio button:hover,
+#studio button:focus-visible {
+  box-shadow: inset 0 0 0 2px #ed6025;
+}
+#panel h1 {
+  font-size: clamp(42px, 6vw, 78px);
+}
+#panel h2 {
+  font-size: 28px;
+  margin: 42px 0 8px;
+}
+.totals > * {
+  flex: 1 1 180px;
+  padding: 26px;
+  background: #efede7;
+  font-size: 24px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+#panel #pending-total {
+  background: #fa6327;
+  color: #1b130f;
+  font-size: 21px;
+  border-radius: 12px;
+  padding: 26px;
+}
+.statline {
+  padding: 16px 0;
+  border-bottom: 1px solid #deddd6;
+}
+.statline span {
+  width: 110px;
+}
+.statline meter {
+  flex: 1;
+  accent-color: #e65019;
+  min-width: 60px;
+}
+#panel .studio-row {
+  width: 100%;
+  border-radius: 0;
+  border-bottom: 1px solid #deddd6;
+  background: none;
+  padding: 20px 6px;
+  text-align: left;
+}
+.studio-row strong {
+  flex: 1 1 180px;
+  overflow-wrap: anywhere;
+}
+.studio-tools {
+  padding: 16px 0;
+}
+.studio-tools input {
+  flex: 1;
+  min-width: 140px;
+}
+.editor {
+  max-width: 760px;
+  display: grid;
+  gap: 20px;
+}
+.editor label {
+  display: grid;
+  gap: 7px;
+  font-size: 15px;
+}
+#studio :is(input, select, textarea) {
+  color: #131411;
+  background: white;
+  border: 1px solid #c8c6bd;
+  border-radius: 8px;
+  padding: 13px;
+  font:
+    16px/1.5 Inter,
+    sans-serif;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#studio input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  appearance: auto;
+}
+#studio textarea {
+  min-height: 125px;
+  resize: vertical;
+}
+#studio textarea[name="text"] {
+  min-height: 340px;
+}
+.editor img {
+  max-width: 100%;
+  max-height: 300px;
+}
+#panel p,
+#panel > button {
+  margin: 20px 0;
+}
+#queue {
+  margin-top: 20px;
+}
+.desk button {
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  #sections button {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  .editor label {
+    min-width: 0;
+  }
+  .editor {
+    grid-template-columns: 100%;
+  }
+  .studio-row small {
+    width: 100%;
+    order: 3;
+  }
+}
+#queue .editor {
+  margin-top: 18px;
+  display: grid;
+  gap: 12px;
+}
+#queue .editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #c8c6bd;
+  border-radius: 10px;
+  padding: 16px;
+  font:
+    16px/1.5 Inter,
+    sans-serif;
+  resize: vertical;
+}
+#queue .editor button {
+  margin-right: 6px;
+}
+#queue .entry {
+  overflow-wrap: anywhere;
+}
+.statline meter::-webkit-meter-optimum-value {
+  background: #e65922;
+}
+.statline meter::-webkit-meter-bar {
+  background: #e9e6dd;
+  border: 0;
+}
+.totals strong {
+  font-variant-numeric: tabular-nums;
+}
+#panel .studio-row small {
+  color: #55544e;
+}
+#panel .studio-row:hover {
+  background: #f0ede4;
+}

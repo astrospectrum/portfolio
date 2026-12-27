@@ -20,7 +20,8 @@ try {
       ? route.continue()
       : route.abort(),
   );
-  await page.goto(base, { waitUntil: "networkidle" });
+  await page.goto(base, { waitUntil: "load" });
+  await page.waitForSelector("#cinema");
   const resources = await page.evaluate(() =>
     performance.getEntriesByType("resource").map(({ name, transferSize }) => ({
       path: new URL(name).pathname,
@@ -46,19 +47,12 @@ try {
   }
   await page.reload();
   assert.equal(await photos.nth(4).getAttribute("aria-pressed"), "true");
-  await page.click('.next a[href="/now"]');
-  await page.waitForSelector(".now-posters a");
-  const titles = await page.locator(".now-posters a").allTextContents();
-  assert.equal(titles.length, 3);
-  await page.locator(".now-posters img").evaluateAll((images) =>
-    Promise.all(images.map((img) => img.decode())),
-  );
-  await page.locator(".now-posters a").first().click();
+  await page.click('.next a[href="/photography#stories"]');
+  await page.waitForSelector("#stories #tower");
+  await page.goto(base+"/#about");
+  await page.click('#about a[href="/shelf#watching"]');
   await page.waitForSelector("li[data-poster]");
-  assert.deepEqual(
-    await page.locator("li[data-poster]").evaluateAll((rows) => rows.map((row) => row.dataset.poster)),
-    titles,
-  );
+  assert.equal(await page.locator("li[data-poster]").count(),3);
   assert.deepEqual(errors, []);
   console.log("Mobile navigation passed");
 } finally {

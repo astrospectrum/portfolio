@@ -79,7 +79,7 @@ try {
     if (reduced) await page.click(".lens-controls .next");
     else
       await page.evaluate(() =>
-        scrollBy({ top: innerHeight * 0.68, behavior: "instant" }),
+        scrollBy({ top: innerHeight * 0.23, behavior: "instant" }),
       );
     await page.waitForSelector(".proofs button:nth-child(2)[aria-current]");
     await page.waitForFunction(() => window.shots === 1);

@@ -30,7 +30,18 @@ function overture() {
 }
 
 export function setupOpening(sound: HTMLElement, reduced: boolean) {
+  if (window !== top) return;
   const key = "portfolio-sound";
+  if (location.pathname === "/" && location.search.includes("intro"))
+    opening.addEventListener(
+      "close",
+      () => {
+        const url = new URL(location.href);
+        url.searchParams.delete("intro");
+        history.replaceState(history.state, "", url);
+      },
+      { once: true },
+    );
   new MutationObserver(() => {
     try {
       localStorage.setItem(
@@ -70,19 +81,37 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
   else window.addEventListener("load", ready, { once: true });
   sea(opening, reduced || document.documentElement.classList.contains("lite"));
   const form = opening.querySelector("form")!;
+  if (location.pathname === "/" && !reduced) {
+    opening.classList.add("mountain-opening");
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.textContent = "Skip intro";
+    skip.className = "skip-reel";
+    skip.onclick = () => {
+      opening.returnValue = "off";
+      opening.close();
+    };
+    opening.querySelector(".film-header")!.append(skip);
+  }
   if (opening.dataset.autoplay) {
     const timer = window.setTimeout(() => {
       if (opening.open && !opening.returnValue)
-        form.requestSubmit(form.querySelector<HTMLButtonElement>('[value="off"]')!);
-    }, 4000);
-    opening.addEventListener("close", () => clearTimeout(timer), { once: true });
+        form.requestSubmit(
+          form.querySelector<HTMLButtonElement>('[value="off"]')!,
+        );
+    }, 3100);
+    opening.addEventListener("close", () => clearTimeout(timer), {
+      once: true,
+    });
   }
   form.onsubmit = (e) => {
     e.preventDefault();
     if (opening.returnValue) return;
     const value = (e.submitter as HTMLButtonElement)?.value || "off";
     opening.returnValue = value;
-    try {localStorage.setItem(key,value==="on"?"on":"off")} catch {}
+    try {
+      localStorage.setItem(key, value === "on" ? "on" : "off");
+    } catch {}
     if (value === "on" && window.AudioContext) {
       sound.click();
       if (context?.createStereoPanner) overture();

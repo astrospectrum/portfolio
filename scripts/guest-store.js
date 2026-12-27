@@ -14,7 +14,7 @@ const dir = resolve(
   process.env.PORTFOLIO_NOTES_DIR || "../.portfolio-guestbook",
 );
 const times = new Map();
-function local() {
+export function usesLocalFiles() {
   if (connection() || process.env.VERCEL) return false;
   if (!process.env.PORTFOLIO_NOTES_DIR && process.env.PORTFOLIO_LOCAL !== "1")
     throw Error("Production guestbook not configured");
@@ -22,7 +22,7 @@ function local() {
   return true;
 }
 export async function list(state) {
-  if (!local()) return database().list(state);
+  if (!usesLocalFiles()) return database().list(state);
   const rows = readdirSync(dir)
     .filter((f) => f.startsWith(state + "-") && f.endsWith(".json"))
     .map((f) => readFileSync(resolve(dir, f), "utf8"));
@@ -30,11 +30,13 @@ export async function list(state) {
     .map((row) => JSON.parse(row))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
-export async function submit(name, message, address) {
-  if (!local()) return database().submit(name, message, address);
+export async function submit(name, message, address, profile = {}) {
+  if (!usesLocalFiles())
+    return database().submit(name, message, address, profile);
   const id = randomUUID(),
     value = JSON.stringify({
       id,
+      profile,
       name,
       message,
       date: new Date().toISOString(),
@@ -57,7 +59,7 @@ export async function moderate(action, id) {
   )
     throw Error("Expected approve, reject or remove and a message ID");
   const state = action === "remove" ? "public" : "pending";
-  if (local()) {
+  if (usesLocalFiles()) {
     const file = resolve(dir, state + "-" + id + ".json");
     if (!existsSync(file)) throw Error("No matching note");
     if (action === "approve")

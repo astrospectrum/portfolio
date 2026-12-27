@@ -42,11 +42,21 @@ function notify(msg: string) {
   timer = window.setTimeout(() => ($("#message").textContent = ""), 3600);
 }
 let engine: ReturnType<typeof createEngine> | undefined;
-try {
-  engine = createEngine(canvas);
-} catch (error) {
-  console.warn("Showing the still gallery", error);
-  document.body.classList.add("stills");
+function startGraphics() {
+  if (document.getElementById("passage")) {
+    requestAnimationFrame(startGraphics);
+    return;
+  }
+  try {
+    engine = createEngine(canvas);
+    $("#hint").textContent = scenes[s.scene][1];
+    invalidate();
+  } catch (error) {
+    console.warn("Showing the still gallery", error);
+    document.body.classList.add("stills");
+    $("#hint").textContent =
+      "Still preview · Live experiments require WebGL 2.";
+  }
 }
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.addEventListener("webglcontextlost", (e) => {
@@ -314,9 +324,90 @@ function openPanel(modal: HTMLDialogElement, trigger: HTMLElement) {
   );
 }
 $("#tune").onclick = () => openPanel(panel, $("#tune"));
-for (const modal of [library, panel]) {
+const room = document.querySelector<HTMLDialogElement>("#installation-room")!;
+function enterRoom(kind: "art" | "os", chapter = "") {
+  if (room.open) return;
+  library.close();
+  const frame = document.createElement("iframe");
+  frame.title = kind === "art" ? "Five ways of seeing" : "SardorOS";
+  room.ariaLabel = frame.title;
+  frame.onload = () => {
+    const inner = frame.contentDocument;
+    if (!inner) return;
+    inner.addEventListener("click", (event) => {
+      const link = (event.target as Element)?.closest<HTMLAnchorElement>(
+        "a[href]",
+      );
+      if (!link || link.origin !== location.origin) return;
+      event.preventDefault();
+      if (link.pathname === "/" && !link.hash) room.close();
+      else location.assign(link.href);
+    });
+    inner.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Escape" &&
+        !inner.querySelector("dialog[open]") &&
+        !event.defaultPrevented
+      )
+        room.close();
+    });
+  };
+  frame.src = "/" + kind + (chapter ? "#" + encodeURIComponent(chapter) : "");
+  room.append(frame);
+  room.showModal();
+  frame.focus();
+}
+$("#art-room").onclick = () => enterRoom("art");
+room.onclose = () => {
+  room.querySelector("iframe")?.remove();
+  const url = new URL(location.href);
+  url.searchParams.delete("art");
+  history.replaceState(history.state, "", url);
+  $("#index").focus();
+  wake();
+};
+let typed = "",
+  lastKey = 0;
+window.addEventListener("keydown", (e) => {
+  if (
+    e.metaKey ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.repeat ||
+    (e.target instanceof Element &&
+      e.target.closest("input,textarea,select,[contenteditable]")) ||
+    document.querySelector("dialog[open]") ||
+    e.key.length !== 1
+  )
+    return;
+  typed = (
+    (e.timeStamp - lastKey < 1200 ? typed : "") + e.key.toLowerCase()
+  ).slice(-7);
+  lastKey = e.timeStamp;
+  if (typed === "desktop") {
+    typed = "";
+    enterRoom("os");
+  }
+});
+const particles = document.querySelector<HTMLDialogElement>("#playground")!;
+$("#particles").onclick = async () => {
+  library.close();
+  const { playground } = await import("./playground");
+  if (particles.open) return;
+  particles.showModal();
+  playground(particles);
+};
+particles.addEventListener("close", () => {
+  const url = new URL(location.href);
+  url.searchParams.delete("particles");
+  history.replaceState(history.state, "", url);
+  $("#index").focus();
+  wake();
+});
+for (const modal of [library, panel, particles, room]) {
   modal.querySelector("button")!.onclick = () => modal.close();
   modal.onclick = (e) => {
+    if (e.target !== modal) return;
     const r = modal.getBoundingClientRect();
     if (
       e.clientX < r.left ||
@@ -376,6 +467,9 @@ function choose(n: number, initial = false) {
   if (!initial && s.scene === id) return;
   stopCamera();
   s.scene = id;
+  window.dispatchEvent(
+    new CustomEvent("stamp", { detail: ["lab", String(id)] }),
+  );
   engine?.change(!reduced && !lite && !initial);
   s.knobs = presets[id];
   reset();
@@ -388,9 +482,10 @@ function choose(n: number, initial = false) {
   }
   const [title, hint] = scenes[id];
   $("h1").textContent = title;
-  $("#hint").textContent = engine
-    ? hint
-    : "Still preview · Live experiments require WebGL 2.";
+  $("#hint").textContent =
+    engine || !document.body.classList.contains("stills")
+      ? hint
+      : "Still preview · Live experiments require WebGL 2.";
   if (!engine) canvas.style.backgroundImage = "url(/lab/" + id + ".webp)";
   $("#count").textContent =
     num(id) + " / " + scenes.length.toString().padStart(2, "0");
@@ -659,6 +754,7 @@ canvas.addEventListener("dblclick", () => {
   invalidate();
 });
 setupOpening(sound, reduced);
+requestAnimationFrame(startGraphics);
 let previous = performance.now();
 function loop(now: number) {
   frame = 0;
@@ -667,12 +763,19 @@ function loop(now: number) {
     !engine ||
     document.hidden ||
     library.open ||
+    room.open ||
+    particles.open ||
     document.querySelector("#secret-dialog[open]") ||
     (!dirty && s.paused)
   )
     return;
+  if (document.getElementById("passage")) return wake();
   const elapsed = (now - previous) / 1000;
-  if (lite && elapsed < 0.031) return wake();
+  if (
+    (lite || document.documentElement.classList.contains("eco")) &&
+    elapsed < 0.031
+  )
+    return wake();
   previous = now;
   const dt = stepping ? 1 / 60 : s.paused ? 0 : Math.min(0.048, elapsed) * rate;
   stepping = false;
@@ -697,8 +800,22 @@ function loop(now: number) {
   dirty = engine.render(Math.min(elapsed, 0.08), dt);
   if (!s.paused || dirty) wake();
 }
+window.addEventListener("secret-resume", wake);
 document.addEventListener("close", wake, true);
 opening.addEventListener("submit", wake);
 document.addEventListener("visibilitychange", wake);
 window.addEventListener("pageshow", wake);
 wake();
+
+if (new URLSearchParams(location.search).has("particles")) {
+  const launch = () => $("#particles").click();
+  if (opening.open) opening.addEventListener("close", launch, { once: true });
+  else launch();
+}
+
+const art = new URLSearchParams(location.search).get("art");
+if (art) {
+  const launch = () => enterRoom("art", art === "1" ? "" : art);
+  if (opening.open) opening.addEventListener("close", launch, { once: true });
+  else launch();
+}

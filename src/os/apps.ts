@@ -198,7 +198,7 @@ export function mount(host: HTMLElement, id: App, os: System, index?: number) {
         ["first", "second"]
           .map(
             (name, i) =>
-              '<a href="/archive"><img src="/archive/' +
+              '<a href="/archive/' + name + '.webp"><img src="/archive/' +
               name +
               '.webp" alt="">Version 0.' +
               (i + 1) +

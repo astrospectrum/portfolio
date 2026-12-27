@@ -27,6 +27,8 @@ export function mountCursor() {
       "View",
       "M2 12Q12 -2 22 12Q12 26 2 12ZM15 12A3 3 0 1 0 9 12A3 3 0 1 0 15 12",
     ],
+    enter: ["Enter", "M5 19 19 5M6 5H19V18"],
+    explore: ["Explore", "M12 2v20M2 12h20"],
     open: ["Open", "M5 19 19 5M6 5H19V18"],
     drag: ["Drag", "M2 12H22M7 7 2 12 7 17M17 7 22 12 17 17"],
     link: ["", "M5 19 19 5M6 5H19V18"],
@@ -81,13 +83,18 @@ export function mountCursor() {
       if (lens.matches(":popover-open")) lens.hidePopover();
       lens.showPopover();
     }
-    if (el.closest(".bookmark,button.circle,[data-cursor]"))
-      setMode("control");
+    if (el.closest(".bookmark,button.circle,[data-cursor]")) setMode("control");
+    else if (el.closest(".menu-primary a,.photo-modes button:first-child"))
+      setMode("enter");
+    else if (el.closest(".sky-tools button"))
+      setMode("explore");
     else if (el.closest(".proof-tile,.exhibit,#shelf li,.sheet-frames button"))
       setMode("view");
     else if (el.closest(".world-screen a,.project-link")) setMode("open");
     else if (
-      el.closest("#stage,#desktop .window .title") &&
+      el.closest(
+        "#stage,#desktop .window .title,.hall,.lightdesk,.stars-pan,.table-print",
+      ) &&
       !el.closest("button")
     )
       setMode("drag");

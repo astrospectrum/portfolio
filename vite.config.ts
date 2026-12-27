@@ -1,5 +1,8 @@
+import vercel from "./vercel.json" with {type:"json"};
+import contentApi from "./api/content.js";
 import analyzeShot from "./api/analyze-shot.js";
 import sharp from "sharp";
+import { wallPreviews } from "./scripts/wall-previews.ts";
 import { photos } from "./src/photos.ts";
 import admin from "./api/admin.js";
 import guestbook from "./api/guestbook.js";
@@ -15,15 +18,14 @@ import { defineConfig, loadEnv, type Connect } from "vite";
 
 const site = "https://www.astrospectrum.art/";
 const pages = {
+  "photography-rooms":"photography/rooms/index.html",
+  "behind":"behind/index.html",
   admin: "admin/index.html",
+  credits:"credits/index.html",updates:"updates/index.html",
   photography: "photography/index.html",
-  journal: "journal/index.html",
-  archive: "archive/index.html",
   uses: "uses/index.html",
   guestbook: "guestbook/index.html",
   contact: "contact/index.html",
-  stats: "stats/index.html",
-  now: "now/index.html",
   map: "map/index.html",
   home: "index.html",
   projects: "projects/index.html",
@@ -45,7 +47,7 @@ const pageRoute = new RegExp("^/(" + routes.join("|") + ")/?(?=\\?|$)");
 function sitemap() {
   const paths = [
     "",
-    ...routes.filter((route) => route !== "admin"),
+    ...routes.filter((route) => route !== "admin" && !["credits","behind","updates","art","os"].includes(route)),
     ...Array.from(bySlug.keys(), (id) => "shelf/" + id),
   ];
   const entries = paths.map((path) => {
@@ -81,6 +83,7 @@ const appRoutes =
       return;
     }
     if (path === "/api/analyze-shot") return analyzeShot(req, res);
+    if(path==="/api/content")return contentApi(req,res);
     if (path === "/api/admin") return admin(req, res);
     if (path === "/api/guestbook") {
       process.env.PORTFOLIO_LOCAL = "1";
@@ -108,6 +111,12 @@ const appRoutes =
         preview ? "/shelf/" + title + "/index.html" : "/shelf/index.html",
       );
       return next();
+    }
+    const redirect = vercel.redirects.find(r=>r.source===path?.replace(/\/$/,""));
+    if(redirect){
+      res.writeHead(308,{Location:redirect.destination});
+      res.end();
+      return;
     }
     req.url = req.url?.replace(pageRoute, "/$1/index.html");
     next();
@@ -142,6 +151,7 @@ function missingPage(
 export default defineConfig({
   appType: "mpa",
   plugins: [
+    wallPreviews(),
     {
       name: "photo-previews",
       // Keep the unedited camera roll out of production, including unused files.
@@ -150,6 +160,11 @@ export default defineConfig({
       },
       apply: "build",
       async generateBundle() {
+        for(const name of ["astrospectrum","astro-meet"]){
+          const file="previews/"+name+".webp";
+          const source=await sharp("public/"+file).resize({width:760}).webp({quality:87}).toBuffer();
+          this.emitFile({type:"asset",fileName:"preview/760/"+file,source});
+        }
         for (const photo of photos) {
           for (const width of [540, 960]) {
             const source = await sharp("public" + photo.src)
@@ -165,6 +180,7 @@ export default defineConfig({
         }
       },
       transformIndexHtml(html, context) {
+        if (context.path==="/index.html") html=html.replace(/<img src="(\/previews\/(?:astrospectrum|astro-meet)\.webp)"/g,'<img srcset="/preview/760$1 760w, $1 1440w" sizes="(max-width:740px) 80vw, 45vw" src="$1"');
         if (context.path === "/projects/index.html") {
           // The front print also supplies the full-bleed backdrop.
           return html.replace(
@@ -204,12 +220,11 @@ export default defineConfig({
             (
               {
                 photography: "map",
-                stats: "shelf",
+                "photography/rooms":"map",
+                behind:"home",credits:"home",updates:"home",
                 contact: "home",
                 uses: "projects",
-                journal: "map",
                 guestbook: "home",
-                archive: "home",
               } as Record<string, string>
             )[slug] ||
             slug ||
@@ -245,16 +260,64 @@ export default defineConfig({
               transition.ready.catch(() => {});
               transition.skipTransition();
             }
-            addEventListener("pageswap", ({viewTransition}) => {
-              if (viewTransition && skipMotion()) skip(viewTransition);
+            let entryPoint=[.5,.5];
+            addEventListener("click",e=>{
+              const a=e.target.closest?.("a[href]");
+              if(a && e.detail && !e.metaKey && !e.ctrlKey) entryPoint=[e.clientX/innerWidth,e.clientY/innerHeight];
+            },true);
+            addEventListener("pageswap", ({viewTransition,activation}) => {
+              if (!viewTransition) return;
+              if (skipMotion()) return skip(viewTransition);
+              try{
+                const back=activation.navigationType==="traverse" && activation.entry.index<activation.from.index;
+                const id="origin-"+(back?activation.from:activation.entry).key;
+                if(!back)sessionStorage.setItem(id,JSON.stringify(entryPoint));
+                sessionStorage.setItem("passage-point",JSON.stringify({point:JSON.parse(sessionStorage.getItem(id)||"[0.5,0.5]"),back,url:activation.entry.url}));
+              }catch{}
+              const screen=document.querySelector(".portal-preview[data-expand],.product[data-expand],.window[data-expand]");
+              if(screen?.dataset.expand && activation?.entry.url===screen.dataset.expand){
+                try{
+                  sessionStorage.setItem("world-arrival",JSON.stringify({url:activation.entry.url,time:Date.now()}));
+                  screen.style.viewTransitionName="world";
+                  viewTransition.finished.finally(()=>{
+                    screen.style.viewTransitionName="";
+                    delete screen.dataset.expand;
+                  });
+                }catch{}
+              }
             });
             // pagereveal can precede deferred module evaluation. Give the
             // live canvas its own layer before the browser takes snapshots.
             addEventListener("pagereveal", ({viewTransition: transition}) => {
               if (!transition) return;
               if (skipMotion()) return skip(transition);
+              try {
+                const key="world-arrival";
+                const portal=JSON.parse(sessionStorage.getItem(key)||"null");
+                sessionStorage.removeItem(key);
+                if(portal && portal.url===location.href && Date.now()-portal.time<8000){
+                  const target=document.createElement("div");
+                  target.style.cssText="position:fixed;inset:0;pointer-events:none;view-transition-name:world";
+                  document.body.append(target);
+                  root.classList.add("world-arrival");
+                  transition.finished.finally(()=>{target.remove();root.classList.remove("world-arrival")});
+                  return;
+                }
+              }catch{}
               const layer = document.createElement("canvas");
               layer.id = "passage";
+              try{
+                const data=JSON.parse(sessionStorage.getItem("passage-point"));
+                sessionStorage.removeItem("passage-point");
+                if(data?.url===location.href){
+                  const [x,y]=data.point;
+                  root.style.setProperty("--portal",x*100+"% "+y*100+"%");
+                  root.style.setProperty("--shift-x",(x-.5)*10+"vw");
+                  root.style.setProperty("--shift-y",(y-.5)*10+"vh");
+                  if(data.back){root.classList.add("retracing");layer.dataset.back="1"}
+                }
+              }catch{}
+              transition.finished.finally(()=>root.classList.remove("retracing"));
               layer.setAttribute("aria-hidden", "true");
               root.classList.add("arriving");
               (document.body || root).append(layer);

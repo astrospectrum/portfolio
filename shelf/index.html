@@ -11,8 +11,20 @@
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/shelf.css" />
+    <link rel="stylesheet" href="/src/wall.css" />
   </head>
-  <body id="shelf">
+  <body id="shelf" class="immersive">
+    <script>
+      try {
+        const layout = localStorage.getItem("shelf-layout-v2");
+        const wall = layout !== "grid" && layout !== "list";
+        document.body.classList.toggle("immersive", wall);
+        document.body.dataset.theme =
+          localStorage.getItem(
+            wall ? "shelf-wall-theme" : "shelf-classic-theme",
+          ) || (wall ? "dark" : "light");
+      } catch {}
+    </script>
     <header>
       <a href="/" class="brand"
         ><svg viewBox="0 0 44 38">
@@ -27,11 +39,26 @@
     <main>
       <section class="cover">
         <h1>The Shelf</h1>
+        <button
+          id="shelf-theme"
+          type="button"
+          aria-label="Switch to light theme"
+        >
+          <svg class="day" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.4" />
+            <path
+              d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"
+            />
+          </svg>
+          <svg class="night" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z" />
+          </svg>
+        </button>
         <details class="shelf-menu extras-menu">
           <summary>More</summary>
           <div class="menu-body">
-            <a class="stats-link" href="/stats">Ratings and recommendations</a
-            ><button id="pick">
+            <button id="swap-shelf" type="button">Classic Shelf</button>
+            <button type="button" class="stats-link" aria-haspopup="dialog">Ratings and recommendations</button><button id="pick">
               <svg
                 viewBox="0 0 24 24"
                 width="20"
@@ -99,6 +126,7 @@
                 >Sort by
                 <select aria-label="Sort titles">
                   <option value="high">Highest rated</option>
+                  <option value="shuffle" hidden>Shuffled</option>
                   <option value="low">Lowest rated</option>
                   <option value="name">A–Z</option>
                   <option value="original">List order</option>
@@ -125,6 +153,24 @@
           </div>
           <div class="views" role="group" aria-label="Collection layout">
             <button
+              value="wall"
+              aria-label="Explore poster wall"
+              title="Explore poster wall"
+              aria-pressed="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"
+                />
+              </svg>
+            </button>
+            <button
               value="list"
               aria-label="List view"
               title="List view"
@@ -140,7 +186,7 @@
               value="grid"
               aria-label="Poster grid view"
               title="Poster grid view"
-              aria-pressed="true"
+              aria-pressed="false"
             >
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z" />
@@ -163,7 +209,36 @@
           <p></p>
           <button>Browse collection →</button>
         </div>
-        <ol data-view="grid"></ol>
+        <ol data-view="wall" aria-label="Titles"></ol>
+        <div class="wall-hud">
+          <button
+            class="wall-home"
+            title="Reset position"
+            aria-label="Reset wall position"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="1.4"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="7" />
+              <path d="M12 1v6m0 10v6M1 12h6m10 0h6" /></svg
+            ><span>Recenter</span>
+          </button>
+          <div class="wall-current">
+            <button class="wall-prev" aria-label="Previous title">←</button
+            ><button class="wall-open"><strong></strong><small></small></button
+            ><button class="wall-next" aria-label="Next title">→</button>
+          </div>
+          <div class="wall-guide">
+            <span>Drag to explore</span
+            ><canvas width="174" height="90" aria-hidden="true"></canvas>
+          </div>
+        </div>
         <div class="floating-art" aria-hidden="true"></div>
         <dialog id="viewer" aria-labelledby="caption">
           <div class="scenery" aria-hidden="true"></div>
@@ -255,5 +330,49 @@
       </div>
     </main>
     <script type="module" src="/src/shelf.ts"></script>
+  <dialog id="ratings" aria-labelledby="ratings-title">
+      <div class="ratings-heading"><h2 id="ratings-title">Shelf stats</h2><form method="dialog"><button>Close ×</button></form></div>
+      <div id="totals"></div>
+      <section class="community" id="picks">
+        <div>
+          <h2>What’s next?</h2>
+          <label for="seed">Find something like</label>
+          <select id="seed"></select>
+          <small>Uses genre overlap and your ratings on this device. Choosing a title here won’t change your scores.</small>
+        </div>
+        <div aria-live="polite" id="prediction"></div>
+      </section>
+      <section class="community">
+        <div>
+          <h2>Taste comparison</h2>
+          <small
+            >Rate titles on the Shelf to compare. Ratings stay in your
+            browser.</small
+          >
+        </div>
+        <div id="taste"></div>
+      </section>
+      <section class="community">
+        <div>
+          <h2>Ratings</h2>
+          <small>Whole-number bands. A 9.7 belongs in the 9 band.</small>
+        </div>
+        <div id="bands"></div>
+      </section>
+      <section class="community">
+        <div>
+          <h2>Favorite genres</h2>
+          <small
+            >Ranked by average score, with at least three rated titles per
+            genre.</small
+          >
+        </div>
+        <div id="genres"></div>
+      </section>
+      <section class="community">
+        <h2>Collection</h2>
+        <div id="categories"></div>
+      </section>
+      </dialog>
   </body>
 </html>

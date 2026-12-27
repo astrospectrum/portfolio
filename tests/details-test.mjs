@@ -1,4 +1,6 @@
 import { chromium } from "playwright";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { collection } from "../src/collection.ts";
 import details from "../src/details.json" with { type: "json" };
@@ -34,7 +36,10 @@ try {
       await img.decode();
     }
   }, titles);
-  for (const [width, height, title] of [
+  for (const [width, height, title, rating] of [
+    [1440, 900, "Avengers: Infinity War", 9.8],
+    [390, 844, "Avengers: Endgame", 9.8],
+    [390, 844, "Avengers: Doomsday", 6.7],
     [1440, 900, "The Hunt"],
     [390, 844, "Inception"],
     [320, 640, "The Boy, the Mole"],
@@ -47,7 +52,7 @@ try {
     await page.waitForSelector(".scenery img");
     await page.waitForTimeout(1200);
     await page.screenshot({
-      path: "/tmp/detail" + width + title.slice(0, 2) + ".png",
+      path: join(tmpdir(), "detail" + width + title.slice(-2) + ".png"),
     });
     console.log(
       title,
@@ -55,6 +60,7 @@ try {
         .locator("#viewer")
         .evaluate((v) => [v.scrollWidth, v.scrollHeight, v.clientHeight]),
     );
+    if (rating) assert.equal(parseFloat(await page.textContent(".personal strong")), rating);
     if (title === "The Hunt") {
       assert.match(await page.textContent("#subtitle"), /2012/);
       assert.match(await page.textContent(".personal strong"), /^9 /);
@@ -64,7 +70,7 @@ try {
         /BSVDnUgJVYY/,
       );
       await page.waitForTimeout(1800);
-      await page.screenshot({ path: "/tmp/detailvideo.png" });
+      await page.screenshot({ path: join(tmpdir(), "detailvideo.png") });
       await page.keyboard.press("Escape");
       await page.waitForSelector("iframe", { state: "detached" });
     }

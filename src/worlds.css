@@ -30,19 +30,14 @@
   color: var(--ink);
   display: inline;
 }
-.selected > div {
+.resume-row {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  justify-content: space-between;
   border-top: 1px solid #8887;
   padding-top: 1em;
   font-size: clamp(16px, 1.28vw, 24px);
 }
-.selected a {
-  min-height: 46px;
-}
 .resume {
+  min-height: 46px;
   background: var(--ink);
   color: var(--paper);
   font-size: 0.86em;
@@ -58,7 +53,6 @@
 .resume:hover {
   background: #43261b;
 }
-.selected a:first-child:hover,
 .experience p a:hover {
   color: #b43100;
 }
@@ -364,9 +358,8 @@
   }
 }
 @media (max-width: 650px) {
-  .selected > div {
+  .resume-row {
     font-size: 15px;
-    gap: 6px;
   }
   .resume {
     padding: 10px;

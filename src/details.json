@@ -204,6 +204,18 @@
     "description": "A group of expendable operatives find themselves trapped on the same mission. Their best chance of escaping is to trust the people sent to eliminate them.",
     "trailer": "hUUszE29jS0"
   },
+  "Avengers: Infinity War": {
+    "year": 2018,
+    "genres": ["Action", "Adventure", "Science Fiction"],
+    "description": "The Avengers and the Guardians of the Galaxy race to stop Thanos from collecting all six Infinity Stones.",
+    "trailer": "6ZfuNTqbHE8"
+  },
+  "Avengers: Endgame": {
+    "year": 2019,
+    "genres": ["Action", "Adventure", "Science Fiction"],
+    "description": "Five years after the snap, the surviving Avengers get one chance to bring back everyone they lost.",
+    "trailer": "TcMBFSGVi1c"
+  },
   "Avengers: Doomsday": {
     "year": 2026,
     "genres": [

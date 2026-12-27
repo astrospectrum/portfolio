@@ -1,7 +1,15 @@
 #version 300 es
 precision highp float;
 uniform sampler2D previousFrame, nextFrame, ridge;
+uniform sampler2D typePlate;
+uniform float typeAlpha, settle;
 uniform float nightHeight;
+uniform vec2 anomaly;
+uniform vec4 weather;
+uniform vec3 passes;
+uniform float season;
+uniform vec4 day; // golden light, night, drag displacement, scroll velocity
+float mist(vec2 p);
 uniform vec4 frame, sections, crop;
 uniform vec2 resolution, mouse;
 uniform float time, presence;
@@ -27,7 +35,15 @@ vec3 photo(sampler2D tex,vec2 p,float id){
     p.x-=nearRay*deflection(p,crop.x+.808*crop.z);
   }
   if(id>1.5) p.y=(p.y-.13)/.87;
-  vec3 c=texture(tex,p).rgb;
+  // Reproject terrain independently of the sky. Bright sky pixels stay at infinity.
+  vec3 farColor=texture(tex,p).rgb;
+  float terrain=(1.-smoothstep(.30,.82,farColor.b))*smoothstep(.14,.38,p.y);
+  float z=mix(4.,1.15,smoothstep(.45,.98,p.y));
+  vec3 ray=vec3(p-.5,1.);
+  vec3 eye=vec3((mouse-.5)*vec2(.024,.014),-.014*abs(day.z));
+  vec3 ground=eye+ray*(z-eye.z);
+  vec3 closer=texture(tex,ground.xy/z+.5).rgb;
+  vec3 c=mix(farColor,closer,terrain);
   return mix(paper,c,smoothstep(0.,id>1.5?.018:.075,p.y));
 }
 vec3 landscape(vec2 uv,float grain){
@@ -35,8 +51,17 @@ vec3 landscape(vec2 uv,float grain){
   float push=smoothstep(0.,1.,scroll);
   vec2 p=(vec2(uv.x,uv.y*sections.y)-crop.xy)/crop.zw;
   vec2 focus=vec2(.808,.47);
-  p=focus+(p-focus)/(1.+push*1.9);
-  p+=(mouse-.5)*vec2(.014,.009)*smoothstep(.0,.65,p.y);
+  p=focus+(p-focus)/(1.+push*1.9+settle*.036);
+  // Perspective projection through depth planes, anchored at the ridge.
+  float depth=smoothstep(.23,.96,p.y);
+  float nearPlane=smoothstep(.52,1.,p.y);
+  vec2 axis=vec2(.808,.237);
+  float travel=(push*.13+.025*abs(day.z))*(.32+depth+nearPlane);
+  p=axis+(p-axis)/max(.72,1.-travel);
+  p+=(mouse-.5)*vec2(.029,.014)*(depth+.6*nearPlane);
+  p.x-=day.z*(.039+.043*depth);
+  p.y+=day.w*.013*depth;
+
   vec2 delta=(uv-mouse)*vec2(resolution.x/resolution.y,1.);
   float radius=length(delta);
   float lens=1.-smoothstep(0.,.245,radius);
@@ -54,14 +79,62 @@ vec3 landscape(vec2 uv,float grain){
     c=mix(b,a,smoothstep(-.11,.11,d));
     c+=amber*(.26*edge*edge+.65*exp(-abs(d)*100.));
   }
+  vec3 raw=c;
+  float clearance=smoothstep(.42,.79,c.b);
   float fire=max(0.,c.r-c.g);
   c+=fire*vec3(.13,.12,.045)*(.6+.4*sin(time*1.65+p.y*4.));
   if(frame.y<.5){
     float halo=exp(-abs(p.x-.808)*14.-abs(p.y-.26)*8.);
+    float spark=exp(-abs(p.x-.808)*340.-abs(p.y-(.2+.38*mouse.y))*24.);
+    c+=amber*spark*presence*.64;
     c+=amber*halo*presence*(.06+fire*.34)*frame.z;
   }
-  float mist=sin(uv.x*5.+time*.24)*.035+grain*.038;
-  float curtain=smoothstep(mix(.82,.60,push),.99,uv.y*sections.y+scroll*.82+push*.3+mist*(.28+.72*push));
+  float air=1.-smoothstep(.25,.83,p.y);
+  float haze=mist(vec2(p.x*3.1+time*(.011+.025*weather.z),p.y*14.-time*.009));
+  float high=smoothstep(.24,.82,c.b);
+  vec3 gold=vec3(1.,.62,.31);
+  c=mix(c,c*vec3(1.04,.87,.70)+gold*.105*high,day.x);
+  vec3 midnight=mix(vec3(.036,.049,.104),vec3(.105,.211,.37),clamp(p.y+.14,0.,1.));
+  midnight+=vec3(.045,.056,.087)*haze;
+  c=mix(c,c*vec3(.08,.12,.22)+midnight*high*.7+amber*fire*.72,day.y);
+  c+=air*(haze-.5)*(.075+day.x*.08)*high;
+  float clouds=smoothstep(.68-weather.x*.4,.95-weather.x*.25,haze);
+  c=mix(c, mix(vec3(.75,.79,.83),vec3(.09,.14,.21),day.y), clamp(weather.y*(.52+.8*haze)+air*clouds*weather.x*.38,0.,.72));
+  c*=1.-weather.w*.16;
+  vec2 sun=vec2(.808,.238)+vec2(.04*day.z,0.);
+  float bloom=length((p-sun)*vec2(1.7,1.));
+  float shafts=.6+.4*sin(atan(p.y-sun.y,p.x-sun.x)*13.+time*.15+haze);
+  c+=gold*exp(-bloom*6.)*shafts*(.12+day.x*.33+presence*.085)*air;
+  vec2 pin=uv*resolution/resolution.y*67.;
+  float grainStar=hash(floor(pin));
+  c+=vec3(.84,.9,1.)*day.y*air*step(.986,grainStar)*(1.-smoothstep(.02,.09,length(fract(pin)-.5)))*(.64+.32*sin(time+grainStar*600.));
+  if(frame.y<.5){
+    float slopes=(1.-clearance)*(1.-smoothstep(.04,.3,fire))*frame.z;
+    float grainRock=smoothstep(.11,.46,raw.b)*(1.-smoothstep(.26,.77,p.y));
+    vec3 accent=season<.5?vec3(.56,.69,.86):season<1.5?vec3(.14,.32,.075):season<2.5?vec3(.31,.20,.065):vec3(.62,.205,.04);
+    c*=1.-slopes*weather.x*clouds*.16*(1.-day.y);
+    c+=accent*grainRock*slopes*(1.-day.y*.65)*.44;
+  }
+  c=mix(raw,c,passes.x);
+  if(passes.y<.5)c=mix(c,vec3(c.b),smoothstep(.05,.5,fire));
+  if(passes.z>.5){
+    vec2 line=abs(fract(p*vec2(56.,32.))-.5)/max(fwidth(p*vec2(56.,32.)),vec2(.001));
+    c=mix(c,vec3(.94,.35,.09),.65*(1.-smoothstep(.1,1.,min(line.x,line.y))));
+  }
+  if(typeAlpha>0. && scroll<.78){
+    vec2 textUV=vec2(uv.x,uv.y*sections.y+scroll*.72);
+    textUV=(textUV-vec2(.36,.38))/(1.+push*.9)+vec2(.36,.38);
+    textUV+=(mouse-.5)*vec2(.011,.006);
+    float glyph=texture(typePlate,textUV).a;
+    float highlight=exp(-abs(p.x-.808)*11.)*.8+presence*exp(-length(delta)*11.)*.6;
+    vec3 pigment=mix(ink,vec3(1.,.974,.90),smoothstep(.25,.65,day.y));
+    pigment=mix(pigment,vec3(1.,.46,.15),highlight);
+    float mask=clearance*(1.-clouds*.32)*(1.-smoothstep(.26,.74,scroll));
+    c=mix(c,pigment,glyph*mask*typeAlpha);
+  }
+  float fog=sin(uv.x*5.+time*.24)*.035+grain*.038;
+  float curtain=smoothstep(mix(.82,.60,push),.99,uv.y*sections.y+scroll*.82+push*.3+fog*(.28+.72*push));
+  c+=amber*exp(-abs(curtain-.41)*9.)*push*(.18+.14*abs(day.w));
   c=mix(c,ink,curtain);
   // Sparks drift out of the ridge as the camera passes into shadow.
   vec2 grid=(uv*resolution/resolution.y+vec2(.018*time,.07*time+scroll*.32))*19.;
@@ -121,11 +194,23 @@ void main(){
   uv.y=1.-uv.y;
   float grain=hash(gl_FragCoord.xy)-.5;
   float ratio=resolution.x/resolution.y;
+  // Inverse lens mapping in viewport units keeps the horizon circular.
+  if(anomaly.x>0.){
+    vec2 aspect=vec2(ratio,1.)/min(1.,ratio);
+    vec2 d=(uv-.5)*aspect;
+    float lens=anomaly.x*.046/(dot(d,d)+.009);
+    float a=lens*.86;
+    uv=.5+mat2(cos(a),sin(a),-sin(a),cos(a))*d*(1.+lens*.54)/aspect;
+  }
+  if(anomaly.y>0.){
+    uv.y=fract(uv.y+anomaly.y*.48);
+    uv.x+=.038*sin(uv.y*72.+time*11.)*smoothstep(.87,1.,sin(uv.y*13.+time*5.));
+  }
   vec3 c=ink;
   if(sections.x<1.) c=landscape(uv,grain);
   else if(sections.z<1.14){
     // Two curved horizons, registered to the actual section boundaries.
-    float curve=(pow(uv.x-.5,2.)-.125)*.28;
+    float curve=((uv.x-.5)*(uv.x-.5)-.125)*(.28+day.w*.085);
     float dawn=uv.y-sections.z-curve;
     // Carry a warmer rim along the horizon as the sheet recedes.
     float reveal=smoothstep(.0,.3,sections.z)*(1.-smoothstep(.72,1.,sections.z));

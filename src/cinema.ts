@@ -1,3 +1,6 @@
+import { sky } from "./atmosphere";
+import { effect } from "./secrets/archive";
+import { light } from "./day";
 import { program } from "./webgl";
 import gsap from "gsap";
 import fragment from "./scene.frag?raw";
@@ -37,6 +40,58 @@ export async function cinema(
     land = get(".landscape"),
     about = get("#about"),
     footer = get(".night-view");
+  // Rasterize only when type metrics change. The shader uses the same terrain
+  // sample as the landscape, so the silhouette tracks distortion and scroll.
+  const title = get("#home h1"),
+    ink = document.createElement("canvas"),
+    letters = ink.getContext("2d")!;
+  const atlas = gpu.createTexture();
+  const relayout = () => {
+    refreshType = true;
+  };
+  let refreshType = true;
+  const typeObserver = new ResizeObserver(() => (refreshType = true));
+  typeObserver.observe(title);
+  window.addEventListener("resize", relayout, { passive: true });
+  document.fonts.ready.then(() => (refreshType = true));
+  function typeset(w: number, h: number) {
+    const d = Math.min(2, devicePixelRatio, 3000 / w, 2800 / h);
+    ink.width = Math.round(w * d);
+    ink.height = Math.round(h * d);
+    letters.scale(d, d);
+    letters.fillStyle = "white";
+    letters.textBaseline = "middle";
+    const css = getComputedStyle(title);
+    letters.font = css.fontWeight + " " + css.fontSize + " " + css.fontFamily;
+    letters.letterSpacing = css.letterSpacing;
+    const intro = get(".intro");
+    for (const line of title.querySelectorAll("span")) {
+      letters.fillText(
+        line.textContent || "",
+        intro.offsetLeft + line.offsetLeft,
+        intro.offsetTop -
+          (getComputedStyle(intro).transform === "none"
+            ? 0
+            : intro.offsetHeight / 2) +
+          line.offsetTop +
+          line.offsetHeight * 0.52,
+      );
+    }
+    gpu.activeTexture(gpu.TEXTURE3);
+    gpu.bindTexture(gpu.TEXTURE_2D, atlas);
+    gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_MIN_FILTER, gpu.LINEAR);
+    gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_WRAP_S, gpu.CLAMP_TO_EDGE);
+    gpu.texParameteri(gpu.TEXTURE_2D, gpu.TEXTURE_WRAP_T, gpu.CLAMP_TO_EDGE);
+    gpu.texImage2D(
+      gpu.TEXTURE_2D,
+      0,
+      gpu.RGBA,
+      gpu.RGBA,
+      gpu.UNSIGNED_BYTE,
+      ink,
+    );
+    refreshType = false;
+  }
   const mouse = { x: 0.5, y: 0.5 },
     target = { ...mouse };
   const exposure = { from: current(), to: current(), mix: 1, reverse: 0 };
@@ -58,6 +113,14 @@ export async function cinema(
     target.x = e.clientX / innerWidth;
     target.y = e.clientY / innerHeight;
   }
+  let warmth = light.warmth,
+    night = light.night,
+    pull = 0,
+    speed = 0,
+    position = scrollY;
+  let budget = 2200000,
+    slow = 0,
+    fast = 0;
   const events = new AbortController();
   const options = { passive: true, signal: events.signal };
   window.addEventListener("pointermove", aim, options);
@@ -72,6 +135,15 @@ export async function cinema(
   const wake = () => {
     if (!request) request = requestAnimationFrame(render);
   };
+  // A terminal can be detached before its native close event reaches document.
+  window.addEventListener("secret-resume", wake, { signal: events.signal });
+  document.addEventListener("close", wake, {
+    capture: true,
+    signal: events.signal,
+  });
+  document.addEventListener("visibilitychange", wake, {
+    signal: events.signal,
+  });
   const observer = new ResizeObserver(wake);
   observer.observe(document.body);
   for (const event of ["resize", "scroll", "pageshow"]) {
@@ -83,25 +155,57 @@ export async function cinema(
   for (const dialog of [opening, menu])
     dialog?.addEventListener("close", wake, { signal: events.signal });
   opening?.addEventListener("submit", wake, { signal: events.signal });
+  const season = Math.floor(((new Date().getMonth() + 1) % 12) / 3);
+  const climate = { ...sky };
+  const firstRender = performance.now();
   let inkOnly = false;
   let lastSky = -Infinity,
     skyTop = Infinity;
   function render(now: number) {
     request = 0;
+    if (document.body.classList.contains("idle-view") && now - previous < 66) {
+      wake();
+      return;
+    }
     if ((opening?.open && !opening.returnValue) || menu.hasAttribute("open"))
       return;
+    if (document.hidden || document.querySelector("dialog:modal:not(#opening)"))
+      return;
     const time = now * 0.001;
+    const delta = now - previous;
+    if (delta > 0 && delta < 230) {
+      slow = delta > 26 ? slow + 1 : Math.max(0, slow - 1);
+      fast = delta < 19 ? fast + 1 : 0;
+      if (slow > 22) {
+        budget = Math.max(680000, budget * 0.76);
+        slow = 0;
+      }
+      if (fast > 260) {
+        budget = Math.min(2200000, budget * 1.14);
+        fast = 0;
+      }
+    }
+    const k = 1 - Math.exp(-Math.min(delta, 65) / 310);
+    warmth += (light.warmth - warmth) * k;
+    night += (light.night - night) * k;
+    pull += (light.drag - pull) * Math.min(1, k * 4);
+    speed +=
+      (Math.max(
+        -1,
+        Math.min(1, (scrollY - position) / Math.max(1, delta) / 4),
+      ) -
+        speed) *
+      Math.min(1, k * 3);
+    position = scrollY;
     const follow = 1 - Math.exp(-Math.min(now - previous, 64) / 155);
     previous = now;
     mouse.x += (target.x - mouse.x) * follow;
     mouse.y += (target.y - mouse.y) * follow;
     const w = document.documentElement.clientWidth,
       h = innerHeight;
-    const scale = Math.min(
-      devicePixelRatio,
-      1.75,
-      Math.sqrt(2400000 / (w * h)),
-    );
+    if (document.documentElement.classList.contains("eco"))
+      budget = Math.min(budget, 580000);
+    const scale = Math.min(devicePixelRatio, 1.75, Math.sqrt(budget / (w * h)));
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
     const resized = canvas.width !== width || canvas.height !== height;
@@ -129,7 +233,26 @@ export async function cinema(
     scene.use();
     const u = scene.u;
     gpu.uniform2f(u("resolution"), width, height);
-    gpu.uniform1f(u("time"), time);
+    gpu.uniform1f(u("time"), time - effect.rewind * 2);
+    gpu.uniform2f(u("anomaly"), effect.bend, effect.rewind);
+    for (const key of ["cloud", "veil", "wind", "wet"] as const)
+      climate[key] += (sky[key] - climate[key]) * k;
+    gpu.uniform4f(
+      u("weather"),
+      climate.cloud,
+      climate.veil,
+      climate.wind,
+      climate.wet,
+    );
+    // A short wash of sunrise settles into the selected local lighting.
+    const sunrise = Math.exp(-(now - firstRender) / 1700) * (1 - night);
+    gpu.uniform4f(
+      u("day"),
+      warmth + (1 - warmth) * sunrise * 0.48,
+      night,
+      pull,
+      speed,
+    );
     gpu.uniform1f(
       u("presence"),
       Math.exp(-Math.max(0, now - lastAim - 800) / 1350),
@@ -149,6 +272,35 @@ export async function cinema(
       land.offsetWidth / w,
       land.offsetHeight / homeHeight,
     );
+    if ((refreshType || resized) && w >= 760 && w / h > 1.04)
+      typeset(w, homeHeight);
+    const spatial =
+      !document.body.classList.contains("no-title") &&
+      exposure.to === 0 &&
+      w / h > 1.04 &&
+      w >= 760 &&
+      !document.body.matches(".quiet-screen,.idle-view") &&
+      !document.querySelector(
+        "[data-secret=blackhole],[data-secret=rewind],[data-secret='404']",
+      );
+    const showType = spatial && scrollY < homeHeight;
+    document.body.classList.toggle("ridge-type", showType);
+
+    gpu.uniform1f(u("settle"), Math.exp(-(now - firstRender) / 1400));
+    gpu.uniform1f(u("season"), season);
+    gpu.uniform3f(
+      u("passes"),
+      +!document.body.classList.contains("no-air"),
+      +!document.body.classList.contains("no-lamp"),
+      +document.body.classList.contains("wire"),
+    );
+    gpu.uniform1i(u("typePlate"), refreshType ? 0 : 3);
+    gpu.uniform1f(
+      u("typeAlpha"),
+      showType
+        ? exposure.mix * Math.min(1, Math.max(0, now - firstRender) / 420)
+        : 0,
+    );
     gpu.uniform1i(u("ridge"), 0);
     gpu.uniform1f(u("nightHeight"), skyHeight / h);
     gpu.uniform1i(u("previousFrame"), exposure.from);
@@ -164,6 +316,9 @@ export async function cinema(
   }
   canvas.addEventListener("webglcontextlost", () => {
     cancelAnimationFrame(request);
+    typeObserver.disconnect();
+    window.removeEventListener("resize", relayout);
+    document.body.classList.remove("ridge-type");
     observer.disconnect();
     events.abort();
     document.body.classList.remove("cinematic");

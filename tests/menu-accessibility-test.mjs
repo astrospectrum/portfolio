@@ -25,9 +25,7 @@ try {
     await page.click("#menu");
     await dialog.waitFor();
     await page.waitForTimeout(450);
-    const explore = dialog.getByRole("group", { name: "Explore" });
-    for (const name of ["The Shelf", "Guestbook", "Uses", "Archive"])
-      assert.equal(await explore.getByRole("link", { name }).count(), 1);
+    assert.deepEqual(await dialog.locator("nav a").allTextContents(), ["Index","Projects","Photography","About","The Lab","The Shelf","Contact"]);
     await page.screenshot({ path: tmpdir() + "/menu-check-" + width + ".png" });
     assert(
       await dialog.evaluate(

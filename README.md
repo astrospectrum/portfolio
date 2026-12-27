@@ -139,7 +139,19 @@ For a **Shelf entry**, use the exact same title in the collection and details fi
 
 The [guestbook](guestbook/index.html) queues messages in Neon PostgreSQL until an approved reviewer publishes them. The public API only returns published messages. Google sign-in requires a verified account on the server’s allowlist.
 
-Set `DATABASE_URL` (or `POSTGRES_URL`) and `GOOGLE_CLIENT_SECRET` on the server. The OAuth client ID is preconfigured and can be overridden with `GOOGLE_CLIENT_ID`. The database role must be able to create the three portfolio tables in the public schema on first use. For a different canonical domain, set `ADMIN_ORIGIN` to its HTTPS origin and register that origin’s OAuth callback in Google Cloud. Keep credentials out of Git and browser code.
+Set `DATABASE_URL` (or `POSTGRES_URL`) and `GOOGLE_CLIENT_SECRET` on the server. The OAuth client ID is preconfigured and can be overridden with `GOOGLE_CLIENT_ID`. For a different canonical domain, set `ADMIN_ORIGIN` to its HTTPS origin and register that origin’s OAuth callback in Google Cloud. Keep credentials out of Git and browser code.
+
+### Publishing and storage
+
+The first request for missing tables or columns runs the additive setup in [database.js](scripts/database.js). Use a Neon branch to test upgrades. The server role needs permission to create tables in the public schema and alter the existing guestbook table for this upgrade. Existing messages and sessions are retained.
+
+The private studio saves each publication directly to Neon. Reload the public page to see changes. Original Shelf entries and Now text can be restored. New journal entries and uploads are managed separately from the static archive. Photos are resized to a maximum of 2560 pixels and encoded as WebP before upload. Keep the original files separately. The database stores a single optimized copy with each photo.
+
+Only 10/10 titles qualify for the ranking. Completion years populate the annual recap. Personal lists and shared-favorite matching stay in the visitor's browser.
+
+The overview counts page views and estimates visits per tab after 30 minutes of inactivity. The server stores daily totals by route. No visitor identifier is sent for analytics. The guestbook uses separate rate limits for submissions and reactions.
+
+Run `npm run build` followed by `node tests/studio-test.mjs` for a local Chrome test with temporary PostgreSQL storage and a test session. This exercises publishing, moderation, sharing and sign-out without contacting a production database.
 
 For local development, use a separate Neon branch and put server variables in an ignored `.env.local` file. Without a database the local public form uses files outside the project, and Google review is disabled. Run `node tests/guestbook-test.mjs` and `node tests/admin-test.mjs` for isolated checks.
 
@@ -181,7 +193,7 @@ $env:SITE_URL = "http://localhost:4173"
 node tests/server-test.mjs
 ```
 
-Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and maps `/now`, `/map`, `/projects`, `/credentials`, `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf and guestbook APIs as Node.js functions.
+Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and redirects retired pages and maps `/map`, `/projects`, `/credentials`, `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf and guestbook APIs as Node.js functions.
 
 </details>
 

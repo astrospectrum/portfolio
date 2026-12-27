@@ -73,6 +73,17 @@ function select(index: number) {
   get(".story h2").textContent = data.headline;
   get(".story p").textContent = data.problem;
   get(".story p+p").textContent = data.decision;
+  const note =
+    document.querySelector(".margin-note") || document.createElement("aside");
+  note.className = "margin-note";
+  note.textContent =
+    [
+      "↳ Look past the edge of the frame.",
+      "↳ Try joining from a second screen.",
+      "↳ Change one setting at a time.",
+      "↳ Start with a poster you recognize.",
+    ][index] || "";
+  get(".story p+p").after(note);
   const link = get<HTMLAnchorElement>(".visit");
   link.href = data.url;
   link.target = data.url.startsWith("/") ? "_self" : "_blank";
@@ -218,3 +229,18 @@ get<HTMLAnchorElement>(".cta a").onclick = (e) => {
   study.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
 };
 restore();
+
+const requestURL = new URL(location.href);
+if (
+  requestURL.searchParams.has("demo") &&
+  ["#astrospectrum", "#astro-meet"].includes(location.hash)
+) {
+  requestURL.searchParams.delete("demo");
+  history.replaceState(history.state, "", requestURL);
+  preview(studies[current]);
+  get("#demo").addEventListener(
+    "close",
+    () => get(".preview-action").focus({ preventScroll: true }),
+    { once: true },
+  );
+}

@@ -28,7 +28,10 @@ try {
   await p.reload();
   assert(!(await p.isVisible("#opening")));
   await p.click("#menu");
-  await p.click("#navigation a[href='/?intro']");
+  await p.click("#navigation [data-search]");
+  await p.keyboard.press("Escape");
+  await p.click("#menu");
+  await p.click(".replay");
   await p.evaluate(() => document.fonts.ready);
   for (const [width, height] of [
     [1280, 800],

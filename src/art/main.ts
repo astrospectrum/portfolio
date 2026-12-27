@@ -189,6 +189,10 @@ if (initial >= 0)
 render(performance.now());
 let initialized = false;
 async function initialize() {
+  if (document.getElementById("passage")) {
+    requestAnimationFrame(initialize);
+    return;
+  }
   schedule();
   if (initialized || minimal()) return;
   initialized = true;
@@ -209,7 +213,8 @@ canvas.addEventListener("webglcontextrestored", () => {
   initialized = false;
   void initialize();
 });
-void initialize();
+requestAnimationFrame(initialize);
+window.addEventListener("secret-resume", schedule);
 media.addEventListener("change", initialize);
 window.addEventListener("scroll", schedule, { passive: true });
 window.addEventListener("resize", schedule);

@@ -1,3 +1,4 @@
+import { darkroom } from "./darkroom";
 import { shotAnalyzer } from "./shot";
 import gsap from "gsap";
 import { projector } from "./camera/projector";
@@ -65,6 +66,12 @@ export function lens(reduced: boolean) {
     frames.append(tile);
     return img;
   });
+  const develop = darkroom();
+  const dark = document.createElement("button");
+  dark.textContent = "Darkroom";
+  dark.className = "develop";
+  dark.onclick = () => develop(Math.max(0, active));
+  ui.querySelector(".lens-caption")!.append(dark);
   const full = document.querySelector<HTMLDialogElement>(".full-photo")!;
   const print = full.querySelector("img")!;
   const data = full.querySelector<HTMLElement>("#photo-data")!;
@@ -98,6 +105,9 @@ export function lens(reduced: boolean) {
     link.href = "/map#" + id;
     link.textContent = "View on map ↗";
     data.querySelector("strong")!.textContent = photo.title;
+    const story = document.createElement("p");
+    story.textContent = photo.note;
+    link.before(story);
     print.onload = () => {
       data.querySelector(".dimensions")!.textContent =
         print.naturalWidth + " × " + print.naturalHeight + " px · WebP";
@@ -242,27 +252,9 @@ export function lens(reduced: boolean) {
 
   const settings = ui.querySelector<HTMLButtonElement>(".settings-toggle")!;
   const panel = ui.querySelector<HTMLElement>("#settings-panel")!;
-  let idle = 0;
-  function reveal() {
-    stage.classList.remove("resting");
-    clearTimeout(idle);
-    if (reduced || !panel.hidden || sheetOpen) return;
-    idle = window.setTimeout(() => {
-      if (
-        inFrame() &&
-        !ui.matches(":has(:focus-visible)") &&
-        !(
-          matchMedia("(hover:hover)").matches &&
-          ui.querySelector("button:hover,a:hover")
-        )
-      )
-        stage.classList.add("resting");
-    }, 3600);
-  }
   function toggleSettings(open: boolean) {
     panel.hidden = !open;
     settings.setAttribute("aria-expanded", String(open));
-    reveal();
   }
   settings.onclick = () => toggleSettings(!!panel.hidden);
   stage.addEventListener("keydown", (e) => {
@@ -278,28 +270,13 @@ export function lens(reduced: boolean) {
       !panel.contains(e.target as Node)
     )
       toggleSettings(false);
-    reveal();
   });
   stage.addEventListener("pointerdown", (e) => {
     if (!panel.hidden && !(e.target as Element).closest(".camera-tools"))
       toggleSettings(false);
-    reveal();
   });
-  stage.addEventListener("pointermove", reveal, { passive: true });
-  stage.addEventListener("pointerenter", reveal);
-  stage.addEventListener("pointerup", reveal);
-  stage.addEventListener("focusout", reveal);
-  stage.addEventListener("pointerleave", reveal);
-  new IntersectionObserver(
-    ([entry]) => {
-      if (entry.isIntersecting) reveal();
-      else toggleSettings(false);
-    },
-    { threshold: 0.65 },
-  ).observe(stage);
   function show(index: number, direction: number) {
     if (active === index) return;
-    reveal();
     const initial = active < 0;
     active = index;
     const photo = photos[index];
@@ -469,7 +446,7 @@ export function lens(reduced: boolean) {
     if (start && e.pointerId === start.pointerId) {
       const dx = e.clientX - start.clientX;
       if (
-        Math.abs(dx) > 50 &&
+        Math.abs(dx) > (e.timeStamp - start.timeStamp < 220 ? 26 : 48) &&
         Math.abs(dx) > Math.abs(e.clientY - start.clientY) * 1.5
       )
         go(active - Math.sign(dx));
@@ -527,7 +504,15 @@ export function lens(reduced: boolean) {
       );
       holder.style.scale = entry > 0 ? String(1 + 0.16 * entry) : "";
       // Let the curved horizon show through as the contact sheet leaves.
-      stage.style.clipPath = "inset(0 " + entry * entry * 10 + "% 0)";
+      const iris = entry * entry;
+      stage.style.clipPath =
+        "inset(" +
+        iris * 6 +
+        "% " +
+        iris * 13 +
+        "% 0 round " +
+        iris * 36 +
+        "px)";
       stage.style.maskImage =
         exit > 0
           ? `linear-gradient(black ${100 - Math.min(11, exit * 40)}%, transparent ${100 - Math.min(4, exit * 16)}%)`
@@ -536,7 +521,20 @@ export function lens(reduced: boolean) {
     }
   }
   update();
-  window.addEventListener("scroll", update, { passive: true });
+  let queued = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          update();
+        });
+      }
+    },
+    { passive: true },
+  );
   new ResizeObserver(update).observe(document.body);
   const near = new IntersectionObserver(
     async (entries) => {
@@ -558,7 +556,7 @@ export function lens(reduced: boolean) {
         console.warn("Using photo crossfade", error);
       }
     },
-    // Adjacent edges count as intersecting. Wait until the gallery enters view.
+    // Begin decoding just before the first frame enters the viewport.
     { rootMargin: "0px 0px -1px 0px" },
   );
   near.observe(track);

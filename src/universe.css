@@ -1,0 +1,136 @@
+.visitor-sky {
+  background: radial-gradient(ellipse at 38% 55%, #223953, #0a0d1a 70%);
+  color: #fff7e6;
+  isolation: isolate;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 36px 0;
+  overflow: hidden;
+}
+.star-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  position: relative;
+  z-index: 2;
+}
+.star-tools button,
+.star-tools input {
+  color: inherit;
+  background: #ffffff0d;
+  border: 1px solid #ffffff30;
+  padding: 9px 15px;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 14px;
+  border-radius: 32px;
+}
+.star-tools input {
+  flex: 1;
+}
+.star-tools input::placeholder {
+  color: #ddd;
+}
+.stars-pan {
+  height: clamp(280px, 49vh, 620px);
+  touch-action: none;
+  overflow: hidden;
+  cursor: grab;
+}
+.stars-map,
+.stars-map svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.stars-map svg {
+  stroke: #cddcff66;
+  stroke-width: 0.12;
+  pointer-events: none;
+}
+.visitor-sky .visitor-star {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  translate: -50% -50%;
+  scale: var(--inverse, 1);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.visitor-star:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 9px #fff,
+    0 0 18px #aaaaff;
+}
+.visitor-star[aria-current]:before {
+  background: #ff9f65;
+  box-shadow: 0 0 17px orange;
+  scale: 1.7;
+}
+.visitor-star i {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #ffce994d;
+  border-radius: 50%;
+}
+.visitor-star i:before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffc792;
+  margin: 2px;
+}
+.awake .visitor-star i {
+  animation: satellite-turn 6s linear infinite;
+}
+.awake .new-star:after {
+  content: "";
+  position: absolute;
+  width: 30px;
+  aspect-ratio: 1;
+  border: 1px solid #ffd08a;
+  border-radius: 50%;
+  animation: burst-star 2.8s ease-out both;
+}
+@keyframes satellite-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes burst-star {
+  from {
+    scale: 0.25;
+  }
+  to {
+    scale: 2.8;
+    opacity: 0;
+  }
+}
+.visitor-sky article {
+  padding: 18px 0 0;
+  border-top: 1px solid #fff4;
+  overflow-wrap: anywhere;
+}
+.visitor-sky article p {
+  font:
+    18px/1.45 Inter,
+    sans-serif;
+  margin: 10px 0;
+  color: inherit;
+}
+.visitor-sky article small {
+  color: #ffce99;
+  font-size: 15px;
+}

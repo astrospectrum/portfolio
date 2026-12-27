@@ -1,3 +1,5 @@
+import { direction } from "./direction";
+import { day, stored, save } from "./day";
 import { nightSky } from "./night";
 import { worlds } from "./worlds";
 import { reduced } from "./preferences";
@@ -33,7 +35,9 @@ setInterval(tick, 1000);
 const menu = $<HTMLDialogElement>("#navigation");
 const menuButton = $("#menu");
 const header = $("header");
-const chapters = Array.from(document.querySelectorAll<HTMLElement>(".chapter"));
+const chapters = Array.from(
+  document.querySelectorAll<HTMLElement>(".chapter"),
+);
 const shortcuts = Array.from(
   header.querySelectorAll<HTMLAnchorElement>(".shortcuts a"),
 );
@@ -69,7 +73,19 @@ function updateNavigation() {
   }
 }
 updateNavigation();
-window.addEventListener("scroll", updateNavigation, { passive: true });
+let scrollFrame = 0;
+const tasks = [updateNavigation];
+window.addEventListener(
+  "scroll",
+  () => {
+    if (!scrollFrame)
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0;
+        for (const fn of tasks) fn();
+      });
+  },
+  { passive: true },
+);
 window.addEventListener("resize", updateNavigation);
 new ResizeObserver(updateNavigation).observe(document.body);
 
@@ -130,12 +146,24 @@ menu.oncancel = (event) => {
 };
 $("#close").onclick = dismissMenu;
 menu.onclick = (event) => {
-  if (event.target instanceof Element && event.target.closest("a"))
-    menu.close();
-  else if (event.target === menu || event.target === menu.querySelector("nav"))
+  if (event.target instanceof Element && event.target.closest("a")) {
+    if (!menu.querySelector(".portal-preview[data-expand]")) menu.close();
+    else
+      setTimeout(() => {
+        if (menu.open) {
+          menu.close();
+          delete menu.querySelector<HTMLElement>(".portal-preview")!.dataset
+            .expand;
+        }
+      }, 1500);
+  } else if (
+    event.target === menu ||
+    event.target === menu.querySelector("nav")
+  )
     dismissMenu();
 };
 
+direction(menu, reduced);
 const plates = Array.from(document.querySelectorAll<HTMLElement>(".plate"));
 const home = $("#home");
 const ticks = Array.from({ length: 31 }, () =>
@@ -147,7 +175,9 @@ let transition: ((to: number, step: number) => void) | undefined;
 function change(step: number) {
   const old = plates[frame];
   frame = (frame + step + 3) % 3;
+  home.dataset.frame = String(frame);
   const next = plates[frame];
+  save("landscape", String(frame));
   ticks.forEach((tick, i) => tick.classList.toggle("active", i === frame * 15));
   $("#count").textContent = "0" + (frame + 1);
   gsap.to(old, { opacity: 0, duration: reduced ? 0 : 0.7, overwrite: true });
@@ -167,22 +197,12 @@ function change(step: number) {
 }
 $(".controls .prev").onclick = () => change(-1);
 $(".controls .next").onclick = () => change(1);
-let start: Touch | undefined;
-home.ontouchstart = (e) => {
-  start = e.touches.length === 1 ? e.touches[0] : undefined;
-};
-home.ontouchend = (e) => {
-  if (!start) return;
-  const dx = e.changedTouches[0].clientX - start.clientX;
-  const dy = e.changedTouches[0].clientY - start.clientY;
-  if (Math.abs(dx) > Math.max(55, Math.abs(dy) * 1.4)) change(dx > 0 ? -1 : 1);
-  start = undefined;
-};
 window.addEventListener("keydown", (e) => {
   if (document.querySelector("dialog[open]")) return;
   if (
     menu.open ||
     scrollY > innerHeight / 2 ||
+    e.target instanceof HTMLSelectElement ||
     e.target instanceof HTMLInputElement
   )
     return;
@@ -194,8 +214,8 @@ if (!reduced) {
     gsap.from(".intro > *,h1 span", {
       opacity: 0,
       y: 26,
-      duration: 1,
-      stagger: 0.08,
+      duration: opening.returnValue ? 1 : 0.62,
+      stagger: 0.065,
       ease: "power3.out",
     });
   if (opening.open) opening.addEventListener("close", enter, { once: true });
@@ -225,6 +245,10 @@ if (!reduced) {
       intro.style.translate = "0 " + exit * 12 + "vh";
       heroLinks.inert = exit >= 1 / 1.4;
       rail.inert = exit >= 0.5;
+      if (rail.inert) {
+        const panel = rail.querySelector("details");
+        if (panel) panel.open = false;
+      }
       intro.style.opacity = String(1 - ease(exit * 1.4));
       rail.style.opacity = String(1 - ease(exit * 2));
     }
@@ -238,7 +262,7 @@ if (!reduced) {
     }
   }
   compose();
-  window.addEventListener("scroll", compose, { passive: true });
+  tasks.push(compose);
   window.addEventListener("resize", compose);
   document.fonts.ready.then(compose);
   new ResizeObserver(compose).observe(document.body);
@@ -293,7 +317,8 @@ function bindPluck(target: HTMLElement, hz: number) {
   });
 }
 menu.querySelectorAll<HTMLAnchorElement>("nav a").forEach((link, i) => {
-  const hz = notes[i % notes.length];
+  link.style.setProperty("--order", String(i));
+  const hz = notes[i % notes.length] * (i >= notes.length ? 1.5 : 1);
   bindPluck(link, hz);
   const shortcut = shortcuts.find((a) => a.href === link.href);
   if (shortcut) bindPluck(shortcut, hz);
@@ -321,7 +346,9 @@ function chime(i: number) {
     .setValueAtTime(0, t)
     .linearRampToValueAtTime(0.035, t + 0.05)
     .exponentialRampToValueAtTime(0.0001, t + 3);
-  o.connect(gain).connect(audio.destination);
+  const pan = audio.createStereoPanner();
+  pan.pan.value = ((i % 3) - 1) * 0.52;
+  o.connect(gain).connect(pan).connect(audio.destination);
   o.start();
   o.stop(t + 3);
 }
@@ -345,6 +372,10 @@ sound.onclick = async () => {
       const tone = audio.createOscillator(),
         gain = audio.createGain();
       tone.frequency.value = hz;
+      const phase = 2 * Math.PI * (((Date.now() / 1000) * hz) % 1);
+      tone.setPeriodicWave(
+        audio.createPeriodicWave([0, Math.sin(phase)], [0, Math.cos(phase)]),
+      );
       gain.gain
         .setValueAtTime(0, audio.currentTime)
         .linearRampToValueAtTime(0.012, audio.currentTime + 2);
@@ -374,6 +405,14 @@ function bindCopy(button: string, scheme: string, confirmation: string) {
         link.getAttribute("href")!.slice(scheme.length),
       );
       label.textContent = confirmation;
+      if (!reduced)
+        label.animate(
+          [
+            { opacity: 0.3, transform: "translateY(3px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 200, easing: "ease-out" },
+        );
     } catch {
       const range = document.createRange();
       range.selectNodeContents(link);
@@ -389,11 +428,24 @@ function bindCopy(button: string, scheme: string, confirmation: string) {
 bindCopy("#copy-phone", "tel:", "Number copied ✓");
 bindCopy("#copy-email", "mailto:", "Email copied ✓");
 const images = plates.map((p) => p.querySelector("img")!);
+day(change, chime);
+const remembered = window === top ? Number(stored("landscape")) : 0;
+if (remembered === 1 || remembered === 2) change(remembered);
 lens(reduced);
 nightSky(reduced);
 function startCinema() {
+  if (document.getElementById("passage")) {
+    requestAnimationFrame(startCinema);
+    return;
+  }
   for (const image of images) {
-    if (image.dataset.src) image.src = image.dataset.src;
+    if (image.dataset.src) {
+      const small =
+        import.meta.env.PROD &&
+        innerWidth <= 600 &&
+        image.dataset.src.startsWith("/lens/");
+      image.src = (small ? "/preview/960" : "") + image.dataset.src;
+    }
   }
   if (reduced) return;
   cinema(images, () => frame)
@@ -411,7 +463,7 @@ if (opening.open) {
   };
   opening.addEventListener("submit", start);
   opening.addEventListener("close", start);
-} else startCinema();
+} else requestAnimationFrame(startCinema);
 
 // Only fetch the lower galleries as their sections approach the viewport.
 const previews = new IntersectionObserver(
@@ -433,4 +485,4 @@ document
   .forEach((section) => previews.observe(section));
 
 portraits();
-worlds(reduced, chime);
+worlds(reduced,chime);

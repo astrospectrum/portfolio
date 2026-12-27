@@ -5,18 +5,31 @@ import { once } from "node:events";
 import details from "../src/details.json" with { type: "json" };
 
 async function check(base) {
+  for (const [from, to] of Object.entries({
+    "/archive": "/projects",
+    "/time-machine": "/projects",
+    "/observatory": "/#sky",
+    "/playground": "/lab?particles=1",
+    "/now": "/#about",
+    "/stats": "/shelf#stats",
+    "/journal": "/photography#stories",
+  })) {
+    const response = await fetch(base + from, {redirect: "manual"});
+    assert.equal(response.status, 308, from);
+    assert.equal(response.headers.get("location"), to, from);
+  }
   for (const [path, title] of [
     ["/", "Between Code"],
     ["/lab", "The Lab"],
     ["/art", "Five Ways of Seeing"],
     ["/os", "SardorOS"],
     ["/shelf", "The Shelf"],
-    ["/now", "Now"],
+    ["/now", "Between Code"],
     ["/photography", "Photography"],
     ["/guestbook", "Guestbook"],
-    ["/journal", "Journal"],
+    ["/journal", "Photo stories"],
     ["/stats", "Shelf stats"],
-    ["/archive", "Archive"],
+    ["/archive", "Projects"],
     ["/uses", "Uses"],
     ["/contact", "Contact card"],
     ["/shelf/wuthering-waves", "Wuthering Waves"],

@@ -3,8 +3,16 @@ export let lite = false;
 try {
   lite = localStorage.getItem(key) === "on";
 } catch {}
+const device = navigator as Navigator & {
+  deviceMemory?: number;
+  connection?: { saveData?: boolean };
+};
+export const limited =
+  !!device.connection?.saveData ||
+  (device.deviceMemory ?? 8) <= 2 ||
+  (navigator.hardwareConcurrency || 8) <= 2;
 export const reduced =
-  lite || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  limited || lite || matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.documentElement.classList.toggle("lite", lite);
 for (const button of document.querySelectorAll<HTMLButtonElement>(
   "[data-lite]",

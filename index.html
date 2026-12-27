@@ -30,31 +30,24 @@
 </header>
 <dialog id="navigation" aria-label="Navigation">
   <div class="menu-head">
-    <a class="micro" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg> Index</a>
+    <a class="micro" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg> Sardor</a>
     <a href="/?intro" class="replay">Play intro</a>
     <button id="close">Close ×</button>
   </div>
   <nav aria-label="Main">
     <div class="menu-primary">
+      <a href="#home">Index</a>
       <a href="/projects">Projects</a>
       <a href="#light">Photography</a>
       <a href="#about">About</a>
+      <a href="/lab">The Lab</a>
+      <a href="/shelf">The Shelf</a>
       <a href="#contact">Contact</a>
-    </div>
-    <div class="menu-explore" role="group" aria-labelledby="explore-title">
-      <h2 class="micro" id="explore-title">Explore</h2>
-      <a href="/lab">The Lab</a><a href="/art">Art</a>
-      <a href="/shelf">The Shelf</a><a href="/os">SardorOS</a>
-      <a href="/now">Now</a><a href="/journal">Journal</a>
-      <a href="/guestbook">Guestbook</a><a href="/uses">Uses</a>
-      <a href="/credentials">Credentials</a><a href="/archive">Archive</a>
     </div>
   </nav>
   <div class="menu-tools">
     <button data-lite class="lite-toggle" aria-pressed="false">Lite mode</button>
-    <button type="button" data-cursor aria-label="Custom cursor" aria-pressed="false" title="Custom cursor for mouse or trackpad">
-      <span><span class="cursor-prefix">Custom </span>cursor</span><i aria-hidden="true"></i>
-    </button>
+    <button type="button" data-cursor aria-label="Custom cursor" aria-pressed="false"><span><span class="cursor-prefix">Custom </span>cursor</span><i aria-hidden="true"></i></button>
     <button data-search aria-label="Search site">Search site ⌘ K</button>
   </div>
 </dialog>
@@ -63,12 +56,12 @@
 <div class="landscape">
 <div class="plate"><img width="1672" height="941" src="/ridge.webp" alt="A beam of orange light cuts through a volcanic ridge" fetchpriority="high"><div class="glow"></div></div>
 <div class="plate"><img width="1672" height="941" fetchpriority="low" data-src="/solar.webp" alt="A vermilion sun behind black dunes"></div>
-<div class="plate"><img width="1672" height="941" fetchpriority="low" data-src="/mass.webp" alt="A concrete cube suspended above a glowing cliff"></div>
+<div class="plate"><img width="1672" height="941" fetchpriority="low" data-src="/lens/still-water.webp" alt="Sunlight breaking through clouds over the lake at Renessans oromgohi"></div>
 </div>
 <div class="intro">
 <h1><span>Between</span><span>Code &amp; Light</span></h1>
-<p>Software engineer &amp; photographer<br>based in Tashkent, Uzbekistan.</p>
-<div class="hero-links"><a href="/projects">View projects</a></div>
+<p><strong>Sardor Sunatullayev</strong><br>Software engineer &amp; photographer in Tashkent.</p>
+<div class="hero-links"><a href="/projects">View projects</a><a href="/photography">View photography</a></div>
 </div>
 <div class="rail micro">
 <a href="#light"><span class="circle"><svg class="down"><use href="#arrow"/></svg></span>Scroll to explore</a>
@@ -78,7 +71,7 @@
 </section>
 <section id="light" class="chapter" aria-labelledby="lens-heading">
   <div id="work" class="lens-track">
-    <div class="viewfinder" role="region" aria-roledescription="carousel" aria-label="Through My Lens — Director’s Cut" tabindex="0">
+    <div class="viewfinder" role="region" aria-roledescription="carousel" aria-label="Photography" tabindex="0">
       <div class="negative"><canvas aria-hidden="true" hidden></canvas></div>
       <div class="curtain" aria-hidden="true"></div>
       <div class="camera-ui">
@@ -162,7 +155,9 @@
 <div class="split">
   <p>I’m Sardor, a software engineer and photographer from Tashkent, Uzbekistan.</p>
   <p class="bio-note">I built AstroSpectrum because I wanted to know what happened outside the frame. Where was the photographer standing? How long did they wait for the light?</p>
-  <p class="bio-note">Away from the camera, I spend an unreasonable amount of time thinking about movies.</p>
+  <p class="bio-note">I keep <a href="/shelf#watching">what I’m watching</a> on the Shelf.</p>
+  <div class="today"><strong>Currently</strong><span>I’m interning at Unicon Soft, working on my English and building AstroSpectrum.</span></div>
+  <div class="field-links"><a href="/photography/rooms">Photography rooms ↗</a><a href="/uses">My setup ↗</a><button id="commits">GitHub activity</button><a href="/Sardor-Sunatullayev.vcf" download>Save contact ↓</a><a href="/credentials">Credentials ↗</a></div>
   <div class="experience">
     <h3 class="micro">Experience</h3>
     <div class="row">Unicon Soft <small>Intern · Present</small></div>
@@ -170,12 +165,8 @@
     <a class="row project-link" href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum <small>Creator ↗</small></a>
     <p>I built the photo submission backend and integrated Sightengine for automated image moderation.</p>
   </div>
-  <div class="selected">
-
-    <div>
-      <a href="/projects">Selected projects</a>
-      <a class="resume" href="/Sardor-Sunatullayev.pdf" download>Download résumé <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
-    </div>
+  <div class="resume-row">
+    <a class="resume" href="/Sardor-Sunatullayev.pdf" download>Download résumé <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
 </div>
 </div>
@@ -207,9 +198,7 @@
       <button aria-pressed="false"><span class="micro">04</span>SardorOS<small>Desktop, music and games</small></button>
       <a href="/os" aria-label="Open SardorOS"><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
-  </div>
-  </div>
-</section>
+  </div></div></section>
 </main>
 <footer class="chapter" id="contact">
 <div class="night-view">
@@ -232,7 +221,7 @@
   </div>
   <a href="https://www.linkedin.com/in/astrospectrum/" target="_blank" rel="noopener"><span class="micro">LinkedIn</span>Sardor Sunatullayev</a>
 </div>
-<div class="extras"><a href="/contact">Contact card ↓</a><a href="/guestbook">Guestbook</a><a href="/journal">Journal</a><a href="/uses">Uses</a><a href="/archive">Archive</a><button data-search>Search site</button></div>
+<div class="extras"><a href="/guestbook">Guestbook</a><a href="/uses">Uses</a><a href="/credentials">Credentials</a><a href="/credits">Credits</a></div>
 <div class="night-end"><span>© 2026 Sardor Sunatullayev</span><a class="micro top" href="#home">Back to top ↑</a></div>
 </div>
 </footer>

@@ -47,6 +47,22 @@ try {
         await p.fill("#prompt", c);
         await p.keyboard.press("Enter");
       };
+      await run("/help");
+      assert.match(await p.innerText(".scrollback"), /secrets/);
+      await run("/secrets");
+      assert.equal(await p.locator(".archive .record").count(), 20);
+      await run("/reveal");
+      const guide = await p.locator(".scrollback > :last-child").textContent();
+      for (const key of [
+        "cinema",
+        "midnight",
+        "goldenhour",
+        "35mm",
+        "gravity",
+        "orbit",
+        "B",
+      ])
+        assert.ok(guide.includes(key + " "), key);
       await run("whoami");
       assert.match(await p.innerText(".scrollback"), /Tashkent/);
       await p.keyboard.press("ArrowUp");
