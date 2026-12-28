@@ -154,11 +154,21 @@ export default defineConfig({
     wallPreviews(),
     {
       name: "first-screen-styles",
-      apply: "build",
       transformIndexHtml: {
         order: "post",
-        handler(html, { path, bundle }) {
-          if (!bundle || !["/index.html", "/shelf/index.html"].includes(path)) return;
+        async handler(html, { path, bundle }) {
+          if (!["/index.html", "/shelf/index.html"].includes(path)) return;
+          if (path === "/index.html") {
+            // Pre-blur once at build time instead of filtering a full viewport
+            // on every frame. Both layers use the same crop as the original.
+            const dawn = await sharp("public/ridge.avif")
+              .resize(144)
+              .blur(1.2)
+              .webp({ quality: 86 })
+              .toBuffer();
+            html = html.replace("</head>", `<style>:root{--ridge-dawn:url("data:image/webp;base64,${dawn.toString("base64")}")}</style></head>`);
+          }
+          if (!bundle) return html;
           // Preserve Vite's cascade order and absolute, hashed font URLs.
           return html.replace(
             /<link rel="stylesheet" crossorigin href="\/([^"]+\.css)">/g,

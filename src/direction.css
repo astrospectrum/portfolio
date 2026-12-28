@@ -1,7 +1,7 @@
-/* Only the mountain is needed behind the opaque intro. Release containment
+/* The opening already paints the ridge. Release containment
    at the start of the exit, before the curtain opens or the gallery measures. */
 #opening[open]:not(.leaving) ~ header,
-#opening[open]:not(.leaving) ~ main #home :is(.intro, .rail),
+#opening[open]:not(.leaving) ~ main #home :is(.intro, .rail, .landscape),
 #opening[open]:not(.leaving) ~ main > .chapter,
 #opening[open]:not(.leaving) ~ footer {
   content-visibility: hidden;
@@ -231,9 +231,11 @@ body.ridge-type #home h1 {
     content: "";
     position: absolute;
     inset: 0;
-    background: black;
+    background:
+      linear-gradient(#09080800, #090808aa),
+      var(--ridge-dawn, var(--ridge-image)) 80% center/cover;
     z-index: 1;
-    animation: fade-veil 2.35s both;
+    animation: fade-veil 2.65s both;
     pointer-events: none;
   }
   #opening.mountain-opening .sky:after {
@@ -246,25 +248,13 @@ body.ridge-type #home h1 {
   }
 }
 @keyframes fade-veil {
-  0%,
-  16% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+  0% { opacity: 1; }
+  36% { opacity: 0.68; }
+  90%, 100% { opacity: 0; }
 }
 @keyframes fog-reveal {
-  0%,
-  12% {
-    opacity: 0;
-    filter: blur(14px);
-  }
-  90%,
-  100% {
-    opacity: 1;
-    filter: none;
-  }
+  0%, 12% { opacity: 0; }
+  90%, 100% { opacity: 1; }
 }
 @keyframes first-light {
   0% {
@@ -354,9 +344,8 @@ body.ridge-type #home h1 {
   z-index: 3;
 }
 #opening.mountain-opening .film-header {
-  color: #fff;
+  color: #1a1614;
   mix-blend-mode: normal;
-  text-shadow: 0 1px 8px #000a;
 }
 
 @media (max-height: 660px) and (orientation: portrait) {

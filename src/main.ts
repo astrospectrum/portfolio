@@ -20,17 +20,22 @@ document.addEventListener(
   },
   true,
 );
-const clock = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Tashkent",
-  timeStyle: "medium",
-});
-const clocks = document.querySelectorAll("time");
-function tick() {
-  const time = clock.format(new Date());
-  clocks.forEach((el) => (el.textContent = time));
+// Avoid loading locale data and ticking the hidden clocks during the intro.
+function startClock() {
+  opening.removeEventListener("submit", startClock);
+  opening.removeEventListener("close", startClock);
+  const clock = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Tashkent",
+    timeStyle: "medium",
+  });
+  const clocks = document.querySelectorAll("time");
+  function tick() {
+    const time = clock.format(new Date());
+    clocks.forEach((el) => (el.textContent = time));
+  }
+  tick();
+  setInterval(tick, 1000);
 }
-tick();
-setInterval(tick, 1000);
 
 const menu = $<HTMLDialogElement>("#navigation");
 const menuButton = $("#menu");
@@ -188,7 +193,9 @@ menu.onclick = (event) => {
     dismissMenu();
 };
 
-direction(menu, reduced);
+// Give the sound controls a frame before building the menu previews and sky.
+if (opening.open) requestAnimationFrame(() => direction(menu, reduced));
+else direction(menu, reduced);
 const plates = Array.from(document.querySelectorAll<HTMLElement>(".plate"));
 const home = $("#home");
 const ticks = Array.from({ length: 31 }, () =>
@@ -418,6 +425,10 @@ sound.onclick = async () => {
   } else await audio.suspend();
 };
 setupOpening(sound, reduced);
+if (opening.open) {
+  opening.addEventListener("submit", startClock);
+  opening.addEventListener("close", startClock);
+} else startClock();
 function bindCopy(button: string, scheme: string, confirmation: string) {
   const trigger = $(button);
   const label = trigger.querySelector("span")!;
