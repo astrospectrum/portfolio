@@ -85,7 +85,7 @@ function updateNavigation() {
   const hash = "#" + id;
   sectionName.textContent =
     shortcuts.find((a) => a.hash === hash)?.textContent ??
-    (id === "explore" ? "Explore" : "Index");
+    (id === "explore" ? "Explore" : "Home");
   for (const a of links) {
     if (a.hash === hash) a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
@@ -464,7 +464,7 @@ function bindCopy(button: string, scheme: string, confirmation: string) {
 bindCopy("#copy-phone", "tel:", "Number copied ✓");
 bindCopy("#copy-email", "mailto:", "Email copied ✓");
 const images = plates.map((p) => p.querySelector("img")!);
-day(change, chime);
+day(change);
 const remembered = window === top ? Number(stored("landscape")) : 0;
 if (remembered === 1 || remembered === 2) change(remembered);
 function startCinema() {

@@ -15,21 +15,12 @@ export function save(key: string, value: string) {
     localStorage.setItem("day-" + key, value);
   } catch {}
 }
-export function day(
-  change: (direction: number) => void,
-  chime: (i: number) => void,
-) {
+export function day(change: (direction: number) => void) {
   const body = document.body,
     home = document.querySelector<HTMLElement>("#home")!;
   atmosphere(home);
-  const control = document.createElement("label");
-  control.className = "light-dial";
-  control.innerHTML =
-    '<span aria-hidden="true">◐</span><select aria-label="Landscape lighting"><option value="auto">Tashkent</option><option value="dawn">Sunrise</option><option value="day">Daylight</option><option value="gold">Golden hour</option><option value="night">Midnight</option></select>';
-  home.querySelector(".controls")!.prepend(control);
-  const select = control.querySelector("select")!;
-  select.value = stored("lighting") || "auto";
-  function update() {
+  // Hidden lighting shortcuts are temporary. The next clock tick restores local time.
+  function update(preview?: "night" | "gold") {
     const now = new Date(),
       hour = (now.getUTCHours() + 5 + now.getUTCMinutes() / 60) % 24;
     const season = Math.cos(
@@ -46,7 +37,7 @@ export function day(
           : hour > sunset - 1.45
             ? "gold"
             : "day";
-    const choice = select.value === "auto" ? auto : select.value;
+    const choice = preview ?? auto;
     body.dataset.light = choice;
     home.style.setProperty(
       "--sun-cast",
@@ -60,22 +51,7 @@ export function day(
     );
     light.night = +(choice === "night");
     light.warmth = choice === "gold" ? 1 : choice === "dawn" ? 0.54 : 0;
-    control.title = "Change lighting · " + choice;
   }
-  // A pointer selection leaves the native control consuming letter shortcuts.
-  let byPointer = false;
-  select.onpointerdown = () => {
-    byPointer = true;
-  };
-  select.onkeydown = () => {
-    byPointer = false;
-  };
-  select.onchange = () => {
-    if (byPointer) select.blur();
-    save("lighting", select.value);
-    update();
-    chime(1);
-  };
   update();
   setInterval(update, 60000);
   let start: PointerEvent | undefined,
@@ -176,7 +152,6 @@ export function day(
     if (key === "reset") {
       if (cinema) exit();
       body.classList.remove("analog");
-      select.value = stored("lighting") || "auto";
       update();
       confirm("Landscape restored");
       return;
@@ -188,8 +163,7 @@ export function day(
       case "midnight":
       case "goldenhour":
         confirm(key === "midnight" ? "Midnight" : "Golden hour");
-        select.value = key === "midnight" ? "night" : "gold";
-        update();
+        update(key === "midnight" ? "night" : "gold");
         home.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
         break;
       case "cinema":

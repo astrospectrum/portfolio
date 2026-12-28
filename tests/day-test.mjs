@@ -19,11 +19,17 @@ try {
     await p.route("**/api/content?kind=now", (r) =>
       r.fulfill({ json: [{ value: { work: "Learning English." } }] }),
     );
-    await p.route("https://api.github.com/**", (r) =>
-      r.fulfill({ json: [{ created_at: new Date().toISOString() }] }),
+    await p.addInitScript(() => {
+      localStorage.setItem("day-lighting", "day");
+      localStorage.setItem("sky-choice", "Clear");
+    });
+    await p.clock.setFixedTime(new Date("2026-06-01T19:00:00Z"));
+    await p.route("https://api.open-meteo.com/**", (route) =>
+      route.fulfill({json: {current: {weather_code: 71, wind_speed_10m: 10, cloud_cover: 85}}}),
     );
     await p.goto(base + "/#home");
-    await p.selectOption(".light-dial select", "night");
+    assert.equal(await p.locator("#home .controls select").count(), 0);
+    await p.waitForSelector("#home[data-weather=Snow]");
     await p.waitForSelector("body[data-light=night]");
     await p.mouse.move(width * 0.73, 440);
     await p.mouse.down();
@@ -50,12 +56,13 @@ try {
     await p.keyboard.press("Escape");
     await visit("#about");
     await p.waitForSelector('#about a[href="/uses"]');
-    await p.click("#commits");
-    await p.waitForSelector(".activity button");
-    await p.keyboard.press("Escape");
+    await p.waitForSelector(".today span:text-is('Learning English.')");
+    assert.equal(await p.locator("#commits, .activity, .weather-credit").count(), 0);
+    assert.equal(await p.locator('a[href="https://github.com/astrospectrum"]').count(), 1);
+    assert(await p.isVisible('#contact a[href="https://github.com/astrospectrum"]'));
     await visit("#contact");
     assert.equal(await p.locator(".observatory, .guest-sky, .sky-tools").count(), 0);
-    assert.equal(await p.getAttribute(".guest-note", "href"), "/guestbook");
+    assert.equal(await p.getAttribute('#contact a[href="/guestbook"]', "href"), "/guestbook");
     assert(await p.isVisible("#starlight"));
     assert.equal(
       await p.evaluate(() => document.documentElement.scrollWidth),

@@ -2,20 +2,6 @@ import { reduced } from "./preferences";
 import { cover } from "./library";
 import "./explore.css";
 
-export const awards = [
-  "Overview",
-  "Projectionist",
-  "Double vision",
-  "Perfect guess",
-  "After hours",
-  "Collector",
-];
-export const seals = new Set<string>();
-try {
-  for (const name of JSON.parse(localStorage.getItem("shelf-seals") || "[]"))
-    if (awards.includes(name)) seals.add(name);
-} catch {}
-
 // A single small WebGL surface follows the leading poster during fast motion.
 function liquid() {
   const output = document.createElement("canvas");
@@ -105,25 +91,13 @@ export function optics(list: HTMLOListElement) {
     clearTimeout(timer);
     timer = window.setTimeout(() => (toast.textContent = ""), 2200);
   }
-  function earn(name: string) {
-    if (seals.has(name)) return;
-    seals.add(name);
-    try {
-      localStorage.setItem("shelf-seals", JSON.stringify([...seals]));
-    } catch {}
-    notify("✦  " + name + "  ·  " + seals.size + " / " + awards.length);
-  }
   function noir() {
     body.classList.toggle("noir");
-    if (body.classList.contains("noir")) earn("After hours");
   }
   async function fullscreen() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else {
-        await document.documentElement.requestFullscreen();
-        earn("Projectionist");
-      }
+      else await document.documentElement.requestFullscreen();
     } catch {
       notify("Fullscreen unavailable in this browser");
     }
@@ -379,7 +353,6 @@ export function optics(list: HTMLOListElement) {
   function pair(a: string, b: string) {
     if (!a || !b || a === b) return;
     reset();
-    earn("Double vision");
     list.dispatchEvent(new CustomEvent("pair", { detail: [a, b] }));
   }
   list.addEventListener("pointerup", (e) => {
@@ -502,7 +475,6 @@ export function optics(list: HTMLOListElement) {
   });
   return {
     reset,
-    earn,
     tick,
     notify,
     toggleSound,

@@ -8,7 +8,7 @@ try {
   p.on("pageerror", (e) => errors.push(e.message));
   p.setDefaultTimeout(6500);
   await p.goto(base + "/?intro");
-  await p.waitForSelector(".light-dial", { state: "attached" });
+  await p.waitForSelector("body[data-light]", { state: "attached" });
   await p.keyboard.type("midnight");
   assert.equal(await p.locator("#opening[open]").count(), 0);
   assert.equal(await p.getAttribute("body", "data-light"), "night");

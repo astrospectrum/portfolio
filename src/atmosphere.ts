@@ -1,34 +1,16 @@
 import { reduced } from "./preferences";
 export const sky = { cloud: 0.18, veil: 0, wind: 0.4, wet: 0 };
 type Report = {
-  temperature_2m: number;
   weather_code: number;
   wind_speed_10m: number;
   cloud_cover: number;
 };
 const labels = ["Clear", "Clouds", "Fog", "Rain", "Snow"];
 export function atmosphere(home: HTMLElement) {
-  const control = document.createElement("label");
-  control.className = "light-dial weather-dial";
-  control.innerHTML =
-    '<span aria-hidden="true">☁</span><select aria-label="Tashkent weather"><option value="auto">Local sky</option>' +
-    labels.map((v) => "<option>" + v + "</option>").join("") +
-    "</select>";
-  const select = control.querySelector("select")!;
-  home.querySelector(".controls")!.prepend(control);
-  const credit = document.createElement("a");
-  credit.href = "https://open-meteo.com/";
-  credit.textContent = "Weather by Open-Meteo ↗";
-  credit.target = "_blank";
-  credit.rel = "noopener";
-  credit.className="weather-credit";
-  document.querySelector(".field-links")?.append(credit);
   let weather: Report | undefined,
     stamp = 0,
     mode = 0;
   try {
-    const saved = localStorage.getItem("sky-choice");
-    if (saved && labels.includes(saved)) select.value = saved;
     const cached = JSON.parse(localStorage.getItem("tashkent-sky") || "null");
     if (cached && Date.now() - cached.stamp < 1800000) {
       weather = cached.weather;
@@ -36,74 +18,31 @@ export function atmosphere(home: HTMLElement) {
     }
   } catch {}
   function apply() {
-    const live = select.value === "auto",
-      w = live ? weather : undefined,
-      code = w?.weather_code ?? 0;
-    mode = live
-      ? [71, 73, 75, 77, 85, 86].includes(code)
-        ? 4
-        : code >= 51
-          ? 3
-          : code >= 45
-            ? 2
-            : code >= 2
-              ? 1
-              : 0
-      : labels.indexOf(select.value);
-    sky.cloud = w ? w.cloud_cover / 100 : mode ? 0.85 : 0.15;
+    const w = weather;
+    const code = w?.weather_code ?? 0;
+    if ([71, 73, 75, 77, 85, 86].includes(code)) mode = 4;
+    else if (code >= 51) mode = 3;
+    else if (code >= 45) mode = 2;
+    else if (code >= 2) mode = 1;
+    else mode = 0;
+    sky.cloud = w ? w.cloud_cover / 100 : 0.15;
     sky.wind = w ? Math.min(1, w.wind_speed_10m / 35) : 0.45;
     sky.veil = [0, 0.07, 0.46, 0.2, 0.21][mode];
     sky.wet = mode >= 3 ? 1 : 0;
-    control.querySelector("span")!.textContent = ["☼", "☁", "≋", "☂", "❄"][
-      mode
-    ];
-    select.options[0].text = weather
-      ? Math.round(weather.temperature_2m) + "°C"
-      : "Local sky";
-    control.title = live
-      ? weather
-        ? "Tashkent · " + labels[mode] + " · Open-Meteo"
-        : "Tashkent · offline sky"
-      : "Preview · " + labels[mode];
-    select.ariaLabel = "Tashkent weather · " + control.title;
     home.dataset.weather = labels[mode];
   }
-  let pointed = false;
-  select.onpointerdown = () => (pointed = true);
-  select.onkeydown = () => (pointed = false);
-  select.onchange = () => {
-    if (pointed) select.blur();
-    apply();
-    try {
-      localStorage.setItem("sky-choice", select.value);
-    } catch {}
-    if (select.value === "auto") void refresh();
-  };
   let busy = false;
   async function refresh() {
-    if (
-      busy ||
-      select.value !== "auto" ||
-      document.hidden ||
-      Date.now() - stamp < 900000
-    )
-      return;
+    if (busy || document.hidden || Date.now() - stamp < 900000) return;
     busy = true;
     try {
       const res = await fetch(
-        "https://api.open-meteo.com/v1/forecast?latitude=41.311&longitude=69.279&current=temperature_2m,weather_code,wind_speed_10m,cloud_cover",
+        "https://api.open-meteo.com/v1/forecast?latitude=41.311&longitude=69.279&current=weather_code,wind_speed_10m,cloud_cover",
         { signal: AbortSignal.timeout(5500) },
       );
       if (!res.ok) throw Error();
       const w = (await res.json()).current;
-      if (
-        ![
-          w.temperature_2m,
-          w.weather_code,
-          w.wind_speed_10m,
-          w.cloud_cover,
-        ].every(Number.isFinite)
-      )
+      if (![w.weather_code, w.wind_speed_10m, w.cloud_cover].every(Number.isFinite))
         throw Error();
       weather = w;
       stamp = Date.now();

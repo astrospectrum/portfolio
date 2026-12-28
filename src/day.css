@@ -1,14 +1,3 @@
-.guest-note {
-  position: absolute;
-  left: var(--edge);
-  bottom: 6%;
-  font-size: 14px;
-  color: #fff;
-  text-shadow: 0 1px 6px #000;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
 .home-panel {
   position: fixed;
   inset: 0;
@@ -90,39 +79,6 @@
     min-height: max(490px, 64svh);
     padding-top: 145px;
   }
-  .guest-note {
-    bottom: 5%;
-    font-size: 13px;
-  }
-}
-@media (max-width: 380px) {
-  .guest-note {
-    font-size: 12px;
-  }
-}
-.light-dial {
-  display: flex;
-  align-items: center;
-  position: relative;
-  height: 44px;
-  margin-right: 10px;
-  font-size: 20px;
-  color: #fff;
-}
-.light-dial select {
-  appearance: none;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font:
-    14px Inter,
-    sans-serif;
-  padding: 10px 4px;
-}
-.light-dial option {
-  color: #151515;
-  background: white;
 }
 #home .landscape {
   translate: var(--pull, 0) 0;
@@ -218,22 +174,6 @@ body.quiet-screen {
     #ff8b4d88 29%,
     transparent 75%
   );
-}
-@media (max-width: 760px) {
-  .light-dial {
-    margin-right: 2px;
-    min-width: 32px;
-    justify-content: center;
-  }
-  .light-dial select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-  }
-  .light-dial:focus-within {
-    outline: 1px solid white;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.lite)
@@ -532,25 +472,6 @@ body.quiet-screen {
     radial-gradient(circle at 74% 40%, #444 12%, transparent 13%), #181817;
   aspect-ratio: 1.75;
 }
-.activity {
-  height: 150px;
-  display: flex;
-  align-items: end;
-  gap: 3px;
-  margin-block: 24px;
-}
-.activity button {
-  flex: 1;
-  height: 100%;
-  background: linear-gradient(
-    to top,
-    #ee9165 var(--amount),
-    #fff1 var(--amount)
-  );
-}
-.activity button:hover {
-  filter: brightness(1.5);
-}
 .home-panel {
   height: auto;
 }
@@ -576,14 +497,12 @@ body.quiet-screen {
 
 .airborne{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mask-image:linear-gradient(black 55%,transparent)}
 #home .controls button,#home .hero-links a{box-shadow:var(--sun-cast) 7px 19px #20100023}
-.weather-dial select{width:8ch}
 #home[data-weather="Fog"] .plate{filter:contrast(.67)}
 #home[data-weather="Snow"] .plate{filter:saturate(.5) brightness(1.1)}
 #home[data-weather="Rain"] .plate{filter:saturate(.64) brightness(.79)}
 @media (pointer:fine) and (prefers-reduced-motion:no-preference){
  #home h1[style*="--beam"]{background:radial-gradient(115px circle at var(--beam),#ff9154, currentColor 94%);background-clip:text;-webkit-text-fill-color:transparent}
 }
-@media(max-width:960px){.weather-dial{min-width:32px;justify-content:center;margin:0}.weather-dial select{position:absolute;inset:0;opacity:0;width:100%}.weather-dial:focus-within{outline:1px solid}}
 @media(max-width:460px){#home .controls{gap:4px}#home .rail .frames{gap:6px}#home .rail .circle{width:40px}#home .rail{gap:4px}}
 
 

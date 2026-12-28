@@ -103,7 +103,6 @@ export const collection: Record<string, Entry[]> = {
 
     ["I Want to Eat Your Pancreas", 1],
     ["A Silent Voice", 9],
-    ["The Quintessential Quintuplets", 1],
     ["The Tunnel to Summer", 2],
     ["Weathering with You", 9],
     ["Suzume", 9.6],
@@ -112,8 +111,7 @@ export const collection: Record<string, Entry[]> = {
     ["The Garden of Words", 1],
     ["Your Name", 9.7],
     ["5 Centimeters per Second", 5],
-    ["Yosuga no Sora", 0],
-    ["The Fragrant Flower Blooms with Dignity", 1.5],
+    ["The Fragrant Flower Blooms with Dignity", 0.5],
     ["Wolf Children", 9.3],
     ["Grave of the Fireflies", 9],
     ["Spirited Away", 9],

@@ -389,7 +389,6 @@ export function posterWall(
       const panY = (wholeY - y) * pitch * zoom;
       list.style.transform = `translate3d(${panX}px,${panY}px,0) scale(${zoom / basis})`;
     }
-    if (target === minimum && zoom === minimum) fx.earn("Overview");
     let nearest = Infinity,
       focus = 0;
     // Each band wraps at its own length so an incomplete last row leaves no gap.

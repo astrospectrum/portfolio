@@ -8,7 +8,6 @@ export function extras(
   show: (t: Title) => void,
   genres: (t: Title) => string[],
   relations: (a: Title, b: Title) => string[],
-  compare: () => void,
 ) {
   function button(parent: Element, text: string, run: () => void) {
     const b = document.createElement("button");
@@ -99,7 +98,7 @@ export function extras(
         "For you",
         "Rate a few titles first. Recommendations use genres and themes shared with your favorites.",
       );
-      button(controls(), "Compare taste", compare);
+      posters(all, show);
       return;
     }
     const scores = all
@@ -255,37 +254,5 @@ export function extras(
       );
     row.querySelector("button")!.click();
   }
-  function compatibility(text: string) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = 900;
-    const c = canvas.getContext("2d")!;
-    const gradient = c.createLinearGradient(0, 0, 1100, 950);
-    gradient.addColorStop(0, "#241416");
-    gradient.addColorStop(1, "#080917");
-    c.fillStyle = gradient;
-    c.fillRect(0, 0, 1200, 900);
-    c.strokeStyle = "#ffaf6b66";
-    for (let i = 0; i < 22; i++) {
-      c.beginPath();
-      c.ellipse(960, 280, 160 + i * 16, 85 + i * 8, -0.56, 0, Math.PI * 2);
-      c.stroke();
-    }
-    c.fillStyle = "#ffab71";
-    c.font = "28px monospace";
-    c.fillText("ASTROSPECTRUM   /   THE SHELF", 66, 91);
-    c.fillStyle = "#fff3df";
-    c.font = "bold 202px sans-serif";
-    c.fillText(text.split(" ")[0], 60, 503);
-    c.font = "44px sans-serif";
-    c.fillText("Taste compatibility with Sardor", 68, 601);
-    c.font = "28px monospace";
-    c.fillText(
-      text.split("·")[1]?.trim() + "    /    astrospectrum.art/shelf",
-      68,
-      807,
-    );
-    save(canvas, "taste-match");
-  }
-  return { picks, collections, nine, environments, recap, compatibility };
+  return { picks, collections, nine, environments, recap };
 }

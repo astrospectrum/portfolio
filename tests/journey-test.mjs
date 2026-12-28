@@ -45,7 +45,7 @@ try {
     await p.route("**/api/content?kind=*", (r) => r.fulfill({ json: [] }));
     await go("/");
     await p.waitForSelector("#home[data-weather=Rain]");
-    await p.selectOption(".weather-dial select", "Snow");
+    assert.equal(await p.locator("#home .controls select").count(), 0);
     await shot("sky");
     await go("/updates");
     await p.click("[data-passport]");
@@ -91,16 +91,14 @@ try {
         .locator(".discovery")
         .getByRole("button", { name: label, exact: true })
         .click();
-    await button("The Vault");
+    await button("Cinematic recap");
     await p.waitForSelector(".vault-stage img");
-    await button("Next →");
     await button("← Discover");
     await button("Rating universe");
     await p.waitForSelector(".rating-universe button");
     await button("← Discover");
-    await button("Compare taste");
-    for (let i = 0; i < 3; i++) await button("9");
-    await p.getByText(/% match/).waitFor();
+    await button("For you");
+    await p.waitForSelector(".discovery-card");
     assert.deepEqual(errors, []);
     console.log("Journey passed", width);
     await p.close();

@@ -88,6 +88,8 @@ try {
       d.getByRole("button", { name: text, exact: true }).click();
     const back = () => choose("← Discover");
     await p.click(".discover-trigger");
+    assert.doesNotMatch(await d.innerText(), /Roulette|Guess my rating|Blind pick|Keepsakes|Compare taste|The Vault/i);
+    assert.equal(await p.evaluate(() => localStorage.getItem("shelf-seals")), null);
     for (const section of [
       "Constellation ↗",
       "Double feature",
@@ -97,15 +99,13 @@ try {
       "Taste DNA",
       "Unpopular opinions",
       "Pick a mood",
-      "Guess my rating",
-      "Blind pick",
+      "For you",
+      "Collections",
       "How to explore",
     ]) {
       await choose(section);
       if (section === "Hall of Fame")
         assert.match(await d.innerText(), /Death Note/);
-      if (section === "Blind pick") await choose("Reveal poster");
-      if (section === "Guess my rating") await choose("Check score");
       if (section === "Constellation ↗" && (await d.locator(".star").count()))
         await d.locator(".star").first().click();
       assert.ok(
@@ -114,9 +114,6 @@ try {
       );
       await back();
     }
-    await choose("Roulette");
-    await d.locator(".winner h3").waitFor();
-    await back();
     await choose("Compare");
     await choose("Compare on the wall");
     if (mobile) {

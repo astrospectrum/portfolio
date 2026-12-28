@@ -13,6 +13,13 @@ try {
   page.on("pageerror", (e) => errors.push(e));
   await page.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/#home");
   await page.evaluate(() => document.fonts.ready);
+  const targets = (selector) => page.locator(selector).evaluateAll(
+    (links) => links.map((link) => link.getAttribute("href")),
+  );
+  assert.deepEqual(await targets(".menu-primary a"), ["#home", "/projects", "#light", "#about", "#contact"]);
+  assert.deepEqual(await targets(".menu-explore a"), ["/art", "/lab", "/shelf", "/os"]);
+  assert.deepEqual(await targets("#contact .extras a"), ["#about", "/guestbook", "/uses", "/credentials", "/credits"]);
+
   async function expectWidthTransition() {
     await page.waitForFunction(() => document.querySelector("header").dataset.resized === "yes");
     await page.locator("header").evaluate((node) => delete node.dataset.resized);

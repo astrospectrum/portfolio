@@ -1,7 +1,6 @@
 import { extras } from "./shelf-extras";
 import { cover, library, type Title } from "./library";
-import { record, rateTitle } from "./tracker";
-import { awards, seals } from "./optics";
+import { record } from "./tracker";
 import { reduced } from "./preferences";
 import type { posterWall } from "./wall";
 import type { posters } from "./posters";
@@ -435,92 +434,6 @@ export function discoveries(
       card(grid, t, "You " + mine(t) + " · Sardor " + t.rating),
     );
   }
-  function roulette() {
-    start("Roulette", visible.length + " titles in this selection");
-    const winner = random(visible),
-      stage = el("div", page, "", "reel"),
-      strip = el("div", stage);
-    for (let i = 0; i < 23; i++)
-      image(strip, i === 20 ? winner : random(visible));
-    const result = el("div", page, "", "winner");
-    function reveal() {
-      if (!dialog.open || !result.isConnected) return;
-      fx.tick();
-      el("h3", result, winner.title);
-      button(result, "Open title", () => show(winner), "primary");
-      button(result, "Spin again", roulette);
-    }
-    const end = "translateX(-" + (20.5 * 100) / 23 + "%)";
-    strip.style.transform = end;
-    if (reduced) {
-      reveal();
-      return;
-    }
-    const spin = strip.animate(
-      [{ transform: "translateX(-2.174%)" }, { transform: end }],
-      { duration: 3100, easing: "cubic-bezier(.24,.04,.12,1)" },
-    );
-    spin.onfinish = reveal;
-  }
-  function blind() {
-    const pool = visible.filter((t) => detail(t)?.description);
-    start("Blind pick");
-    if (!pool.length) {
-      el("p", page, "No synopses in this selection.");
-      return;
-    }
-    const t = random(pool);
-    el("blockquote", page, detail(t).description.replaceAll(t.title, "…"));
-    button(
-      page,
-      "Reveal poster",
-      () => {
-        start("Blind pick");
-        card(page, t);
-        button(page, "Another clue", blind);
-      },
-      "primary",
-    );
-    button(page, "Skip", blind);
-  }
-  function guess() {
-    const pool = visible.filter((t) => t.rating != null);
-    start("Guess my rating");
-    if (!pool.length) {
-      el("p", page, "No rated titles in this selection.");
-      return;
-    }
-    const t = random(pool);
-    const stage = el("div", page, "", "hall-stage");
-    image(stage, t);
-    const col = el("div", stage);
-    el("h3", col, t.title);
-    const slider = el("input", col);
-    slider.type = "range";
-    slider.min = "0";
-    slider.max = "10";
-    slider.step = "0.1";
-    slider.value = "8";
-    slider.ariaLabel = "Guess rating";
-    const label = el("p", col, "8 / 10");
-    slider.oninput = () => (label.textContent = slider.value + " / 10");
-    const reveal = button(
-      col,
-      "Check score",
-      () => {
-        const gap = Math.abs(Number(slider.value) - t.rating!);
-        if (!gap) fx.earn("Perfect guess");
-        slider.disabled = true;
-        label.textContent =
-          (gap ? gap.toFixed(1) + " away" : "Exactly right") +
-          " · Sardor " +
-          score(t);
-        reveal.textContent = "Next title";
-        reveal.onclick = guess;
-      },
-      "primary",
-    );
-  }
   function mood() {
     start("Pick a mood", "Suggestions from your current selection");
     const controls = el("div", page, "", "mood-controls"),
@@ -544,91 +457,11 @@ export function discoveries(
     controls.querySelector("button")?.click();
   }
 
-  function vault(i = 0) {
-    const ten = all.filter((t) => t.rating === 10);
-    start("The Vault", "10 / 10   ·   " + ten.length + " masterpieces");
-    if (!ten.length) return;
-    const index = (i + ten.length) % ten.length;
-    const item = ten[index];
-    const stage = el("div", page, "", "vault-stage");
-    stage.style.backgroundImage =
-      "linear-gradient(90deg,#090808f5,#090808ae),url(" +
-      JSON.stringify(cover(item.title)) +
-      ")";
-    const art = button(stage, "", () => show(item));
-    image(art, item);
-    const info = el("div", stage);
-    el("small", info, index + 1 + " / " + ten.length);
-    el("h3", info, item.title);
-    el("p", info, genres(item).join(" · "));
-    button(info, "← Previous", () => vault(index - 1));
-    button(info, "Next →", () => vault(index + 1));
-  }
-  const extra = extras(page, all, start, show, genres, relations, matchTaste);
+  const extra = extras(page, all, start, show, genres, relations);
   try {
     document.body.dataset.room =
       localStorage.getItem("shelf-room") || "Original";
   } catch {}
-  function matchTaste() {
-    const rated = all.filter((t) => typeof t.rating === "number");
-    start(
-      "Compare taste",
-      "Rate titles you know from 1 to 10. Your ratings stay in My lists on this device.",
-    );
-    const result = el("h3", page);
-    const share = button(
-      page,
-      "Save compatibility card ↓",
-      () => extra.compatibility(result.textContent!),
-      "primary",
-    );
-    const quiz = el("div", page, "", "match-quiz");
-    const update = () => {
-      const both = rated.filter((t) => !!record(t.title).rating);
-      share.hidden = both.length < 3;
-      const difference = both.reduce(
-        (sum, t) => sum + Math.abs(t.rating! - record(t.title).rating!),
-        0,
-      );
-      result.textContent =
-        both.length < 3
-          ? "Rate " + (3 - both.length) + " more to compare"
-          : Math.round(100 * (1 - difference / (9 * both.length))) +
-            "% match · " +
-            both.length +
-            " ratings";
-    };
-    let i = 0;
-    function draw() {
-      quiz.replaceChildren();
-      const item = rated[i];
-      if (!item) return;
-      image(quiz, item);
-      const copy = el("div", quiz);
-      el("small", copy, i + 1 + " / " + rated.length);
-      el("h3", copy, item.title);
-      const options = el("div", copy, "", "scores");
-      for (let j = 1; j <= 10; j++) {
-        const rate = button(options, String(j), () => {
-          rateTitle(item.title, j);
-          update();
-          i = (i + 1) % rated.length;
-          draw();
-        });
-        rate.ariaPressed = String(record(item.title).rating === j);
-      }
-      button(copy, "← Previous", () => {
-        i = (i - 1 + rated.length) % rated.length;
-        draw();
-      });
-      button(copy, "Skip →", () => {
-        i = (i + 1) % rated.length;
-        draw();
-      });
-    }
-    update();
-    draw();
-  }
   function universe() {
     start(
       "Rating universe",
@@ -649,23 +482,6 @@ export function discoveries(
       dot.onfocus = dot.onpointerenter = () => (info.textContent = dot.title);
     });
   }
-  function trophies() {
-    start(
-      "Keepsakes",
-      seals.size + " / " + awards.length + " collected in this browser",
-    );
-    const hints = [
-      "See the entire wall",
-      "Go fullscreen",
-      "Compare on the wall",
-      "Guess a rating exactly",
-      "Try N on the wall",
-      "Save a poster card",
-    ];
-    awards.forEach((a, i) =>
-      el("p", page, (seals.has(a) ? "✦  " : "○  ") + a + "   /   " + hints[i]),
-    );
-  }
   function home() {
     fx.reset();
     start("Discover");
@@ -684,21 +500,9 @@ export function discoveries(
       el("h3", col, name);
       for (const [key, act] of Object.entries(actions)) button(col, key, act);
     }
-    group("Play", {
-      "For you": extra.picks,
-      "Top nine": extra.nine,
-      "Compare taste": matchTaste,
-      Roulette: roulette,
-      "Blind pick": blind,
-      "Pick a mood": mood,
-      Compare: compare,
-      "Guess my rating": guess,
-    });
-    group("Personal", {
+    group("Browse", {
       Collections: extra.collections,
-      "Cinematic recap": extra.recap,
-      "The Vault": () => vault(),
-      "Rating universe": universe,
+      "Pick a mood": mood,
       "Sardor’s Cut": () =>
         gallery(
           "Sardor’s Cut",
@@ -706,7 +510,6 @@ export function discoveries(
             .filter((t) => t.favorite)
             .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
         ),
-      "Hall of Fame": () => hall(),
       "Favorite characters": () =>
         gallery(
           "Favorite characters",
@@ -714,11 +517,21 @@ export function discoveries(
           (t) => t.title,
           (t) => t.character!,
         ),
+    });
+    group("Ratings", {
+      "Hall of Fame": () => hall(),
+      "Rating universe": universe,
+      "Cinematic recap": extra.recap,
       "Year in review": () => {
         dialog.close();
         document.querySelector<HTMLButtonElement>(".picks-jump")!.click();
       },
       "Taste DNA": taste,
+    });
+    group("Your shelf", {
+      "For you": extra.picks,
+      Compare: compare,
+      "Top nine": extra.nine,
       "Unpopular opinions": opinions,
     });
     group("Controls", {
@@ -728,7 +541,6 @@ export function discoveries(
         home();
       },
       "Fullscreen · F": fx.fullscreen,
-      ["Keepsakes · " + seals.size]: trophies,
       "How to explore": () => {
         start("How to explore");
         for (const text of [
@@ -755,7 +567,6 @@ export function discoveries(
           "Constellation ↗",
           "Double feature",
           "Taste DNA",
-          "Blind pick",
           "Pick a mood",
         ].includes(target.textContent || "")
       ) {
@@ -792,7 +603,6 @@ export function discoveries(
       save.disabled = true;
       try {
         await download(t);
-        fx.earn("Collector");
         save.textContent = "Saved ✓";
       } catch {
         save.textContent = "Retry card";
