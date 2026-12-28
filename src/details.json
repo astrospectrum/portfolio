@@ -1259,5 +1259,122 @@
     ],
     "description": "A student who can briefly take control of others joins a council looking for teenagers with unusual abilities.",
     "trailer": "6AgEzww-a0w"
+  },
+  "Monster": {
+    "year": 2004,
+    "genres": [
+      "Mystery",
+      "Drama",
+      "Thriller"
+    ],
+    "description": "A neurosurgeon saves a boy’s life in Düsseldorf. Years later, a series of murders sends him searching for the patient he once treated.",
+    "trailer": "9aS-EgdAq6U"
+  },
+  "Psycho-Pass": {
+    "year": 2012,
+    "genres": [
+      "Sci-Fi",
+      "Crime",
+      "Thriller"
+    ],
+    "description": "Rookie inspector Akane Tsunemori joins a police unit in a Japan where a computer system calculates each citizen’s potential for crime.",
+    "trailer": "YzuJnyebc40"
+  },
+  "Steins;Gate": {
+    "year": 2011,
+    "genres": [
+      "Sci-Fi",
+      "Drama",
+      "Thriller"
+    ],
+    "description": "A group of friends in Akihabara discover that their modified microwave can send messages into the past. Each experiment changes the present.",
+    "trailer": "uMYhjVwp0Fk"
+  },
+  "Death Parade": {
+    "year": 2015,
+    "genres": [
+      "Drama",
+      "Fantasy",
+      "Mystery"
+    ],
+    "description": "Two strangers arrive at a bar with gaps in their memories. A quiet bartender asks them to play a game with unusually high stakes.",
+    "trailer": "8ziUXV6t0ow"
+  },
+  "The Man from Earth": {
+    "year": 2007,
+    "genres": [
+      "Sci-Fi",
+      "Drama"
+    ],
+    "description": "At his farewell gathering, a professor tells his colleagues he has lived for 14,000 years. They spend the evening testing his story.",
+    "trailer": "w01A_70hifM"
+  },
+  "Ex Machina": {
+    "year": 2015,
+    "genres": [
+      "Sci-Fi",
+      "Drama",
+      "Thriller"
+    ],
+    "description": "A programmer visits his employer’s secluded home to interview Ava, a humanoid robot whose intelligence is being put to the test.",
+    "trailer": "sDkEF7Db7Gw"
+  },
+  "Arrival": {
+    "year": 2016,
+    "genres": [
+      "Sci-Fi",
+      "Drama",
+      "Mystery"
+    ],
+    "description": "When spacecraft appear around the globe, a linguist must find a way to communicate with the visitors before tensions between nations escalate.",
+    "trailer": "7W1m5ER3I1Y"
+  },
+  "12 Angry Men": {
+    "year": 1957,
+    "genres": [
+      "Drama",
+      "Crime"
+    ],
+    "description": "A jury gathers to decide a murder case. One juror asks the other eleven to take a closer look at the evidence before they vote.",
+    "trailer": "TEN-2uTi2c0"
+  },
+  "Minority Report": {
+    "year": 2002,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Crime"
+    ],
+    "description": "A police officer who arrests people for predicted murders finds his own name in a report and sets out to uncover what will happen.",
+    "trailer": "3JNsNp2DVSE"
+  },
+  "Black Mirror: White Christmas": {
+    "year": 2014,
+    "genres": [
+      "Sci-Fi",
+      "Drama",
+      "Thriller"
+    ],
+    "description": "Two men sharing a remote outpost trade stories over Christmas dinner. Their accounts of isolation and technology begin to intersect.",
+    "trailer": "iiHKnpiXm-o"
+  },
+  "Black Mirror: White Bear": {
+    "year": 2013,
+    "genres": [
+      "Sci-Fi",
+      "Thriller",
+      "Mystery"
+    ],
+    "description": "A woman wakes up with no memory of her life. As she searches for help, strangers silently record her on their phones.",
+    "trailer": "z2spS4Lc3CM"
+  },
+  "Black Mirror: The Entire History of You": {
+    "year": 2011,
+    "genres": [
+      "Sci-Fi",
+      "Drama"
+    ],
+    "description": "In a world where people can replay their memories, a lawyer revisits a dinner party in search of an answer about his marriage.",
+    "trailer": "3bFCqK81s7Y"
   }
 }
