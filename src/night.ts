@@ -1,4 +1,3 @@
-import "./night.css";
 
 export function nightSky(reduced: boolean) {
   const sky = document.querySelector<HTMLElement>(".night-view")!;

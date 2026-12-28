@@ -1,13 +1,13 @@
 import { direction } from "./direction";
 import { day, stored, save } from "./day";
-import { nightSky } from "./night";
-import { worlds } from "./worlds";
+import "./night.css";
+import "./worlds.css";
 import { reduced } from "./preferences";
 import { opening, setupOpening, audioContext } from "./opening";
-import { portraits } from "./portrait";
 import { cinema } from "./cinema";
 import gsap from "gsap";
-import { lens } from "./lens";
+import "./shot.css";
+import "./lens.css";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
@@ -507,22 +507,16 @@ document
   .querySelectorAll(".portraits, .world-screen")
   .forEach((section) => previews.observe(section));
 
-// Direct section links need their controls immediately. During the opening,
-// let the first frame paint before initializing galleries to keep the sound choice responsive.
-function setupGalleries() {
-  lens(reduced);
-  nightSky(reduced);
-  portraits();
-  worlds(reduced, chime);
+// Keep section dimensions available for fragment navigation, but leave the
+// gallery code and proof images out of the opening dialog's critical path.
+function prepareGalleries() {
+  opening.removeEventListener("submit", prepareGalleries);
+  opening.removeEventListener("close", prepareGalleries);
+  void import("./galleries").then(({ setupGalleries }) =>
+    setupGalleries(reduced, chime),
+  );
 }
 if (opening.open) {
-  let pending = requestAnimationFrame(() => {
-    pending = requestAnimationFrame(prepareGalleries);
-  });
-  function prepareGalleries() {
-    cancelAnimationFrame(pending);
-    opening.removeEventListener("close", prepareGalleries);
-    setupGalleries();
-  }
-  opening.addEventListener("close", prepareGalleries, { once: true });
-} else setupGalleries();
+  opening.addEventListener("submit", prepareGalleries);
+  opening.addEventListener("close", prepareGalleries);
+} else prepareGalleries();

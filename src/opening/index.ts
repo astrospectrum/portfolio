@@ -79,10 +79,10 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
   };
   if (document.readyState === "complete") ready();
   else window.addEventListener("load", ready, { once: true });
+  opening.classList.toggle("mountain-opening", location.pathname === "/" && !reduced);
   sea(opening, reduced || document.documentElement.classList.contains("lite"));
   const form = opening.querySelector("form")!;
   if (location.pathname === "/" && !reduced) {
-    opening.classList.add("mountain-opening");
     const skip = document.createElement("button");
     skip.type = "button";
     skip.textContent = "Skip intro";
@@ -120,6 +120,7 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
       opening.close();
       return;
     }
+    opening.classList.add("leaving");
     const ease = "cubic-bezier(.65,0,.2,1)";
     for (const el of opening.querySelectorAll(".listen,.film-header")) {
       el.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(1.08)" }], {

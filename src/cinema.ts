@@ -1,7 +1,7 @@
 import { sky } from "./atmosphere";
 import { effect } from "./secrets/archive";
 import { light } from "./day";
-import { program } from "./webgl";
+import { prepareProgram } from "./webgl";
 import gsap from "gsap";
 import fragment from "./scene.frag?raw";
 
@@ -21,13 +21,13 @@ export async function cinema(
   });
   if (!gl) throw Error("WebGL 2 unavailable");
   const gpu = gl;
-  const scene = program(
+  const compiling = prepareProgram(
     gl,
     `#version 300 es
   void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,
     fragment,
   );
-  await Promise.all(images.map((img) => img.decode()));
+  const [scene] = await Promise.all([compiling, ...images.map((img) => img.decode())]);
   images.forEach((img, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());

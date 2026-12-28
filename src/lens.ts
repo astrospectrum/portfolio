@@ -5,7 +5,6 @@ import { projector } from "./camera/projector";
 import { cameraAudio } from "./camera/audio";
 import { printDialog } from "./camera/print";
 import { featured as photos, photos as archive } from "./photos";
-import "./lens.css";
 
 export function lens(reduced: boolean) {
   const track = document.querySelector<HTMLElement>(".lens-track")!;

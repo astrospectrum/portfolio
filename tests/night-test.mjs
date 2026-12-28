@@ -74,9 +74,13 @@ try {
     }
     await page.click("#copy-phone");
     assert.equal(await page.evaluate(() => window.copied), "+998990991112");
-    await page.click("#contact [data-search]");
+    await page.click("#menu");
+    await page.click("#navigation [data-search]");
     await page.waitForSelector("#site-search[open]");
     await page.keyboard.press("Escape");
+    await page.waitForSelector("#site-search", { state: "hidden" });
+    await page.click("#navigation #close");
+    await page.waitForSelector("#navigation", { state: "hidden" });
     await page.click("#contact .top");
     await page.waitForFunction(() => scrollY < 2);
     assert.deepEqual(errors, []);

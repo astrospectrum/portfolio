@@ -1,5 +1,4 @@
 import {profile} from "./profile";
-import "./worlds.css";
 
 export function worlds(reduced: boolean, chime: (index: number) => void) {
   const screen = document.querySelector<HTMLElement>(".world-screen")!;
