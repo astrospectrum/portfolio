@@ -102,7 +102,7 @@ export function posterWall(
     if (minus.disabled !== target <= minimum)
       minus.disabled = target <= minimum;
     if (plus.disabled !== target >= 2.2) plus.disabled = target >= 2.2;
-    schedule();
+    if (target !== zoom || point) schedule();
   }
   minus.onclick = () => magnify(target / 1.45);
   plus.onclick = () => magnify(target * 1.45);
@@ -276,8 +276,6 @@ export function posterWall(
   }
   const pad = (n: number) => String(n).padStart(3, "0");
   function size() {
-    width = list.clientWidth;
-    height = list.clientHeight;
     step = Math.min(
       height * 0.425,
       Math.max(width * 0.212, Math.min(250, width * 0.58)),
@@ -303,6 +301,44 @@ export function posterWall(
     ty += wrap(row - ty, rows);
     tx += wrap(col - tx, cols[(row + rows) % rows]);
     snap();
+  }
+  // Keep offscreen titles available to search without constructing images
+  // or assigning sprite styles until a tile first enters the viewport.
+  function setupTile(i: number, art = new Image()) {
+    const node = nodes[i];
+    const { cell, url } = positions[i];
+
+    if (cell != null) {
+      node.classList.add("thumbnail");
+      const percent = 100 / Math.max(1, span - 1);
+      node.style.backgroundPosition =
+        (cell % span) * percent +
+        "% " +
+        Math.floor(cell / span) * percent +
+        "%";
+      node.style.backgroundSize = span * 100 + "% " + span * 100 + "%";
+    }
+
+    art.alt = "";
+    art.draggable = false;
+    art.decoding = "async";
+    art.onerror = () => {
+      if (!art.hasAttribute("src")) return;
+      if (art.dataset.small) {
+        delete art.dataset.small;
+        art.src = url;
+        return;
+      }
+      art.onerror = null;
+      art.src = "/lens/northbound.webp";
+    };
+    node.prepend(art);
+  }
+  function showTile(i: number) {
+    const node = nodes[i];
+    if (!node.hidden) return;
+    if (!(node.firstElementChild instanceof HTMLImageElement)) setupTile(i);
+    node.hidden = false;
   }
   // A decoded 500×750 poster costs about 1.5 MB. Release offscreen
   // covers in batches, keeping the shared preview as a fallback.
@@ -384,7 +420,7 @@ export function posterWall(
           if (!node.hidden) node.hidden = true;
           continue;
         }
-        if (node.hidden) node.hidden = false;
+        showTile(i);
         const slotX =
           Math.round(wrap(u + offset, count) + x - offset) - wholeX + offset;
         const slotY = Math.round(v + y) - wholeY;
@@ -422,7 +458,7 @@ export function posterWall(
         if (!node.hidden) node.hidden = true;
         continue;
       }
-      if (node.hidden) node.hidden = false;
+      showTile(i);
       const image = node.firstElementChild as HTMLImageElement;
       const central = dist <= 0.5;
       const upgrade =
@@ -597,12 +633,16 @@ export function posterWall(
     ty = rows > 1 ? Math.round(ty) : 0;
     schedule();
   }
-  const resize = new ResizeObserver(() => {
+  const resize = new ResizeObserver(([entry]) => {
+    const w = Math.round(entry.contentRect.width);
+    const h = Math.round(entry.contentRect.height);
     if (
       active &&
       items.length &&
-      (width !== list.clientWidth || height !== list.clientHeight)
+      w && h && (width !== w || height !== h)
     ) {
+      width = w;
+      height = h;
       size();
       paint();
     }
@@ -922,13 +962,23 @@ export function posterWall(
       hud.classList.toggle("one", items.length === 1);
       clearTimeout(lightTimer);
       vx = vy = 0;
-      if (!items.length) lights.replaceChildren();
-      if (!items.length) return;
+      if (!items.length) {
+        lights.replaceChildren();
+        document.getElementById("opening-cover")?.remove();
+        width = height = 0;
+        return;
+      }
       selected = -1;
       if (!keep) x = y = tx = ty = 0;
       // Fit the space between the toolbar and caption. An odd row count
       // keeps the focused cover in the middle even at the smallest scale.
-      const aspect = (list.clientHeight * 0.6) / (list.clientWidth * 0.96);
+      // The fixed stage fills the viewport. Avoid forcing layout of the
+      // newly inserted catalog. ResizeObserver tracks any later changes.
+      if (entering || !width || !height) {
+        width = window.innerWidth;
+        height = window.innerHeight;
+      }
+      const aspect = (height * 0.6) / (width * 0.96);
       const ideal = Math.sqrt((items.length * aspect) / 1.43);
       rows = items.length < 21 ? 1 : Math.max(3, 2 * Math.floor(ideal / 2) + 1);
       // Center each row on a real poster, including the row straddling index zero.
@@ -961,41 +1011,32 @@ export function posterWall(
         sheet.src = "/wall-preview.webp";
         list.style.setProperty("--preview-sheet", 'url("/wall-preview.webp")');
       }
-      nodes.forEach((node, i) => {
-        const { cell } = positions[i];
-        if (cell != null) {
-          node.classList.add("thumbnail");
-          const percent = 100 / Math.max(1, span - 1);
-          node.style.backgroundPosition =
-            (cell % span) * percent +
-            "% " +
-            Math.floor(cell / span) * percent +
-            "%";
-          node.style.backgroundSize = span * 100 + "% " + span * 100 + "%";
+      const opening =
+        document.querySelector<HTMLImageElement>("#opening-cover");
+      if (opening) {
+        opening.remove();
+        opening.removeAttribute("id");
+        if (
+          positions[0].cell != null &&
+          !opening.naturalWidth &&
+          opening.complete
+        ) {
+          opening.removeAttribute("src");
         }
-        node.hidden = true;
-        for (const b of node.querySelectorAll("button")) b.tabIndex = -1;
-        const art = new Image();
-        art.alt = "";
-        art.draggable = false;
-        art.decoding = "async";
-        art.onerror = () => {
-          if (!art.hasAttribute("src")) return;
-          if (art.dataset.small) {
-            delete art.dataset.small;
-            art.src = cover(node.dataset.poster!);
-            return;
-          }
-          art.onerror = null;
-          art.src = "/lens/northbound.webp";
-        };
-        node.prepend(art);
-      });
+        if (
+          opening.getAttribute("src") ===
+          "/preview/440" + positions[0].url.replace(/\.webp$/, ".avif")
+        ) {
+          setupTile(0, opening);
+          opening.dataset.small = "440";
+          resident.add(opening);
+        }
+      }
       size();
       paint();
       if (entering && !reduced && zoom >= overviewZoom) {
         nodes.forEach((node, i) => {
-          if (node.hidden) return;
+          if (node.hidden || (i === 0 && opening)) return;
           const { row, col } = locate(i);
           const distance = Math.hypot(wrap(row, rows), col);
           node.animate(

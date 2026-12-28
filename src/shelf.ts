@@ -431,8 +431,11 @@ async function openShelf() {
         row.classList.toggle("perfect", rating === 10);
         previews.attach(row, label, i);
         if (note) label.append(span(note, "note micro"));
-        if (immersive) row.append(label);
-        else {
+        if (immersive) {
+          row.hidden = true;
+          label.tabIndex = -1;
+          row.append(label);
+        } else {
           const score = span(
             rating === undefined ? "—" : String(rating),
             "score",
@@ -450,9 +453,10 @@ async function openShelf() {
           );
         }
         if (showcase) row.append(span("View details ↗", "open-feature"));
-        if (!immersive && list.dataset.view !== "list")
-          ensureBookmark(row, title);
-        else syncRow(row);
+        if (!immersive) {
+          if (list.dataset.view !== "list") ensureBookmark(row, title);
+          else syncRow(row);
+        }
         if (!immersive && animate && !reduced && i < 12) {
           row.classList.add("enter-row");
           row.style.animationDelay = i * 14 + "ms";

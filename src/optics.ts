@@ -208,7 +208,8 @@ export function optics(list: HTMLOListElement) {
   if (!reduced) {
     list.parentElement!.before(dust);
     body.append(cursor);
-    for (let i = 0; i < 28; i++) {
+    const motes = Math.min(28, Math.ceil(window.innerWidth / 36));
+    for (let i = 0; i < motes; i++) {
       const mote = document.createElement("i");
       mote.style.cssText =
         "left:" +

@@ -23,7 +23,8 @@
   place-items: center;
 }
 #shelf .zoom-dock button:nth-child(2) {
-  font: 12px monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   width: 44px;
 }
 .zoom-dock button:disabled {
@@ -40,9 +41,11 @@
   font-weight: 530;
 }
 .discover-trigger:before {
-  content: "✦";
-  font-size: 19px;
-  color: var(--accent);
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
 }
 #shelf .menu-body .discover-menu {
   display: flex;

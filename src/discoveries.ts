@@ -149,9 +149,6 @@ export function discoveries(
   const page = el("div", dialog, "", "discover-page");
   let visible: Title[] = [];
   let loaded = false;
-  void preview.ready.then(() => {
-    loaded = true;
-  });
   const detail = (t: Title) => preview.details(t.title);
   const genres = (t: Title) => detail(t)?.genres || [];
   const current = () => visible[wall.selected] || visible[0] || all[0];
@@ -176,7 +173,10 @@ export function discoveries(
     if (sub) el("p", page, sub);
     if (!loaded && title === "Discover") {
       const pending = el("p", page, "Loading title details…");
-      preview.ready.then(() => pending.remove());
+      void preview.ready.then(() => {
+        loaded = true;
+        pending.remove();
+      });
     }
     if (!dialog.open) dialog.showModal();
     close.focus({ preventScroll: true });

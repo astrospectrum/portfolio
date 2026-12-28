@@ -44,6 +44,7 @@ export function highlights() {
   for (const y of years) year.add(new Option(String(y)));
   year.add(new Option("All years", "all"));
   function draw() {
+    if (!box.open) return;
     const subset = items.filter(
       (t) => year.value === "all" || t.year === Number(year.value),
     );
@@ -155,5 +156,4 @@ export function highlights() {
   year.onchange = draw;
   box.ontoggle = draw;
   document.querySelector("#viewer")?.addEventListener("close", draw);
-  draw();
 }

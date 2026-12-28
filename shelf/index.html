@@ -29,6 +29,8 @@
         }
       } catch {}
     </script>
+    <link rel="preload" as="font" type="font/woff2" crossorigin
+      href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" />
     <link rel="preload" as="fetch" href="/api/content?kind=shelf" crossorigin />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
@@ -240,6 +242,20 @@
           <button>Browse collection →</button>
         </div>
         <div class="shelf-stage">
+          <script>
+            // Show the actual opening poster while the catalog request resolves.
+            {
+              const id = document.documentElement.dataset.firstPoster;
+              if (id) {
+                const art = new Image(440, 660);
+                art.id = "opening-cover";
+                art.alt = "";
+                art.fetchPriority = "high";
+                art.src = "/preview/440/posters/" + id + ".avif";
+                document.currentScript.before(art);
+              }
+            }
+          </script>
           <ol data-view="wall" aria-label="Titles"></ol>
         </div>
         <div class="wall-hud">

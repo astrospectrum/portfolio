@@ -236,6 +236,17 @@
   color: #ff844d;
 }
 .shelf-stage { display: contents; }
+/* Same centered geometry as the focused cover at 100% zoom. */
+#opening-cover {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  translate: -50% -50%;
+  width: calc(min(42.5dvh, max(21.2vw, min(250px, 58vw))) * .88 * 1.048);
+  height: auto;
+  border-radius: 6px;
+  pointer-events: none;
+}
 #shelf.immersive .shelf-stage {
   display: block;
   contain: strict;

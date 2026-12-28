@@ -60,11 +60,18 @@ export function posters(list: HTMLOListElement) {
     ].join("  ·  ");
     row.querySelector(".feature-copy")!.textContent = data.description;
   }
-  const ready = loadDetails().then((details) => {
-    info = details;
-    list.querySelectorAll<HTMLElement>(".feature-row").forEach(describeFeature);
-    if (viewer.open) updateMetadata(entries[index]);
-  });
+  // Browsing the wall only needs covers. Warm descriptions and trailers
+  // on first input, sharing one request with deep links and Discover.
+  let metadata: Promise<void> | undefined;
+  function prepareDetails() {
+    return (metadata ??= loadDetails().then((details) => {
+      info = details;
+      list.querySelectorAll<HTMLElement>(".feature-row").forEach(describeFeature);
+      if (viewer.open) updateMetadata(entries[index]);
+    }));
+  }
+  for (const event of ["pointerdown", "keydown"])
+    window.addEventListener(event, prepareDetails, { once: true, capture: true });
   play.onclick = () => {
     const title = entries[index].title;
     const id = info[title].trailer;
@@ -348,6 +355,7 @@ export function posters(list: HTMLOListElement) {
     }
   };
   function display(i: number, direction = 1) {
+    void prepareDetails();
     index = (i + entries.length) % entries.length;
     const item = entries[index];
     if (!viewer.open) {
@@ -463,7 +471,7 @@ export function posters(list: HTMLOListElement) {
   reroll.onclick = pick;
   return {
     pick,
-    ready,
+    get ready() { return prepareDetails(); },
     details: (title: string) => info[title],
     update(data: Item[]) {
       if (
@@ -479,6 +487,7 @@ export function posters(list: HTMLOListElement) {
     attach(row: HTMLLIElement, button: HTMLButtonElement, i: number) {
       row.dataset.poster = entries[i].title;
       if (list.dataset.view === "showcase") {
+        void prepareDetails();
         row.classList.add("feature-row");
         const { title } = entries[i];
         const art = new Image();
