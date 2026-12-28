@@ -20,7 +20,7 @@ async function openShelf() {
   const order = document.querySelector<HTMLSelectElement>(".fields select")!;
   const list = document.querySelector("ol")!;
   const previews = posters(list);
-  const wall = posterWall(list);
+  const wall = posterWall(list, ensureBookmark);
   const discover = discoveries(list, wall, previews);
   list.addEventListener("dblclick", (e) => {
     if (e.target === list && preferredLayout === "wall") {
@@ -162,6 +162,25 @@ async function openShelf() {
       for (const row of list.querySelectorAll<HTMLElement>("li")) syncRow(row);
     }
   });
+  // On the wall only the focused poster exposes a save control.
+  function ensureBookmark(row: HTMLLIElement, title: string) {
+    if (row.querySelector(".bookmark")) return;
+    const save = document.createElement("button");
+    save.className = "bookmark";
+    save.innerHTML =
+      '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+    save.onclick = (e) => {
+      e.stopPropagation();
+      setProgress(title, record(title).status ? undefined : "watchlist");
+      if (activeList === "mine") render();
+      else {
+        syncRow(row);
+        updateTabs();
+      }
+    };
+    row.append(save);
+    syncRow(row);
+  }
   function syncRow(row: HTMLElement) {
     const title = row.dataset.poster!;
     const { status, favorite, rating } = record(title);
@@ -238,6 +257,12 @@ async function openShelf() {
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      const first = document.documentElement.dataset.firstPoster;
+      if (first) {
+        const index = deck.findIndex((item) => item.id === first);
+        if (index > 0) [deck[0], deck[index]] = [deck[index], deck[0]];
+        delete document.documentElement.dataset.firstPoster;
       }
       deck.forEach((item, i) => shuffled.set(item.id, i));
       order.value = "shuffle";
@@ -425,23 +450,9 @@ async function openShelf() {
           );
         }
         if (showcase) row.append(span("View details ↗", "open-feature"));
-        if (list.dataset.view !== "list") {
-          const save = document.createElement("button");
-          save.className = "bookmark";
-          save.innerHTML =
-            '<svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
-          save.onclick = (e) => {
-            e.stopPropagation();
-            setProgress(title, record(title).status ? undefined : "watchlist");
-            if (activeList === "mine") render();
-            else {
-              syncRow(row);
-              updateTabs();
-            }
-          };
-          row.append(save);
-        }
-        syncRow(row);
+        if (!immersive && list.dataset.view !== "list")
+          ensureBookmark(row, title);
+        else syncRow(row);
         if (!immersive && animate && !reduced && i < 12) {
           row.classList.add("enter-row");
           row.style.animationDelay = i * 14 + "ms";

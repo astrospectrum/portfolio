@@ -231,8 +231,11 @@ export function optics(list: HTMLOListElement) {
     ripple = liquid();
   }
   // Compile the first fling's shader outside the input handler.
-  if (!reduced && "requestIdleCallback" in window)
-    window.requestIdleCallback(warmup);
+  if (!reduced && "requestIdleCallback" in window) {
+    const prepare = () => window.requestIdleCallback(warmup);
+    list.addEventListener("pointerenter", prepare, { once: true });
+    list.addEventListener("pointerdown", prepare, { once: true });
+  }
   function motion(node: HTMLElement, speed: number, dx: number) {
     if (reduced || (!speed && !moving)) return;
     moving = speed > 0;

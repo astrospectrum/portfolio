@@ -456,8 +456,6 @@ const images = plates.map((p) => p.querySelector("img")!);
 day(change, chime);
 const remembered = window === top ? Number(stored("landscape")) : 0;
 if (remembered === 1 || remembered === 2) change(remembered);
-lens(reduced);
-nightSky(reduced);
 function startCinema() {
   if (document.getElementById("passage")) {
     requestAnimationFrame(startCinema);
@@ -509,5 +507,22 @@ document
   .querySelectorAll(".portraits, .world-screen")
   .forEach((section) => previews.observe(section));
 
-portraits();
-worlds(reduced,chime);
+// Direct section links need their controls immediately. During the opening,
+// let the first frame paint before initializing galleries to keep the sound choice responsive.
+function setupGalleries() {
+  lens(reduced);
+  nightSky(reduced);
+  portraits();
+  worlds(reduced, chime);
+}
+if (opening.open) {
+  let pending = requestAnimationFrame(() => {
+    pending = requestAnimationFrame(prepareGalleries);
+  });
+  function prepareGalleries() {
+    cancelAnimationFrame(pending);
+    opening.removeEventListener("close", prepareGalleries);
+    setupGalleries();
+  }
+  opening.addEventListener("close", prepareGalleries, { once: true });
+} else setupGalleries();

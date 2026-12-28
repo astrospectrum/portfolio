@@ -1,5 +1,4 @@
 import { cover, custom } from "./library";
-import gsap from "gsap";
 import { reduced } from "./preferences";
 import { slug } from "./catalog";
 import { editTitle } from "./tracker";
@@ -161,12 +160,35 @@ export function posters(list: HTMLOListElement) {
   let entries: Item[] = [],
     active = -1,
     index = 0;
-  const x = gsap.quickTo(floating, "x", { duration: 0.42, ease: "power3.out" });
-  const y = gsap.quickTo(floating, "y", { duration: 0.42, ease: "power3.out" });
-  const tilt = gsap.quickTo(floating, "rotation", {
-    duration: 0.52,
-    ease: "power3.out",
-  });
+  // Only the classic list uses the cursor-following artwork.
+  async function loadHover() {
+    const { default: gsap } = await import("gsap");
+    const x = gsap.quickTo(floating, "x", {
+      duration: 0.42,
+      ease: "power3.out",
+    });
+    const y = gsap.quickTo(floating, "y", {
+      duration: 0.42,
+      ease: "power3.out",
+    });
+    const tilt = gsap.quickTo(floating, "rotation", {
+      duration: 0.52,
+      ease: "power3.out",
+    });
+    return { gsap, x, y, tilt };
+  }
+  let hover: Awaited<ReturnType<typeof loadHover>> | undefined;
+  let loadingHover: ReturnType<typeof loadHover> | undefined;
+  let pending: { event: PointerEvent; index: number } | undefined;
+  function prepareHover() {
+    if (loadingHover) return;
+    loadingHover = loadHover();
+    void loadingHover.then((result) => {
+      hover = result;
+      if (pending) follow(pending.event, pending.index);
+      pending = undefined;
+    });
+  }
   const cache = new Map<string, HTMLImageElement>();
   function load(title: string) {
     if (!cache.has(title)) {
@@ -233,7 +255,9 @@ export function posters(list: HTMLOListElement) {
     { rootMargin: "300px" },
   );
   function hide() {
-    if (active < 0) return;
+    pending = undefined;
+    if (active < 0 || !hover) return;
+    const { gsap } = hover;
     active = -1;
     floating.dataset.title = "";
     gsap.to(floating, {
@@ -245,6 +269,12 @@ export function posters(list: HTMLOListElement) {
   }
   function follow(e: PointerEvent, i: number) {
     if (e.pointerType === "touch" || viewer.open || innerWidth < 700) return;
+    if (!hover) {
+      pending = { event: e, index: i };
+      prepareHover();
+      return;
+    }
+    const { gsap, x, y, tilt } = hover;
     const w = floating.offsetWidth,
       h = floating.offsetHeight;
     const px =
@@ -436,6 +466,11 @@ export function posters(list: HTMLOListElement) {
     ready,
     details: (title: string) => info[title],
     update(data: Item[]) {
+      if (
+        list.dataset.view === "list" &&
+        matchMedia("(any-hover: hover)").matches
+      )
+        prepareHover();
       nearby.disconnect();
       hide();
       entries = data;

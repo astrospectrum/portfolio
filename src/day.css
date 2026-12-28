@@ -501,7 +501,7 @@ body.quiet-screen {
   left: 8%;
   top: 41%;
   width: 31%;
-  background-image: url(/ridge.webp);
+  background-image: var(--ridge-image);
 }
 .workbench button:nth-child(2):after {
   content: "";

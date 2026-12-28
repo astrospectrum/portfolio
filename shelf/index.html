@@ -8,6 +8,27 @@
       name="description"
       content="See what Sardor is watching, browse his watchlist and ratings, or pick a random title."
     />
+    <script>
+      // Start fetching the shuffled cover before the stylesheets block parsing.
+      try {
+        const layout = localStorage.getItem("shelf-layout-v2");
+        if (layout !== "grid" && layout !== "list" &&
+            /^\/shelf\/?$/.test(location.pathname) && !location.hash && !location.search) {
+          const ids = [/* shelf poster IDs */];
+          const first = ids[Math.floor(Math.random() * ids.length)];
+          if (first) {
+            document.documentElement.dataset.firstPoster = first;
+            const cover = document.createElement("link");
+            cover.rel = "preload";
+            cover.as = "image";
+            cover.fetchPriority = "high";
+            cover.type = "image/avif";
+            cover.href = "/preview/440/posters/" + first + ".avif";
+            document.head.append(cover);
+          }
+        }
+      } catch {}
+    </script>
     <link rel="preload" as="fetch" href="/api/content?kind=shelf" crossorigin />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
@@ -24,6 +45,7 @@
           const preview = document.createElement("link");
           preview.rel = "preload";
           preview.as = "image";
+          preview.fetchPriority = "low";
           preview.href = "/wall-preview.webp";
           document.head.append(preview);
         }

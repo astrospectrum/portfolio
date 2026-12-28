@@ -495,5 +495,8 @@ if (
     method: "POST",
     headers: { "X-Page-View": "1", "X-New-Visit": arrival ? "1" : "0" },
     keepalive: true,
-  }).catch(() => {});
+  })
+    // Drain the acknowledgement so the keepalive request can finish.
+    .then((response) => response.text())
+    .catch(() => {});
 }

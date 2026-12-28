@@ -200,7 +200,7 @@ body.ridge-type #home h1 {
     pointer-events: none;
     background:
       linear-gradient(#09080800, #090808aa),
-      url("/ridge.webp") 80% center/cover;
+      var(--ridge-image) 80% center/cover;
     animation: fog-reveal 3.3s both;
   }
   #opening.mountain-opening .film:after {

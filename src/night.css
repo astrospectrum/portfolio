@@ -25,7 +25,7 @@
   background:
     linear-gradient(0deg, var(--deep), transparent 27%),
     linear-gradient(#04091d 0%, #264475 51%, #d68767 80%),
-    url(/ridge.webp) 80% 20% / cover;
+    var(--ridge-image) 80% 20% / cover;
   background-blend-mode: normal, multiply, normal;
 }
 .cinematic .night-view {

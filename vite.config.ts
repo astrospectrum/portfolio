@@ -153,6 +153,24 @@ export default defineConfig({
   plugins: [
     wallPreviews(),
     {
+      name: "first-screen-styles",
+      apply: "build",
+      transformIndexHtml: {
+        order: "post",
+        handler(html, { path, bundle }) {
+          if (!bundle || !["/index.html", "/shelf/index.html"].includes(path)) return;
+          // Preserve Vite's cascade order and absolute, hashed font URLs.
+          return html.replace(
+            /<link rel="stylesheet" crossorigin href="\/([^"]+\.css)">/g,
+            (tag, file) => {
+              const css = bundle[file];
+              return css?.type === "asset" ? `<style>${css.source}</style>` : tag;
+            },
+          );
+        },
+      },
+    },
+    {
       name: "photo-previews",
       // Keep the unedited camera roll out of production, including unused files.
       writeBundle(options) {

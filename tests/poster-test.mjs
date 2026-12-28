@@ -73,6 +73,7 @@ try {
     isMobile: true,
   });
   await m.goto(url);
+  await m.locator(".refine summary").tap();
   await m.getByRole("button", { name: /Games/ }).tap();
   const nextGame = await m.locator("li").nth(1).getAttribute("data-poster");
   await m.locator(".title").first().tap();

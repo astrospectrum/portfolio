@@ -29,8 +29,10 @@ try {
   assert(!(await p.isVisible("#opening")));
   await p.click("#menu");
   await p.click("#navigation [data-search]");
+  await p.waitForSelector("#site-search[open]");
   await p.keyboard.press("Escape");
-  await p.click("#menu");
+  await p.waitForSelector("#site-search", { state: "hidden" });
+  await p.waitForSelector("#navigation[open]");
   await p.click(".replay");
   await p.evaluate(() => document.fonts.ready);
   for (const [width, height] of [

@@ -5,6 +5,7 @@ export function sea(dialog: HTMLDialogElement, reduced: boolean) {
   const context = canvas.getContext("2d");
   if (!context) return;
   const ctx = context;
+  const start = performance.now();
   let width = 0,
     height = 0,
     frame = 0,
@@ -19,6 +20,16 @@ export function sea(dialog: HTMLDialogElement, reduced: boolean) {
   }));
   function draw(now: number) {
     if (!reduced) frame = requestAnimationFrame(draw);
+    // The glints are behind an opaque veil at the start of the mountain
+    // reveal, and behind the ridge once its fade finishes.
+    if (dialog.classList.contains("mountain-opening") && !reduced) {
+      const elapsed = now - start;
+      if (elapsed < 690) return;
+      if (elapsed > 3000) {
+        cancelAnimationFrame(frame);
+        return;
+      }
+    }
     const follow = 1 - Math.exp(-Math.min(now - previous, 64) / 525);
     previous = now;
     const t = now * 0.00065;

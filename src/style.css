@@ -1,6 +1,12 @@
 @import "./design.css";
 :root {
   --pad: 4.15vw;
+  --ridge-image: url("/ridge.webp");
+}
+@supports (background-image: image-set(url("a") type("image/avif"))) {
+  :root {
+    --ridge-image: image-set(url("/ridge.avif") type("image/avif"), url("/ridge.webp") type("image/webp"));
+  }
 }
 :root.user-navigation { scroll-behavior: smooth; }
 body {

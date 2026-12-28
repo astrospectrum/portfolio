@@ -7,7 +7,10 @@ type Item = { title: string; category: string; rating?: number };
 const overviewZoom = 0.69;
 const wrap = (v: number, n: number) => v - n * Math.floor(v / n + 0.5);
 const clamp = (v: number, n: number) => Math.max(-n, Math.min(n, v));
-export function posterWall(list: HTMLOListElement) {
+export function posterWall(
+  list: HTMLOListElement,
+  ensureBookmark: (row: HTMLLIElement, title: string) => void,
+) {
   const hud = document.querySelector<HTMLElement>(".wall-hud")!;
   const fx = optics(list);
   const cells = new Map(
@@ -15,6 +18,7 @@ export function posterWall(list: HTMLOListElement) {
   );
   const span = Math.ceil(Math.sqrt(cells.size));
   const sheet = new Image();
+  sheet.fetchPriority = "low";
   sheet.onload = () => list.classList.add("previews-ready");
   let failed = false;
   sheet.onerror = () => {
@@ -420,15 +424,37 @@ export function posterWall(list: HTMLOListElement) {
       }
       if (node.hidden) node.hidden = false;
       const image = node.firstElementChild as HTMLImageElement;
+      const central = dist <= 0.5;
+      const upgrade =
+        (image.dataset.small === "288" && (central || width >= 680)) ||
+        (image.dataset.small && zoom > 1.1);
       if (
-        !image.hasAttribute("src") &&
-        ((target >= overviewZoom && dist < 5 && speed < 0.28 && !pinch) ||
+        (upgrade || !image.hasAttribute("src")) &&
+        ((target >= overviewZoom &&
+          dist < (width < 680 ? 1.8 : 5) &&
+          speed < 0.28 &&
+          !pinch) ||
           failed ||
           tile.cell == null ||
-          dist < 0.5)
+          central)
       ) {
-        image.fetchPriority = dist < 0.5 ? "high" : "low";
-        image.src = tile.url;
+        image.fetchPriority = central ? "high" : "low";
+        if (
+          import.meta.env.PROD &&
+          tile.cell != null &&
+          !central &&
+          width < 680 &&
+          zoom <= 1.1
+        ) {
+          image.dataset.small = "288";
+          image.src = "/preview/288" + tile.url;
+        } else if (tile.cell != null && zoom <= 1.1) {
+          image.dataset.small = "440";
+          image.src = "/preview/440" + tile.url.replace(/\.webp$/, ".avif");
+        } else {
+          delete image.dataset.small;
+          image.src = tile.url;
+        }
         if (tile.cell != null && !failed) resident.add(image);
       }
       const scale =
@@ -485,6 +511,7 @@ export function posterWall(list: HTMLOListElement) {
       old?.classList.remove("centered");
       if (old) for (const b of old.querySelectorAll("button")) b.tabIndex = -1;
       const node = nodes[focus];
+      ensureBookmark(node, items[focus].title);
       node.classList.add("centered");
       for (const b of node.querySelectorAll("button")) b.tabIndex = 0;
       selected = focus;
@@ -954,6 +981,11 @@ export function posterWall(list: HTMLOListElement) {
         art.decoding = "async";
         art.onerror = () => {
           if (!art.hasAttribute("src")) return;
+          if (art.dataset.small) {
+            delete art.dataset.small;
+            art.src = cover(node.dataset.poster!);
+            return;
+          }
           art.onerror = null;
           art.src = "/lens/northbound.webp";
         };
@@ -968,7 +1000,7 @@ export function posterWall(list: HTMLOListElement) {
           const distance = Math.hypot(wrap(row, rows), col);
           node.animate(
             [
-              { opacity: 0, translate: "0 42px", scale: 0.91 },
+              { opacity: i === 0 ? 0.65 : 0, translate: "0 42px", scale: 0.91 },
               { opacity: node.style.opacity, translate: "0 0", scale: 1 },
             ],
             {
