@@ -249,7 +249,7 @@ body.ridge-type #home h1 {
 }
 @keyframes fade-veil {
   0% { opacity: 1; }
-  36% { opacity: 0.68; }
+  36% { opacity: 0.76; }
   90%, 100% { opacity: 0; }
 }
 @keyframes fog-reveal {
@@ -326,7 +326,9 @@ body.ridge-type #home h1 {
 
 
 #opening .skip-reel {
-  position: relative;
+  position: absolute;
+  right: var(--pad, 5vw);
+  top: 0;
   z-index: 5;
   color: #fff;
   background: #181716c9;
@@ -384,11 +386,6 @@ body.ridge-type #home h1 {
   }
 }
 
-#opening.mountain-opening .skip-reel {
-  position: absolute;
-  right: var(--pad, 5vw);
-  top: 0;
-}
 .sun-track a[aria-current]:after {
   font-weight: 550;
 }

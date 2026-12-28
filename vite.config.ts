@@ -163,7 +163,7 @@ export default defineConfig({
             // on every frame. Both layers use the same crop as the original.
             const dawn = await sharp("public/ridge.avif")
               .resize(144)
-              .blur(1.2)
+              .blur(0.85)
               .webp({ quality: 86 })
               .toBuffer();
             html = html.replace("</head>", `<style>:root{--ridge-dawn:url("data:image/webp;base64,${dawn.toString("base64")}")}</style></head>`);

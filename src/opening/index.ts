@@ -32,16 +32,6 @@ function overture() {
 export function setupOpening(sound: HTMLElement, reduced: boolean) {
   if (window !== top) return;
   const key = "portfolio-sound";
-  if (location.pathname === "/" && location.search.includes("intro"))
-    opening.addEventListener(
-      "close",
-      () => {
-        const url = new URL(location.href);
-        url.searchParams.delete("intro");
-        history.replaceState(history.state, "", url);
-      },
-      { once: true },
-    );
   new MutationObserver(() => {
     try {
       localStorage.setItem(
@@ -73,7 +63,8 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
     return;
   }
   const ready = () => {
-    const status = opening.querySelector(".film-status")!;
+    const status = opening.querySelector(".film-status");
+    if (!status) return;
     status.classList.add("ready");
     status.querySelector("span")!.textContent = "Ready";
   };
@@ -82,17 +73,6 @@ export function setupOpening(sound: HTMLElement, reduced: boolean) {
   opening.classList.toggle("mountain-opening", location.pathname === "/" && !reduced);
   sea(opening, reduced || document.documentElement.classList.contains("lite"));
   const form = opening.querySelector("form")!;
-  if (location.pathname === "/" && !reduced) {
-    const skip = document.createElement("button");
-    skip.type = "button";
-    skip.textContent = "Skip intro";
-    skip.className = "skip-reel";
-    skip.onclick = () => {
-      opening.returnValue = "off";
-      opening.close();
-    };
-    opening.querySelector(".film-header")!.append(skip);
-  }
   if (opening.dataset.autoplay) {
     const timer = window.setTimeout(() => {
       if (opening.open && !opening.returnValue)
