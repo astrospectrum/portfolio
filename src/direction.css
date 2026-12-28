@@ -1,6 +1,13 @@
-/* Let fonts and landscape controls settle beneath the opaque opening. */
-#opening[open]:not(.leaving) ~ main #home :is(.intro, .rail) {
-  visibility: hidden;
+/* Only the mountain is needed behind the opaque intro. Release containment
+   at the start of the exit, before the curtain opens or the gallery measures. */
+#opening[open]:not(.leaving) ~ header,
+#opening[open]:not(.leaving) ~ main #home :is(.intro, .rail),
+#opening[open]:not(.leaving) ~ main > .chapter,
+#opening[open]:not(.leaving) ~ footer {
+  content-visibility: hidden;
+}
+#opening[open]:not(.leaving) ~ main > .chapter {
+  contain-intrinsic-block-size: 100svh;
 }
 body.ridge-type #home h1 {
   opacity: 0 !important;
