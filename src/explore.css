@@ -65,7 +65,7 @@
   button:is(.wall-next, .wall-prev):hover {
   color: white;
 }
-#shelf.immersive ol.atlas:after {
+#shelf.immersive.overview .shelf-stage:after {
   background: linear-gradient(
     #080809 0%,
     #080809a1 9%,
@@ -74,7 +74,7 @@
     #080809
   );
 }
-#shelf.immersive[data-theme="light"] ol.atlas:after {
+#shelf.immersive.overview[data-theme="light"] .shelf-stage:after {
   background: linear-gradient(#f5f1ea, transparent 18% 77%, #f5f1ea);
 }
 #shelf.immersive ol.atlas li {
@@ -190,12 +190,6 @@
   100% {
     translate: 44px -120px;
   }
-}
-#shelf.immersive .wall-light:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--grain);
 }
 #shelf.immersive .wall-pointer:not([hidden]),
 .shelf-toast {
@@ -743,9 +737,9 @@
 
 .wall-comment{display:none!important}
 #shelf.immersive ol.close-reading li.centered .wall-comment{display:block!important;position:absolute;bottom:0;left:0;right:0;padding:28px 10px 14px;background:linear-gradient(transparent,#07070a 46%);color:#fff7ef;font:11px/1.45 Inter,sans-serif;pointer-events:none;z-index:3}
-#shelf.immersive[data-room=Planetarium] ol[data-view=wall]:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff7 1px,transparent 1px) 0 0/43px 61px,radial-gradient(#ffd48573 1px,transparent 1px) 14px 6px/73px 51px,radial-gradient(ellipse at center,#23264e,#08091b);pointer-events:none}
-#shelf.immersive[data-room=Cinema] ol[data-view=wall]{background:radial-gradient(ellipse at top,#fa9d4544,transparent 54%),linear-gradient(90deg,#4f090b,transparent 17% 83%,#500c13),#120b0b}
-#shelf.immersive[data-room=Library] ol[data-view=wall]{background:repeating-linear-gradient(#180f09,#392617 28%,#79533b 29%,#291407 31%)}
+#shelf.immersive[data-room=Planetarium] .shelf-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(#fff7 1px,transparent 1px) 0 0/43px 61px,radial-gradient(#ffd48573 1px,transparent 1px) 14px 6px/73px 51px,radial-gradient(ellipse at center,#23264e,#08091b);pointer-events:none}
+#shelf.immersive[data-room=Cinema] .shelf-stage{background:radial-gradient(ellipse at top,#fa9d4544,transparent 54%),linear-gradient(90deg,#4f090b,transparent 17% 83%,#500c13),#120b0b}
+#shelf.immersive[data-room=Library] .shelf-stage{background:repeating-linear-gradient(#180f09,#392617 28%,#79533b 29%,#291407 31%)}
 .discovery .sticky-export{position:sticky;top:0;z-index:5;background:#141414;padding:8px;border-radius:14px}
 .discovery .discovery-card[aria-pressed=true]{outline:2px solid var(--pop);outline-offset:3px}
 

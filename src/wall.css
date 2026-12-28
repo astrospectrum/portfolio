@@ -235,7 +235,10 @@
 #shelf.immersive #empty-list button {
   color: #ff844d;
 }
-#shelf.immersive ol[data-view="wall"] {
+.shelf-stage { display: contents; }
+#shelf.immersive .shelf-stage {
+  display: block;
+  contain: strict;
   position: fixed;
   inset: 0;
   overflow: clip;
@@ -245,7 +248,22 @@
   background: transparent;
   isolation: isolate;
 }
-#shelf.immersive ol:after {
+#shelf.immersive ol[data-view="wall"] {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 49%;
+  touch-action: none;
+}
+#shelf.immersive ol.atlas {
+  will-change: transform;
+}
+/* Keep the gesture surface under the pointer while the sheet moves. */
+#shelf.immersive ol.atlas::before {
+  content: "";
+  position: absolute;
+  inset: -65%;
+}
+#shelf.immersive .shelf-stage:after {
   content: "";
   position: absolute;
   inset: 0;
@@ -269,7 +287,7 @@
   filter: blur(12px) saturate(1.6);
   transform: scale(12);
 }
-#shelf.immersive ol:after {
+#shelf.immersive .shelf-stage:after {
   z-index: 130;
   background:
     linear-gradient(
@@ -306,8 +324,7 @@
   will-change: transform;
   overflow: hidden;
 }
-#shelf.immersive ol li[hidden],
-#shelf.immersive li > :is(.num, .type, .score) {
+#shelf.immersive ol li[hidden] {
   display: none;
 }
 #shelf.immersive li > img {
@@ -496,7 +513,7 @@
   #shelf.immersive #private-lists:not([hidden]) {
     top: 110px;
   }
-  #shelf.immersive ol:after {
+  #shelf.immersive .shelf-stage:after {
     background: linear-gradient(
       #080809 1%,
       #080809ed 13%,
@@ -740,7 +757,7 @@
 #shelf.immersive[data-theme="light"] .wall-light {
   opacity: 0.17;
 }
-#shelf.immersive[data-theme="light"] ol:after {
+#shelf.immersive[data-theme="light"] .shelf-stage:after {
   background:
     linear-gradient(
       #f5f1ea 1%,
@@ -806,7 +823,7 @@
   #shelf-theme svg {
     animation: theme-in 0.26s ease-out;
   }
-  #shelf.immersive ol:after {
+  #shelf.immersive .shelf-stage:after {
     transition: opacity 0.24s;
   }
 }

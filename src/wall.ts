@@ -105,6 +105,10 @@ export function posterWall(list: HTMLOListElement) {
   level.onclick = () => magnify(Math.abs(target - 1) < 0.01 ? minimum : 1);
   const open = hud.querySelector<HTMLButtonElement>(".wall-open")!;
   const map = hud.querySelector("canvas")!.getContext("2d")!;
+  const mapBase = document.createElement("canvas");
+  mapBase.width = map.canvas.width;
+  mapBase.height = map.canvas.height;
+  const dots = mapBase.getContext("2d")!;
 
   const mapControl = document.createElement("div");
   mapControl.className = "wall-map";
@@ -159,7 +163,17 @@ export function posterWall(list: HTMLOListElement) {
   const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
   let items: Item[] = [],
     nodes: HTMLLIElement[] = [],
-    positions: { row: number; col: number }[] = [],
+    positions: {
+      row: number;
+      col: number;
+      url: string;
+      cell?: number;
+      left?: number;
+      top?: number;
+      scale?: number;
+      alpha?: number;
+      layer?: number;
+    }[] = [],
     cols: number[] = [],
     rows = 0;
   let x = 0,
@@ -189,12 +203,18 @@ export function posterWall(list: HTMLOListElement) {
   let vx = 0,
     vy = 0,
     lightTimer = 0;
+  let pendingTint = false;
   const lights = document.createElement("div");
   lights.className = "wall-light";
   lights.setAttribute("aria-hidden", "true");
-  list.before(lights);
+  list.parentElement!.before(lights);
   const title = open.querySelector("strong")!;
   const meta = open.querySelector("small")!;
+  const fields = Array.from({ length: 3 }, () =>
+    document.createElement("span"),
+  );
+  meta.replaceChildren(...fields);
+  let titleMotion: Animation | undefined;
   const ease = "cubic-bezier(.2,.78,.2,1)";
 
   // Wait for a passing poster to settle before tinting the room.
@@ -280,6 +300,24 @@ export function posterWall(list: HTMLOListElement) {
     tx += wrap(col - tx, cols[(row + rows) % rows]);
     snap();
   }
+  // A decoded 500×750 poster costs about 1.5 MB. Release offscreen
+  // covers in batches, keeping the shared preview as a fallback.
+  const resident = new Set<HTMLImageElement>();
+  function trimPosters() {
+    const budget = width <= 680 ? 24 : 40;
+    if (resident.size <= budget + 6) return;
+    for (const image of resident) {
+      if (!image.parentElement?.hidden) continue;
+      image.removeAttribute("src");
+      resident.delete(image);
+      if (resident.size <= budget) break;
+    }
+  }
+  // The sheet carries fractional pan and zoom. Rebase occasionally so
+  // the browser never needs a full-size layer for every poster at once.
+  let basis = 0,
+    wholeX = 0,
+    wholeY = 0;
   function paint() {
     if (!active || !items.length || !step) return;
     const cy = height * 0.49;
@@ -295,15 +333,30 @@ export function posterWall(list: HTMLOListElement) {
         );
     const changingView = wide !== list.classList.contains("atlas");
     list.classList.toggle("close-reading", zoom > 1.48);
-    list.classList.toggle("atlas", wide);
-    document.body.classList.toggle("overview", wide);
-    if (target === minimum && zoom < minimum + 0.012) fx.earn("Overview");
+    if (changingView) {
+      list.classList.toggle("atlas", wide);
+      document.body.classList.toggle("overview", wide);
+      if (!wide) list.style.removeProperty("transform");
+    }
+    if (wide) {
+      if (changingView || zoom > basis * 1.5 || zoom < basis / 1.5)
+        basis = zoom;
+      if (changingView || Math.abs(x - wholeX) * step * zoom > width * 0.24)
+        wholeX = Math.round(x);
+      if (changingView || Math.abs(y - wholeY) * pitch * zoom > height * 0.24)
+        wholeY = Math.round(y);
+      const panX = (wholeX - x) * step * zoom;
+      const panY = (wholeY - y) * pitch * zoom;
+      list.style.transform = `translate3d(${panX}px,${panY}px,0) scale(${zoom / basis})`;
+    }
+    if (target === minimum && zoom === minimum) fx.earn("Overview");
     let nearest = Infinity,
       focus = 0;
     // Each band wraps at its own length so an incomplete last row leaves no gap.
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i],
-        { row, col } = positions[i];
+        tile = positions[i],
+        { row, col } = tile;
       const u = items.length === 1 ? 0 : wrap(col - x, cols[row % rows]),
         v = rows === 1 ? 0 : wrap(row - y, rows);
       const dist = u * u + v * v;
@@ -328,13 +381,28 @@ export function posterWall(list: HTMLOListElement) {
           continue;
         }
         if (node.hidden) node.hidden = false;
-        node.style.transform = `translate(${left - step * 0.44}px,${top - step * 0.66}px) scale(${zoom})`;
-        if (failed || !node.classList.contains("thumbnail")) {
+        const slotX =
+          Math.round(wrap(u + offset, count) + x - offset) - wholeX + offset;
+        const slotY = Math.round(v + y) - wholeY;
+        const localX = width / 2 + slotX * step * basis - step * 0.44;
+        const localY = cy + slotY * pitch * basis - step * 0.66;
+        if (
+          tile.left !== localX ||
+          tile.top !== localY ||
+          tile.scale !== basis
+        ) {
+          tile.left = localX;
+          tile.top = localY;
+          tile.scale = basis;
+          node.style.transform = `translate(${localX}px,${localY}px) scale(${basis})`;
+        }
+        if (failed || tile.cell == null) {
           const art = node.firstElementChild as HTMLImageElement;
-          if (!art.hasAttribute("src")) art.src = cover(items[i].title);
+          if (!art.hasAttribute("src")) art.src = tile.url;
         }
         continue;
       }
+      tile.scale = undefined;
       const abs = Math.abs(u),
         far = Math.abs(v);
       const horizontal =
@@ -354,12 +422,14 @@ export function posterWall(list: HTMLOListElement) {
       const image = node.firstElementChild as HTMLImageElement;
       if (
         !image.hasAttribute("src") &&
-        ((target >= overviewZoom && dist < 5) ||
+        ((target >= overviewZoom && dist < 5 && speed < 0.28 && !pinch) ||
           failed ||
-          !node.classList.contains("thumbnail") ||
+          tile.cell == null ||
           dist < 0.5)
       ) {
-        image.src = cover(items[i].title);
+        image.fetchPriority = dist < 0.5 ? "high" : "low";
+        image.src = tile.url;
+        if (tile.cell != null && !failed) resident.add(image);
       }
       const scale =
         zoom *
@@ -386,13 +456,29 @@ export function posterWall(list: HTMLOListElement) {
         "deg) scale(" +
         scale +
         ")";
-      node.style.opacity = String(opacity);
-      node.style.zIndex = String(Math.max(1, 100 - Math.round(dist * 5)));
+      const alpha = Math.round(opacity * 1000);
+      const layer = Math.max(1, 100 - Math.round(dist * 5));
+      if (tile.alpha !== alpha) {
+        tile.alpha = alpha;
+        node.style.opacity = String(alpha / 1000);
+      }
+      if (tile.layer !== layer) {
+        tile.layer = layer;
+        node.style.zIndex = String(layer);
+      }
     }
+    if (!wide) trimPosters();
     fx.motion(nodes[focus], wide ? 0 : speed, dragging ? dx : vx);
-    if (changingView && wide) clearTimeout(lightTimer);
-    if (!wide && (changingView || focus !== selected))
+    if (changingView || focus !== selected) {
+      clearTimeout(lightTimer);
+      pendingTint = !wide;
+    }
+    // A new tint changes inherited colors across the whole room. Skip
+    // passing titles until the selected cover slows into view.
+    if (pendingTint && !dragging && !pinch && speed < 0.15) {
+      pendingTint = false;
       illuminate(nodes[focus].querySelector("img")!);
+    }
     if (focus !== selected) {
       if (!wide && selected >= 0) fx.tick();
       const old = nodes[selected];
@@ -413,19 +499,13 @@ export function posterWall(list: HTMLOListElement) {
         node.append(note);
       }
       title.classList.toggle("long", item.title.length > 24);
-      meta.replaceChildren();
-      for (const value of [
-        item.category,
-        item.rating != null ? item.rating + " / 10" : "Unrated",
-        pad(focus + 1) + " / " + pad(items.length),
-      ]) {
-        const field = document.createElement("span");
-        field.textContent = value;
-        meta.append(field);
-      }
+      fields[0].textContent = item.category;
+      fields[1].textContent =
+        item.rating != null ? item.rating + " / 10" : "Unrated";
+      fields[2].textContent = pad(focus + 1) + " / " + pad(items.length);
       if (!reduced && !wide) {
-        title.getAnimations().forEach((a) => a.cancel());
-        title.animate(
+        titleMotion?.cancel();
+        titleMotion = title.animate(
           [
             { opacity: 0.45, transform: "translateY(9px)" },
             { opacity: 1, transform: "none" },
@@ -435,13 +515,11 @@ export function posterWall(list: HTMLOListElement) {
       }
       mapControl.setAttribute("aria-valuenow", String(focus + 1));
       mapControl.setAttribute("aria-valuetext", item.title);
-      map.clearRect(0, 0, 174, 90);
-      for (let j = 0; j < items.length; j++) {
-        const { left, top } = points[j];
-        map.fillStyle = j === focus ? "#ff7236" : "#fffc";
-        const r = j === focus ? 4.6 : 1.4;
-        map.fillRect(left - r, top - r, 2 * r, 2 * r);
-      }
+      map.clearRect(0, 0, mapBase.width, mapBase.height);
+      map.drawImage(mapBase, 0, 0);
+      map.fillStyle = "#ff7236";
+      const { left, top } = points[focus];
+      map.fillRect(left - 4.6, top - 4.6, 9.2, 9.2);
     }
   }
   function tick(now: number) {
@@ -792,14 +870,16 @@ export function posterWall(list: HTMLOListElement) {
       const entering = !active && data !== null;
       active = data !== null;
       document.body.classList.remove("overview");
+      list.classList.remove("atlas");
+      list.style.removeProperty("transform");
       anchor = null;
       coasting = false;
+      resident.clear();
       touches.clear();
       pinch = 0;
       saved = null;
       fx.reset();
       if (!data?.length) zoom = target = 1;
-      if (!active) list.classList.remove("atlas");
       cancelAnimationFrame(frame);
       frame = 0;
       clearTimeout(wheelTimer);
@@ -833,13 +913,20 @@ export function posterWall(list: HTMLOListElement) {
       );
       mapControl.setAttribute("aria-valuemax", String(items.length));
       const spacing = 148 / Math.max(...cols);
-      positions = items.map((_, i) => locate(i));
+      positions = items.map((item, i) => {
+        const url = cover(item.title);
+        return { ...locate(i), url, cell: cells.get(url) };
+      });
       points = positions.map(({ col, row }) => {
         return {
           left: 87 + col * spacing,
           top: 45 + wrap(row, rows) * (78 / rows),
         };
       });
+      dots.clearRect(0, 0, mapBase.width, mapBase.height);
+      dots.fillStyle = "#fffc";
+      for (const { left, top } of points)
+        dots.fillRect(left - 1.4, top - 1.4, 2.8, 2.8);
       if (rows === 1) y = ty = 0;
       list.classList.toggle("strip", rows === 1);
 
@@ -848,7 +935,7 @@ export function posterWall(list: HTMLOListElement) {
         list.style.setProperty("--preview-sheet", 'url("/wall-preview.webp")');
       }
       nodes.forEach((node, i) => {
-        const cell = cells.get(cover(items[i].title));
+        const { cell } = positions[i];
         if (cell != null) {
           node.classList.add("thumbnail");
           const percent = 100 / Math.max(1, span - 1);
@@ -866,6 +953,7 @@ export function posterWall(list: HTMLOListElement) {
         art.draggable = false;
         art.decoding = "async";
         art.onerror = () => {
+          if (!art.hasAttribute("src")) return;
           art.onerror = null;
           art.src = "/lens/northbound.webp";
         };

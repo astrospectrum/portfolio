@@ -395,10 +395,10 @@ main:has(ol:empty) .end {
     translate: 0 12px;
   }
 }
-#shelf .columns:has(~ [data-view="grid"]) {
+#shelf .columns:has(~ .shelf-stage [data-view="grid"]) {
   display: block;
 }
-.columns:has(~ [data-view="grid"]) span:not(#matches) {
+.columns:has(~ .shelf-stage [data-view="grid"]) span:not(#matches) {
   display: none;
 }
 #shelf ol[data-view="grid"] {

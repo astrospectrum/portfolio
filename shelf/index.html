@@ -8,6 +8,7 @@
       name="description"
       content="See what Sardor is watching, browse his watchlist and ratings, or pick a random title."
     />
+    <link rel="preload" as="fetch" href="/api/content?kind=shelf" crossorigin />
     <link rel="icon" href="/mark.svg" />
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="stylesheet" href="/src/shelf.css" />
@@ -19,6 +20,13 @@
         const layout = localStorage.getItem("shelf-layout-v2");
         const wall = layout !== "grid" && layout !== "list";
         document.body.classList.toggle("immersive", wall);
+        if (wall && !document.getElementById("title-data")) {
+          const preview = document.createElement("link");
+          preview.rel = "preload";
+          preview.as = "image";
+          preview.href = "/wall-preview.webp";
+          document.head.append(preview);
+        }
         document.body.dataset.theme =
           localStorage.getItem(
             wall ? "shelf-wall-theme" : "shelf-classic-theme",
@@ -209,7 +217,9 @@
           <p></p>
           <button>Browse collection →</button>
         </div>
-        <ol data-view="wall" aria-label="Titles"></ol>
+        <div class="shelf-stage">
+          <ol data-view="wall" aria-label="Titles"></ol>
+        </div>
         <div class="wall-hud">
           <button
             class="wall-home"

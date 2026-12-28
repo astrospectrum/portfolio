@@ -406,21 +406,24 @@ async function openShelf() {
         row.classList.toggle("perfect", rating === 10);
         previews.attach(row, label, i);
         if (note) label.append(span(note, "note micro"));
-        const score = span(
-          rating === undefined ? "—" : String(rating),
-          "score",
-        );
-        if (rating !== undefined) score.append(span("/10", "micro"));
+        if (immersive) row.append(label);
         else {
-          score.setAttribute("aria-label", "Unrated");
-          score.classList.add("unrated");
+          const score = span(
+            rating === undefined ? "—" : String(rating),
+            "score",
+          );
+          if (rating !== undefined) score.append(span("/10", "micro"));
+          else {
+            score.setAttribute("aria-label", "Unrated");
+            score.classList.add("unrated");
+          }
+          row.append(
+            span(String(i + 1).padStart(2, "0"), "num micro"),
+            label,
+            span(category, "type micro"),
+            score,
+          );
         }
-        row.append(
-          span(String(i + 1).padStart(2, "0"), "num micro"),
-          label,
-          span(category, "type micro"),
-          score,
-        );
         if (showcase) row.append(span("View details ↗", "open-feature"));
         if (list.dataset.view !== "list") {
           const save = document.createElement("button");

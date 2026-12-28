@@ -25,7 +25,7 @@ function liquid() {
   const gl = output.getContext("webgl", {
     alpha: false,
     antialias: false,
-    preserveDrawingBuffer: true,
+    failIfMajorPerformanceCaveat: true,
   });
   if (!gl) return;
   const program = gl.createProgram()!;
@@ -62,7 +62,7 @@ function liquid() {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   const uniform = gl.getUniformLocation(program, "flow");
   return (node: HTMLElement | null, flow: number) => {
-    const image = node?.querySelector("img");
+    const image = node?.firstElementChild as HTMLImageElement | undefined;
     if (
       !node ||
       !image?.naturalWidth ||
@@ -206,18 +206,8 @@ export function optics(list: HTMLOListElement) {
   cursor.className = "wall-pointer";
   cursor.ariaHidden = "true";
   if (!reduced) {
-    list.before(dust);
+    list.parentElement!.before(dust);
     body.append(cursor);
-    const grain = document.createElement("canvas");
-    grain.width = grain.height = 156;
-    const ctx = grain.getContext("2d")!,
-      pixels = ctx.createImageData(156, 156);
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = 255;
-      pixels.data[i + 3] = Math.random() * 26;
-    }
-    ctx.putImageData(pixels, 0, 0);
-    list.style.setProperty("--grain", "url(" + grain.toDataURL() + ")");
     for (let i = 0; i < 28; i++) {
       const mote = document.createElement("i");
       mote.style.cssText =
@@ -232,14 +222,30 @@ export function optics(list: HTMLOListElement) {
     }
   }
   let ripple: ReturnType<typeof liquid>,
-    initialized = false;
+    initialized = false,
+    flowing = false,
+    moving = false;
+  function warmup() {
+    if (initialized || reduced || !body.classList.contains("immersive")) return;
+    initialized = true;
+    ripple = liquid();
+  }
+  // Compile the first fling's shader outside the input handler.
+  if (!reduced && "requestIdleCallback" in window)
+    window.requestIdleCallback(warmup);
   function motion(node: HTMLElement, speed: number, dx: number) {
-    if (reduced) return;
-    if (speed > 0.35 && !initialized) {
-      initialized = true;
-      ripple = liquid();
+    if (reduced || (!speed && !moving)) return;
+    moving = speed > 0;
+    // A warm shader should not upload a texture for every slow pan.
+    // Keep drawing the tail once a fast fling has triggered the effect.
+    if (speed > 0.35) {
+      if (!initialized) warmup();
+      flowing = !!ripple;
     }
-    ripple?.(node, speed * Math.sign(dx || 1));
+    if (flowing) {
+      ripple?.(node, speed * Math.sign(dx || 1));
+      flowing = speed >= 0.055;
+    }
     if (speed > 0.36) tick(Math.sign(dx) * 0.6);
     dust.style.translate = -Math.sign(dx) * speed * 26 + "px 0";
   }
@@ -257,11 +263,15 @@ export function optics(list: HTMLOListElement) {
   function clear() {
     hovered?.classList.remove("living");
     hovered = null;
-    cursor.hidden = true;
+    if (!cursor.hidden) cursor.hidden = true;
   }
-  function lean(row: HTMLElement, x: number, y: number) {
+  function lean(
+    row: HTMLElement,
+    x: number,
+    y: number,
+    box = row.getBoundingClientRect(),
+  ) {
     hovered = row;
-    const box = row.getBoundingClientRect();
     const u = Math.max(-0.5, Math.min(0.5, (x - box.left) / box.width - 0.5)),
       v = Math.max(-0.5, Math.min(0.5, (y - box.top) / box.height - 0.5));
     row.classList.add("living");
@@ -281,6 +291,7 @@ export function optics(list: HTMLOListElement) {
     body.classList.remove("comparing");
     list.querySelector(".chosen")?.classList.remove("chosen");
     ripple?.(null, 0);
+    flowing = false;
   }
   list.addEventListener("pointerleave", clear);
   list.addEventListener("wheel", clear, { passive: true });
@@ -338,8 +349,10 @@ export function optics(list: HTMLOListElement) {
     )
       return;
     const row = (e.target as Element).closest<HTMLElement>("li");
-    if (row !== hovered) clear();
+    // Read the bounds before cursor writes can invalidate layout.
     const overview = list.classList.contains("atlas");
+    const box = row && !overview ? row.getBoundingClientRect() : null;
+    if (row !== hovered && hovered) clear();
     cursor.hidden = !!(e.target as Element).closest(".bookmark");
     const label = compare
       ? "Pair"
@@ -351,8 +364,8 @@ export function optics(list: HTMLOListElement) {
     if (cursor.textContent !== label) cursor.textContent = label;
     let x = e.clientX,
       y = e.clientY;
-    if (row && !overview) {
-      const { u, v } = lean(row, x, y);
+    if (row && box) {
+      const { u, v } = lean(row, x, y, box);
       x -= u * 14;
       y -= v * 14;
     }
