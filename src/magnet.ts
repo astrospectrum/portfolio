@@ -12,8 +12,6 @@ const excluded = [
   ".proofs",
   ".world-screen",
   ".product",
-  ".guest-sky",
-  ".guest-chart",
   ".skip-content",
   "#shelf li",
   "#desktop .title",

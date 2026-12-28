@@ -361,6 +361,6 @@ html.copper .booklet{background:#edc297}
  html:not(.lite) :is(.field-links,.hero-links,.extras,.next) a{position:relative}
  html:not(.lite) :is(.field-links,.hero-links,.extras,.next) a:before{content:"";position:absolute;inset:auto 0 0;height:1px;background:currentColor;scale:0 1;transform-origin:var(--edge,left);transition:scale .33s cubic-bezier(.2,.85,.23,1)}
  html:not(.lite) :is(.field-links,.hero-links,.extras,.next) a:is(:hover,:focus-visible):before{scale:1}
- html:not(.lite) :is(.photo-modes,.strip-tools,.sky-tools,#instruments,.menu-tools,.controls) button:active{scale:.94}
+ html:not(.lite) :is(.photo-modes,.strip-tools,.menu-tools,.controls) button:active{scale:.94}
 }
 

@@ -4,6 +4,7 @@ import { cover, originals } from "./library";
 import { reduced } from "./preferences";
 
 type Item = { title: string; category: string; rating?: number };
+const overviewZoom = 0.69;
 const wrap = (v: number, n: number) => v - n * Math.floor(v / n + 0.5);
 const clamp = (v: number, n: number) => Math.max(-n, Math.min(n, v));
 export function posterWall(list: HTMLOListElement) {
@@ -14,7 +15,7 @@ export function posterWall(list: HTMLOListElement) {
   );
   const span = Math.ceil(Math.sqrt(cells.size));
   const sheet = new Image();
-  sheet.fetchPriority = "low";
+  sheet.onload = () => list.classList.add("previews-ready");
   let failed = false;
   sheet.onerror = () => {
     failed = true;
@@ -38,8 +39,45 @@ export function posterWall(list: HTMLOListElement) {
   const touches = new Map<number, PointerEvent>();
   let pinch = 0,
     baseline = 1;
-  let pinchX = 0,
-    pinchY = 0;
+  type Anchor = { u: number; v: number; mx: number; my: number; even: boolean };
+  let anchor: Anchor | null = null;
+  const curvature = (z: number) =>
+    Math.min(1, Math.max(0, (z - overviewZoom) / (1 - overviewZoom)));
+  const spreadAt = (z: number) =>
+    Math.max(0, (overviewZoom - z) / (overviewZoom - minimum));
+
+  // Invert the same curved projection used by paint. Coordinates are in
+  // poster pitches, so the anchor survives the transition to a flat sheet.
+  function offsetAt(mx: number, my: number, z: number) {
+    const curve = curvature(z);
+    const horizontal = mx / z;
+    let u = horizontal;
+    for (let i = 0; curve && i < 6; i++)
+      u = horizontal / (1 - curve * 0.075 * Math.min(2.7, Math.abs(u)));
+    const v =
+      (my / z + ((curve * 0.044 * step) / pitch) * u * u) /
+      (1 - curve * 0.042 * Math.min(Math.abs(u), 3));
+    return { u, v };
+  }
+  function captureAnchor(mx: number, my: number) {
+    const { u, v } = offsetAt(mx, my, zoom);
+    const row = Math.round(y + v);
+    const even = cols[((row % rows) + rows) % rows] % 2 === 0;
+    return {
+      u: x + u - (even ? spreadAt(zoom) / 2 : 0),
+      v: y + v,
+      mx,
+      my,
+      even,
+    };
+  }
+  function align(point: Anchor) {
+    const { u, v } = offsetAt(point.mx, point.my, zoom);
+    if (items.length > 1)
+      x = tx = point.u - u + (point.even ? spreadAt(zoom) / 2 : 0);
+    if (rows > 1) y = ty = point.v - v;
+    vx = vy = 0;
+  }
   function midpoint() {
     const [a, b] = touches.values();
     return [
@@ -51,12 +89,15 @@ export function posterWall(list: HTMLOListElement) {
     const [a, b] = touches.values();
     return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   }
-  function magnify(value: number) {
+  function magnify(value: number, point: Anchor | null = null) {
+    anchor = point;
     target = Math.max(minimum, Math.min(2.2, value));
-    level.textContent =
+    const label =
       target <= minimum + 0.001 ? "All" : Math.round(target * 100) + "%";
-    minus.disabled = target <= minimum;
-    plus.disabled = target >= 2.2;
+    if (level.textContent !== label) level.textContent = label;
+    if (minus.disabled !== target <= minimum)
+      minus.disabled = target <= minimum;
+    if (plus.disabled !== target >= 2.2) plus.disabled = target >= 2.2;
     schedule();
   }
   minus.onclick = () => magnify(target / 1.45);
@@ -118,6 +159,7 @@ export function posterWall(list: HTMLOListElement) {
   const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
   let items: Item[] = [],
     nodes: HTMLLIElement[] = [],
+    positions: { row: number; col: number }[] = [],
     cols: number[] = [],
     rows = 0;
   let x = 0,
@@ -165,7 +207,12 @@ export function posterWall(list: HTMLOListElement) {
         } catch {
           return;
         }
-        if (!active || image.parentElement !== nodes[selected]) return;
+        if (
+          !active ||
+          zoom < overviewZoom ||
+          image.parentElement !== nodes[selected]
+        )
+          return;
         fx.tint(image);
         const layer = document.createElement("div");
         layer.style.backgroundImage = "url(" + JSON.stringify(image.src) + ")";
@@ -183,6 +230,8 @@ export function posterWall(list: HTMLOListElement) {
     );
   }
 
+  const friction = 5.8;
+  let coasting = false;
   // Exact critically damped spring, using elapsed seconds at any refresh rate.
   function follow(
     position: number,
@@ -190,7 +239,9 @@ export function posterWall(list: HTMLOListElement) {
     velocity: number,
     dt: number,
   ) {
-    const frequency = 16;
+    // A target one decay length ahead makes this exact exponential
+    // friction on release. Explicit navigation uses the faster spring.
+    const frequency = coasting ? friction : 16;
     const offset = position - target;
     const slope = velocity + frequency * offset;
     const decay = Math.exp(-frequency * dt);
@@ -212,7 +263,7 @@ export function posterWall(list: HTMLOListElement) {
     minimum = Math.min(
       0.58,
       (width * 0.96) / ((Math.max(...cols) + 1) * step),
-      (height * 0.6) / ((rows + 1) * pitch),
+      (height * 0.6) / ((rows + 0.5) * pitch),
     );
     magnify(fitting ? minimum : target);
     list.style.setProperty("--poster-width", step * 0.88 + "px");
@@ -232,15 +283,17 @@ export function posterWall(list: HTMLOListElement) {
   function paint() {
     if (!active || !items.length || !step) return;
     const cy = height * 0.49;
-    const curve = Math.max(0, Math.min(1, (zoom - minimum) / (1 - minimum)));
+    // Flatten the gallery before the whole collection comes into view.
+    const wide = zoom < overviewZoom;
+    const spread = spreadAt(zoom);
+    const curve = curvature(zoom);
     const speed = reduced
       ? 0
       : Math.min(
           1,
           dragging ? Math.hypot(dx, dy) / 2 : Math.hypot(vx, vy) / 12,
         );
-    const wide = zoom < 0.69;
-    list.classList.toggle("star-field", zoom < 0.36);
+    const changingView = wide !== list.classList.contains("atlas");
     list.classList.toggle("close-reading", zoom > 1.48);
     list.classList.toggle("atlas", wide);
     document.body.classList.toggle("overview", wide);
@@ -250,13 +303,37 @@ export function posterWall(list: HTMLOListElement) {
     // Each band wraps at its own length so an incomplete last row leaves no gap.
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i],
-        { row, col } = locate(i);
+        { row, col } = positions[i];
       const u = items.length === 1 ? 0 : wrap(col - x, cols[row % rows]),
         v = rows === 1 ? 0 : wrap(row - y, rows);
       const dist = u * u + v * v;
       if (dist < nearest) {
         nearest = dist;
         focus = i;
+      }
+      // Use a flat 2D layer and one shared contact sheet. Keep real buttons
+      // in place for pointer hit testing, keyboard navigation and comparison.
+      if (wide) {
+        // Center even rows between two covers. The wrap seam then sits
+        // between snap points, away from tiny movements during a pinch.
+        const count = cols[row % rows];
+        const offset = count % 2 === 0 ? 0.5 * spread : 0;
+        const left = width / 2 + wrap(u + offset, count) * step * zoom;
+        const top = cy + v * pitch * zoom;
+        const visible =
+          Math.abs(left - width / 2) < width / 2 + step * zoom * 0.5 &&
+          Math.abs(top - height / 2) < height / 2 + pitch * zoom * 0.5;
+        if (!visible) {
+          if (!node.hidden) node.hidden = true;
+          continue;
+        }
+        if (node.hidden) node.hidden = false;
+        node.style.transform = `translate(${left - step * 0.44}px,${top - step * 0.66}px) scale(${zoom})`;
+        if (failed || !node.classList.contains("thumbnail")) {
+          const art = node.firstElementChild as HTMLImageElement;
+          if (!art.hasAttribute("src")) art.src = cover(items[i].title);
+        }
+        continue;
       }
       const abs = Math.abs(u),
         far = Math.abs(v);
@@ -277,7 +354,7 @@ export function posterWall(list: HTMLOListElement) {
       const image = node.firstElementChild as HTMLImageElement;
       if (
         !image.hasAttribute("src") &&
-        ((!wide && target >= 0.69) ||
+        ((target >= overviewZoom && dist < 5) ||
           failed ||
           !node.classList.contains("thumbnail") ||
           dist < 0.5)
@@ -294,7 +371,7 @@ export function posterWall(list: HTMLOListElement) {
               speed * 0.045));
       const tilt = curve * clamp(u * 11, 34);
       const opacity = Math.max(0.24, 1 - curve * (0.135 * abs + 0.22 * far));
-      node.classList.toggle("distant", !reduced && !wide && dist > 3.65);
+      node.classList.toggle("distant", !reduced && dist > 3.65);
       node.style.transform =
         "translate3d(" +
         (width / 2 + horizontal) +
@@ -313,8 +390,11 @@ export function posterWall(list: HTMLOListElement) {
       node.style.zIndex = String(Math.max(1, 100 - Math.round(dist * 5)));
     }
     fx.motion(nodes[focus], wide ? 0 : speed, dragging ? dx : vx);
+    if (changingView && wide) clearTimeout(lightTimer);
+    if (!wide && (changingView || focus !== selected))
+      illuminate(nodes[focus].querySelector("img")!);
     if (focus !== selected) {
-      if (selected >= 0) fx.tick();
+      if (!wide && selected >= 0) fx.tick();
       const old = nodes[selected];
       old?.classList.remove("centered");
       if (old) for (const b of old.querySelectorAll("button")) b.tabIndex = -1;
@@ -343,7 +423,7 @@ export function posterWall(list: HTMLOListElement) {
         field.textContent = value;
         meta.append(field);
       }
-      if (!reduced) {
+      if (!reduced && !wide) {
         title.getAnimations().forEach((a) => a.cancel());
         title.animate(
           [
@@ -353,7 +433,6 @@ export function posterWall(list: HTMLOListElement) {
           { duration: 310, easing: ease },
         );
       }
-      illuminate(node.querySelector("img")!);
       mapControl.setAttribute("aria-valuenow", String(focus + 1));
       mapControl.setAttribute("aria-valuetext", item.title);
       map.clearRect(0, 0, 174, 90);
@@ -369,7 +448,16 @@ export function posterWall(list: HTMLOListElement) {
     frame = 0;
     const dt = Math.max(0, Math.min(48, now - last)) / 1000;
     last = now;
-    if (reduced || pointer >= 0) {
+    // Interpolate magnification in log space for an even perceived speed.
+    zoom =
+      reduced || pinch
+        ? target
+        : target * Math.pow(zoom / target, Math.exp(-dt * 15));
+    if (Math.abs(target - zoom) < 0.0008) zoom = target;
+    if (anchor) {
+      align(anchor);
+      if (!pinch && zoom === target) anchor = null;
+    } else if (reduced || pointer >= 0) {
       x = tx;
       y = ty;
       vx = vy = 0;
@@ -377,12 +465,12 @@ export function posterWall(list: HTMLOListElement) {
       [x, vx] = follow(x, tx, vx, dt);
       [y, vy] = follow(y, ty, vy, dt);
     }
-    zoom += (target - zoom) * (reduced || pinch ? 1 : 1 - Math.exp(-dt * 12));
     const settled =
       Math.abs(target - zoom) < 0.0008 &&
       Math.abs(tx - x) + Math.abs(ty - y) < 0.0006 &&
       Math.abs(vx) + Math.abs(vy) < 0.01;
     if (settled) {
+      coasting = false;
       vx = vy = 0;
       x = tx;
       y = ty;
@@ -398,12 +486,18 @@ export function posterWall(list: HTMLOListElement) {
     }
   }
   function snap() {
+    anchor = null;
+    coasting = false;
     tx = Math.round(tx);
     ty = rows > 1 ? Math.round(ty) : 0;
     schedule();
   }
   const resize = new ResizeObserver(() => {
-    if (active && items.length) {
+    if (
+      active &&
+      items.length &&
+      (width !== list.clientWidth || height !== list.clientHeight)
+    ) {
       size();
       paint();
     }
@@ -412,13 +506,18 @@ export function posterWall(list: HTMLOListElement) {
   list.addEventListener("pointerdown", (e) => {
     if (!active || !items.length || e.button !== 0 || fx.comparing()) return;
     if (e.pointerType === "touch") {
+      if (touches.size >= 2) return;
       touches.set(e.pointerId, e);
       if (touches.size === 2) {
+        // A poster may leave the viewport mid-pinch. Capture both fingers
+        // on the stationary wall so hiding a tile cannot cancel the gesture.
+        for (const id of touches.keys()) list.setPointerCapture(id);
+        clearTimeout(wheelTimer);
+        magnify(zoom);
         pinch = distance() || 1;
         baseline = zoom;
         const [mx, my] = midpoint();
-        pinchX = x + mx / zoom;
-        pinchY = y + my / zoom;
+        anchor = captureAnchor(mx, my);
         blocked = true;
         pointer = -1;
         dragging = false;
@@ -435,7 +534,15 @@ export function posterWall(list: HTMLOListElement) {
     }
     if (pointer !== -1 || pinch) return;
     clearTimeout(wheelTimer);
-    blocked = dragging = false;
+    if (target !== zoom) magnify(zoom);
+    anchor = null;
+    // A touch that brakes a moving wall shouldn't open the passing cover.
+    blocked =
+      coasting &&
+      e.pointerType === "touch" &&
+      Math.hypot(vx * step, vy * pitch) * zoom > 90;
+    coasting = false;
+    dragging = false;
     pointer = e.pointerId;
     px = startX = e.clientX;
     py = startY = e.clientY;
@@ -446,12 +553,9 @@ export function posterWall(list: HTMLOListElement) {
   });
   list.addEventListener("pointermove", (e) => {
     if (touches.has(e.pointerId)) touches.set(e.pointerId, e);
-    if (pinch && touches.size === 2) {
-      magnify((baseline * distance()) / pinch);
-      const [mx, my] = midpoint();
-      // Keep the same point on the wall under the midpoint of both fingers.
-      if (items.length > 1) x = tx = pinchX - mx / target;
-      if (rows > 1) y = ty = pinchY - my / target;
+    if (pinch && anchor && touches.size === 2) {
+      [anchor.mx, anchor.my] = midpoint();
+      magnify((baseline * distance()) / pinch, anchor);
       return;
     }
     if (e.pointerId !== pointer) return;
@@ -462,9 +566,11 @@ export function posterWall(list: HTMLOListElement) {
       list.setPointerCapture(pointer);
       list.classList.add("dragging");
     }
-    const dt = Math.max(8, e.timeStamp - time);
-    dx = 0.5 * dx + (0.5 * (px - e.clientX)) / dt;
-    dy = 0.5 * dy + (0.5 * (py - e.clientY)) / dt;
+    // Time-based smoothing gives 60 Hz and 120 Hz gestures the same weight.
+    const dt = Math.max(1, e.timeStamp - time);
+    const weight = 1 - Math.exp(-dt / 36);
+    dx += ((px - e.clientX) / dt - dx) * weight;
+    dy += ((py - e.clientY) / dt - dy) * weight;
     px = e.clientX;
     py = e.clientY;
     time = e.timeStamp;
@@ -478,25 +584,49 @@ export function posterWall(list: HTMLOListElement) {
     touches.delete(e.pointerId);
     if (pinch && touches.size < 2) {
       pinch = 0;
-      snap();
+      // Commit the last pinch sample even when both fingers lift before RAF.
+      zoom = target;
+      if (anchor) align(anchor);
+      anchor = null;
+      schedule();
+      const remaining = touches.values().next().value;
+      if (remaining && items.length > 1 && e.type === "pointerup") {
+        pointer = remaining.pointerId;
+        px = startX = remaining.clientX;
+        py = startY = remaining.clientY;
+        originX = x;
+        originY = y;
+        time = e.timeStamp;
+        dx = dy = 0;
+      }
       return;
     }
     if (e.pointerId !== pointer) return;
     pointer = -1;
     list.classList.remove("dragging");
-    if (dragging) {
-      blocked = true;
-      if (!reduced && e.type === "pointerup" && e.timeStamp - time < 85) {
-        const verticalStrip =
-          rows === 1 && Math.abs(startY - py) > Math.abs(startX - px);
-        const decay = Math.exp(-(e.timeStamp - time) / 48);
-        vx = clamp(((verticalStrip ? dy : dx) * 1000 * decay) / step, 15);
-        vy = rows === 1 ? 0 : clamp((dy * 1000 * decay) / pitch, 11);
-        tx += vx * 0.18;
-        ty += vy * 0.18;
+    if (!dragging) return;
+    blocked = true;
+    x = tx;
+    y = ty;
+    const age = Math.max(0, e.timeStamp - time);
+    if (!reduced && e.type === "pointerup" && age < 90) {
+      const verticalStrip =
+        rows === 1 && Math.abs(startY - py) > Math.abs(startX - px);
+      const decay = Math.exp(-age / 45);
+      const sx = (verticalStrip ? dy : dx) * decay;
+      const sy = rows === 1 ? 0 : dy * decay;
+      // Limit the vector as a whole to preserve diagonal flick direction.
+      const speed = Math.hypot(sx, sy);
+      if (speed > 0.06) {
+        const gain = (Math.min(1, 3 / speed) * 1000) / zoom;
+        vx = (sx * gain) / step;
+        vy = (sy * gain) / pitch;
+        tx += vx / friction;
+        ty += vy / friction;
+        coasting = true;
       }
     }
-    snap();
+    schedule();
     dragging = false;
   }
   window.addEventListener("pointerup", end);
@@ -519,7 +649,7 @@ export function posterWall(list: HTMLOListElement) {
       const row = (e.target as Element).closest("li");
       if (row && !(e.target as Element).closest(".bookmark")) {
         center(nodes.indexOf(row));
-        if (zoom < 0.69 && e.detail) {
+        if (zoom < overviewZoom && e.detail) {
           e.stopImmediatePropagation();
           saved = null;
           magnify(1);
@@ -530,30 +660,34 @@ export function posterWall(list: HTMLOListElement) {
     },
     true,
   );
-  let wheelTimer = 0,
-    lastWheel = -Infinity;
+  let wheelTimer = 0;
   list.addEventListener(
     "wheel",
     (e) => {
       if (!active || !items.length) return;
       e.preventDefault();
-      if (!e.shiftKey && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+      if (pointer >= 0 || pinch) return;
+      clearTimeout(wheelTimer);
+      coasting = false;
+      if (
+        e.ctrlKey ||
+        (!e.shiftKey && Math.abs(e.deltaY) >= Math.abs(e.deltaX))
+      ) {
         const amount = e.deltaY * (e.deltaMode ? 24 : 1);
-        // Lock the zoom-in to the chosen poster for the entire wheel gesture.
-        if (amount < 0 && zoom < 0.69 && e.timeStamp - lastWheel > 180) {
-          const row = (e.target as Element).closest("li");
-          if (row) center(nodes.indexOf(row));
-        }
-        lastWheel = e.timeStamp;
+        const point = captureAnchor(
+          (e.clientX - width / 2) / step,
+          (e.clientY - height * 0.49) / pitch,
+        );
         magnify(
           target *
             Math.exp(-clamp(amount * (e.ctrlKey ? 0.012 : 0.0026), 0.47)),
+          point,
         );
         return;
       }
+      anchor = null;
       tx += clamp(e.deltaX || e.deltaY, 150) / (step * zoom);
       schedule();
-      clearTimeout(wheelTimer);
       wheelTimer = window.setTimeout(snap, 125);
     },
     { passive: false },
@@ -658,6 +792,8 @@ export function posterWall(list: HTMLOListElement) {
       const entering = !active && data !== null;
       active = data !== null;
       document.body.classList.remove("overview");
+      anchor = null;
+      coasting = false;
       touches.clear();
       pinch = 0;
       saved = null;
@@ -683,15 +819,11 @@ export function posterWall(list: HTMLOListElement) {
       if (!items.length) return;
       selected = -1;
       if (!keep) x = y = tx = ty = 0;
-      rows =
-        items.length < 21
-          ? 1
-          : Math.max(
-              3,
-              Math.round(
-                Math.sqrt(items.length * (innerWidth < 650 ? 1.75 : 0.6)),
-              ),
-            );
+      // Fit the space between the toolbar and caption. An odd row count
+      // keeps the focused cover in the middle even at the smallest scale.
+      const aspect = (list.clientHeight * 0.6) / (list.clientWidth * 0.96);
+      const ideal = Math.sqrt((items.length * aspect) / 1.43);
+      rows = items.length < 21 ? 1 : Math.max(3, 2 * Math.floor(ideal / 2) + 1);
       // Center each row on a real poster, including the row straddling index zero.
       cols = Array.from(
         { length: rows },
@@ -701,8 +833,8 @@ export function posterWall(list: HTMLOListElement) {
       );
       mapControl.setAttribute("aria-valuemax", String(items.length));
       const spacing = 148 / Math.max(...cols);
-      points = items.map((_, i) => {
-        const { col, row } = locate(i);
+      positions = items.map((_, i) => locate(i));
+      points = positions.map(({ col, row }) => {
         return {
           left: 87 + col * spacing,
           top: 45 + wrap(row, rows) * (78 / rows),
@@ -741,7 +873,7 @@ export function posterWall(list: HTMLOListElement) {
       });
       size();
       paint();
-      if (entering && !reduced) {
+      if (entering && !reduced && zoom >= overviewZoom) {
         nodes.forEach((node, i) => {
           if (node.hidden) return;
           const { row, col } = locate(i);

@@ -31,9 +31,12 @@ try {
         });
       }
       await pinch("touchStart", 135);
-      await pinch("touchMove", 70);
+      for (const distance of [90, 50, 25, 12, 55, 120, 60, 15, 8])
+        await pinch("touchMove", distance);
       await pinch("touchEnd", 0);
-      assert.notEqual(await zoom.textContent(), "100%");
+      assert.equal(await zoom.textContent(), "All");
+      await p.waitForSelector("ol.atlas.previews-ready");
+      assert.equal(await p.locator("dialog[open]").count(), 0);
       await p.click(".wall-home");
     } else {
       await p.mouse.move(720, 440);
@@ -49,6 +52,16 @@ try {
     }
     await zoom.click();
     await p.waitForTimeout(1250);
+    await p.waitForSelector("ol.atlas.previews-ready");
+    const covers = await p.locator("ol li.thumbnail").evaluateAll((tiles) =>
+      tiles.map((tile) => {
+        const style = getComputedStyle(tile);
+        return [style.backgroundImage, style.backgroundPosition, style.willChange];
+      }),
+    );
+    assert(covers.length > 0);
+    assert(covers.every(([url, , hint]) => url.includes("wall-preview.webp") && hint === "auto"));
+    assert.equal(new Set(covers.map(([, position]) => position)).size, covers.length);
     assert.equal(
       await p.locator("ol li:visible").count(),
       await p.locator("ol li").count(),

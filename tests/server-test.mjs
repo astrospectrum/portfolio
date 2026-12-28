@@ -8,7 +8,7 @@ async function check(base) {
   for (const [from, to] of Object.entries({
     "/archive": "/projects",
     "/time-machine": "/projects",
-    "/observatory": "/#sky",
+    "/observatory": "/lab#solar-atlas",
     "/playground": "/lab?particles=1",
     "/now": "/#about",
     "/stats": "/shelf#stats",

@@ -736,8 +736,10 @@ header {
   width: calc(100% - 2 * var(--pad));
   border-radius: 100px;
   white-space: nowrap;
-  transition: width .58s cubic-bezier(.22,1,.36,1), top .48s ease,
-    padding .45s, background-color .3s, color .25s, box-shadow .3s;
+  transition: width .68s cubic-bezier(.65,0,.16,1), top .55s ease,
+    padding .55s, background-color .45s, color .35s, box-shadow .45s,
+    filter .4s, scale .55s cubic-bezier(.2,.7,.3,1),
+    transform .5s cubic-bezier(.22,1,.36,1);
 }
 header .brand {position:relative;min-height:44px}
 .progress-ring, .shortcuts, .current-section {display:none}
@@ -768,22 +770,26 @@ header.compact {
   border-radius:50%;
   box-shadow:inset 0 0 0 2.5px #ffffff12;
 }
-.compact .shortcuts {display:flex;gap:24px}
+.compact .shortcuts {display:flex;gap:24px;position:relative}
 .shortcuts a {min-height:44px;color:#c7c4bf;position:relative;transition:color .25s}
 .shortcuts a[aria-current], .shortcuts a:hover {color:white}
-.shortcuts a::after {
+.shortcuts::after {
   content:"";
   position:absolute;
   bottom:3px;
-  left:calc(50% - 2.5px);
+  left:-2.5px;
   width:5px;
   height:5px;
   background:var(--orange);
   border-radius:50%;
-  scale:0;
-  transition:scale .35s;
+  transform:translateX(var(--marker-x,0)) scale(0);
+  opacity:0;
+  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .2s;
 }
-.shortcuts a[aria-current]::after {scale:1}
+.shortcuts:has([aria-current])::after {
+  transform:translateX(var(--marker-x,0));
+  opacity:1;
+}
 .compact .actions {gap:12px}
 .compact #sound {width:44px;justify-content:center}
 .compact .bars {width:21px;height:7px}
@@ -806,14 +812,22 @@ header.compact {
   .compact .actions {gap:6px}
 }
 @media(prefers-reduced-motion:no-preference){
+  header:not(.compact) :is(.brand span, .clock, #sound span:last-child) {
+    transition:opacity .25s .32s;
+    @starting-style {opacity:0}
+  }
   .bio a small, footer h2 svg { transition: translate .35s ease-out; }
   .bio a:is(:hover, :focus-visible) small { translate: -8px 0; }
   footer a:is(:hover, :focus-visible) h2 svg { translate: .06em -.06em; }
-  .compact .shortcuts,.compact .current-section {
-    animation:chapter-in .38s .12s both;
+  html:not(.lite) header.compact.returning {transform:translateY(7px)}
+  html:not(.lite) .compact .shortcuts a,
+  html:not(.lite) .compact .current-section {
+    animation:chapter-in .42s .08s cubic-bezier(.22,1,.36,1) backwards;
   }
+  html:not(.lite) .compact .shortcuts a:nth-child(2) {animation-delay:.13s}
+  html:not(.lite) .compact .shortcuts a:nth-child(3) {animation-delay:.18s}
   @keyframes chapter-in {
-    from {opacity:0;transform:translateY(-5px)}
+    from {opacity:0;transform:translateY(9px)}
   }
 }
 

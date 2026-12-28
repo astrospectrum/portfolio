@@ -5,7 +5,6 @@ export const homeKeys = [
   "goldenhour",
   "35mm",
   "gravity",
-  "orbit",
   "b",
   "blackhole",
   "rewind",

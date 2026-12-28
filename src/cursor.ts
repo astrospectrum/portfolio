@@ -86,8 +86,6 @@ export function mountCursor() {
     if (el.closest(".bookmark,button.circle,[data-cursor]")) setMode("control");
     else if (el.closest(".menu-primary a,.photo-modes button:first-child"))
       setMode("enter");
-    else if (el.closest(".sky-tools button"))
-      setMode("explore");
     else if (el.closest(".proof-tile,.exhibit,#shelf li,.sheet-frames button"))
       setMode("view");
     else if (el.closest(".world-screen a,.project-link")) setMode("open");

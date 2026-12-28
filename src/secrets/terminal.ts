@@ -3,7 +3,6 @@ import { photos } from "../photos";
 
 const paths: Record<string, string> = {
   home: "/",
-  observatory: "/#sky",
   playground: "/lab?particles=1",
   rooms: "/photography/rooms",
   credits: "/credits",

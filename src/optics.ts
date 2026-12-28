@@ -315,8 +315,7 @@ export function optics(list: HTMLOListElement) {
     list.setPointerCapture(dragId);
   });
   list.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch" && hovered && e.isPrimary)
-      lean(hovered, e.clientX, e.clientY);
+    if (hovered && e.buttons && !compare) clear();
     if (compare && dragId === e.pointerId) {
       if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
         moved = true;

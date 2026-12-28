@@ -78,9 +78,7 @@ try {
     await p.keyboard.press("Escape");
     await p.keyboard.press("Escape");
     await go("/observatory");
-    await press("Telescope ×3");
-    await press("Full sky");
-    await shot("scope");
+    await p.waitForURL("**/lab#solar-atlas");
     await go("/time-machine");
     assert.equal(new URL(p.url()).pathname,"/projects");
     await go("/playground");

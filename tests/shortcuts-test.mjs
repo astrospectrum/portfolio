@@ -16,10 +16,6 @@ try {
   await p.keyboard.type("goldenhour");
   await p.keyboard.press("Enter");
   assert.equal(await p.getAttribute("body", "data-light"), "gold");
-  await p.click("#menu");
-  await p.keyboard.type("orbit");
-  await p.waitForSelector(".solar-model");
-  await p.keyboard.press("Escape");
   await p.keyboard.type("cinema");
   await p.waitForSelector(".exit-film");
   await p.click(".exit-film");
@@ -32,6 +28,9 @@ try {
   await p.waitForSelector("body.analog");
   await p.keyboard.type("35mm");
   assert.equal(await p.locator("body.analog").count(), 0);
+  await p.click("#menu");
+  await p.keyboard.type("orbit");
+  await p.waitForURL("**/lab#solar-atlas");
   const phone = await browser.newPage({
     viewport: { width: 390, height: 844 },
     isMobile: true,

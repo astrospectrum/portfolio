@@ -8,7 +8,6 @@ export const links = [
     "/photography/rooms",
     "Enter a room, drag to turn, then select a photograph.",
   ],
-  ["Night sky", "/#sky", "Tashkent · Telescope"],
   ["Particle playground", "/lab?particles=1", "Lab · Typography and gravity"],
   ["SardorOS", "/os", "Desktop · Games · Terminal"],
   ["Home", "/", "Index"],

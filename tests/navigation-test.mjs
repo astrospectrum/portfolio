@@ -11,8 +11,12 @@ try {
   page.setDefaultTimeout(6000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e));
-  await page.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/#work");
+  await page.goto((process.env.SITE_URL || "http://127.0.0.1:5174") + "/#home");
   await page.evaluate(() => document.fonts.ready);
+  async function expectWidthTransition() {
+    await page.waitForFunction(() => document.querySelector("header").dataset.resized === "yes");
+    await page.locator("header").evaluate((node) => delete node.dataset.resized);
+  }
   async function checkMenuOrigin() {
     const { offset, keyframe } = await page.evaluate(() => {
       const trigger = document.querySelector("#menu");
@@ -37,10 +41,19 @@ try {
   }
   for (const width of [1220, 390, 320, 700]) {
     await page.setViewportSize({ width, height: 800 });
+    await page.locator("header").evaluate(async (node) => {
+      // Finish any viewport resize before tracking the scroll transition.
+      await Promise.allSettled(node.getAnimations().map((animation) => animation.finished));
+      node.ontransitionend = (event) => {
+        if (event.target === node && event.propertyName === "width")
+          node.dataset.resized = "yes";
+      };
+      delete node.dataset.resized;
+    });
     await page.evaluate(() =>
       document.querySelector("#light").scrollIntoView({ behavior: "instant" }),
     );
-    await page.waitForTimeout(850);
+    await expectWidthTransition();
     await page.screenshot({ path: join(tmpdir(), "nav" + width + ".png") });
     assert(await page.isVisible("header.compact #menu"));
     assert.equal(await page.getAttribute(".rail a", "href"), "#light");
@@ -67,7 +80,7 @@ try {
     });
     await page.click("header .brand");
     await page.waitForFunction(() => window.scrollY === 0);
-    await page.waitForTimeout(650);
+    await expectWidthTransition();
     assert(!(await page.isVisible("header.compact")));
     await checkMenuOrigin();
     console.log(width, "passed");

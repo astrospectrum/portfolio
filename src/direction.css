@@ -174,7 +174,6 @@ body.ridge-type #home h1 {
   }
   #home .intro,
   .sun-track,
-  body > header,
   #home .rail {
     transition:
       scale 0.55s cubic-bezier(0.2, 0.7, 0.3, 1),

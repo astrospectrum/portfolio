@@ -46,6 +46,16 @@ const links = document.querySelectorAll<HTMLAnchorElement>(
   'header a, #navigation a[href^="#"]',
 );
 let current = "";
+let directionOrigin = scrollY;
+const shortcutBar = $(".shortcuts");
+function positionMarker() {
+  const active = shortcuts.find((link) => link.hasAttribute("aria-current"));
+  if (active && active.offsetWidth) {
+    shortcutBar.style.setProperty("--marker-x", `${active.offsetLeft + active.offsetWidth / 2}px`);
+  }
+}
+new ResizeObserver(positionMarker).observe(shortcutBar);
+
 function updateNavigation() {
   const distance = document.documentElement.scrollHeight - innerHeight;
   const progress = Math.max(0, Math.min(1, scrollY / Math.max(1, distance)));
@@ -56,12 +66,16 @@ function updateNavigation() {
   }
   if (distance > 0 && scrollY >= distance - 2) id = "contact";
 
-  header.classList.toggle(
-    "compact",
-    scrollY > Math.min(100, innerHeight * 0.12),
-  );
+  const compact = scrollY > Math.min(100, innerHeight * 0.12);
+  header.classList.toggle("compact", compact);
+  // Ignore small changes in direction from touch momentum.
+  if (!compact || Math.abs(scrollY - directionOrigin) > 14) {
+    header.classList.toggle("returning", compact && scrollY < directionOrigin);
+    directionOrigin = scrollY;
+  }
   header.style.setProperty("--remaining", String(1 - progress));
   if (current === id) return;
+  const previous = current;
   current = id;
   const hash = "#" + id;
   sectionName.textContent =
@@ -70,6 +84,17 @@ function updateNavigation() {
   for (const a of links) {
     if (a.hash === hash) a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
+  }
+  positionMarker();
+  if (!reduced && previous && sectionName.offsetWidth) {
+    const from = chapters.findIndex((chapter) => chapter.id === previous);
+    const to = chapters.findIndex((chapter) => chapter.id === id);
+    sectionName.getAnimations().forEach((animation) => animation.cancel());
+    sectionName.animate(
+      [{ opacity: 0, transform: `translateY(${to > from ? 9 : -9}px)` },
+       { opacity: 1, transform: "translateY(0)" }],
+      { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" },
+    );
   }
 }
 updateNavigation();

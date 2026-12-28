@@ -116,7 +116,7 @@
     },
     {
       "source": "/observatory",
-      "destination": "/#sky",
+      "destination": "/lab#solar-atlas",
       "permanent": true
     },
     {

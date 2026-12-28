@@ -343,7 +343,7 @@ const keys = names.filter(
   (k) =>
     k !== "b" &&
     k !== "nine" &&
-    (homePage || !homeKeys.includes(k) || k === "orbit"),
+    (homePage || !homeKeys.includes(k)),
 );
 let pendingB = 0;
 const origin = { x: 0.5, y: 0.5 };
@@ -385,7 +385,7 @@ let code = "",
 function hidden(name: string) {
   clearTimeout(pendingB);
   window.dispatchEvent(new Event("secret-stop"));
-  if (!homePage && homeKeys.includes(name) && name !== "orbit")
+  if (!homePage && homeKeys.includes(name))
     return location.assign("/?egg=" + encodeURIComponent(name));
   discover(name);
   code = "";

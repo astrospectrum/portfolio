@@ -1,83 +1,14 @@
-.guest-sky,
-.guest-chart {
-  position: relative;
-  isolation: isolate;
-}
-.night-view .guest-sky {
-  position: absolute;
-  right: 5vw;
-  top: 21%;
-  width: 35vw;
-  height: 43%;
-}
-.guest-sky svg,
-.guest-chart svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: #ffc79380;
-  stroke-width: 0.35;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.guest-sky .nova,
-.guest-chart .nova {
-  position: absolute;
-  translate: -50% -50%;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  background: radial-gradient(#fff9d9 3%, #ffba7844 25%, transparent 68%);
-  color: #ffdfaf;
-  border: none;
-  padding: 0;
-}
-.nova:before {
-  content: "";
-  background: currentColor;
-  width: 17px;
-  height: 17px;
-  clip-path: polygon(
-    50% 0,
-    58% 41%,
-    100% 50%,
-    58% 59%,
-    50% 100%,
-    42% 59%,
-    0 50%,
-    42% 41%
-  );
-}
-.nova:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  outline: 1px solid #ffd19d85;
-  border-radius: 100%;
-  color: white;
-  scale: 1.16;
-}
-.sky-tools {
+.guest-note {
   position: absolute;
   left: var(--edge);
   bottom: 6%;
-  display: flex;
-  align-items: center;
-  gap: 22px;
   font-size: 14px;
   color: #fff;
   text-shadow: 0 1px 6px #000;
-}
-.sky-tools :is(button, a) {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  text-shadow: inherit;
 }
-.sky-tools button:first-child {
-  color: #ffd19d;
-}
-.observatory,
 .home-panel {
   position: fixed;
   inset: 0;
@@ -98,31 +29,23 @@
   border: 1px solid #fff3;
   border-radius: 18px;
 }
-.observatory::backdrop,
 .home-panel::backdrop {
   background: #050712bc;
   backdrop-filter: blur(12px);
 }
-.sky-top,
-.sky-nav,
 .panel-bar {
   display: flex;
   align-items: center;
   gap: clamp(10px, 2vw, 26px);
-}
-.sky-top,
-.panel-bar {
   border-bottom: 1px solid #fff2;
   padding-bottom: 12px;
 }
-.sky-top button:last-child,
 .panel-bar button:last-child {
   font-size: 27px;
   margin-left: auto;
   width: 40px;
   justify-content: center;
 }
-.observatory :is(button, a),
 .home-panel :is(button, a) {
   min-height: 42px;
   font-size: 15px;
@@ -130,24 +53,9 @@
   align-items: center;
   color: inherit;
 }
-.observatory :is(button:hover, [aria-pressed="true"], a),
 .home-panel :is(button:hover, [aria-pressed="true"], a) {
   color: #ffb17b;
 }
-.sky-body:has(.sky-disc, .solar-model) {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  align-items: center;
-  gap: 3vw;
-  margin-top: 26px;
-}
-.sky-disc canvas,
-.solar-model {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-}
-.sky-legend h2,
 .home-panel h2 {
   font-size: clamp(32px, 4vw, 64px);
   letter-spacing: -0.06em;
@@ -155,104 +63,18 @@
   font-weight: 480;
   margin: 18px 0;
 }
-.sky-legend p,
-.home-panel p,
-.sky-body article p {
+.home-panel p {
   line-height: 1.55;
   font-size: 16px;
   color: #c9ced9;
   margin: 12px 0;
 }
-.sky-legend div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.sky-legend div button {
-  padding: 0 12px;
-  border: 1px solid #fff3;
-  border-radius: 24px;
-  font-size: 13px;
-}
-.sky-body small,
 .home-panel small {
   font: 13px/1.6 monospace;
   color: #ffbf95;
 }
-.guest-chart {
-  height: clamp(118px, 22vh, 200px);
-  display: grid;
-  place-items: center;
-  font-size: 50px;
-  color: #ffcf9b;
-}
-.sky-body article {
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-.sky-body blockquote {
-  font-size: clamp(21px, 2.6vw, 40px);
-  letter-spacing: -0.04em;
-  line-height: 1.24;
-  margin: 16px auto;
-  max-width: 32ch;
-  white-space: pre-wrap;
-}
-.sky-nav {
-  justify-content: space-between;
-  border-top: 1px solid #fff2;
-  margin-top: 30px;
-  padding-top: 12px;
-}
-.sky-nav button {
-  font-size: 23px;
-  width: 44px;
-  justify-content: center;
-}
-.sky-nav button:disabled {
-  opacity: 0.3;
-}
-.solar-model {
-  container-type: inline-size;
-  position: relative;
-}
-.solar-model :is(b, span) {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #fff3;
-  pointer-events: none;
-}
-.solar-model b {
-  width: 7%;
-  background: #ffe6ab;
-  box-shadow: 0 0 30px #ff9639;
-}
-.solar-model span.selected {
-  border-color: #ffb96c;
-}
-.solar-model i {
-  position: absolute;
-  top: 50%;
-  translate: -50% -50%;
-  aspect-ratio: 1;
-  border-radius: 100%;
-  pointer-events: auto;
-  cursor: pointer;
-}
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.lite) .observatory[open] .solar-model span {
-    animation: revolve linear infinite;
-  }
-  @keyframes revolve {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  html:not(.lite) :is(.home-panel, .observatory)[open] {
+  html:not(.lite) .home-panel[open] {
     animation: appear-day 0.42s cubic-bezier(0.2, 0.78, 0.22, 1);
   }
   @keyframes appear-day {
@@ -268,38 +90,13 @@
     min-height: max(490px, 64svh);
     padding-top: 145px;
   }
-  .night-view .guest-sky {
-    width: 86%;
-    right: 7%;
-    top: 14%;
-    height: 22%;
-  }
-  .sky-tools {
+  .guest-note {
     bottom: 5%;
-    gap: 14px;
-    font-size: 13px;
-  }
-  .sky-body:has(.sky-disc, .solar-model) {
-    display: block;
-  }
-  .sky-disc,
-  .solar-model {
-    max-width: 40vh;
-    margin: auto;
-  }
-  .sky-top button:not(:last-child) {
     font-size: 13px;
   }
 }
 @media (max-width: 380px) {
-  .sky-tools {
-    font-size: 12px;
-    gap: 10px;
-  }
-  .sky-top {
-    gap: 8px;
-  }
-  .sky-top button:not(:last-child) {
+  .guest-note {
     font-size: 12px;
   }
 }
@@ -364,8 +161,7 @@ body[data-light="night"] header:not(.compact) .bars {
     currentColor 0
   );
 }
-#home .intro,
-header:not(.compact) {
+#home .intro {
   transition: color 0.55s;
 }
 #home .hero-links {
@@ -447,9 +243,6 @@ body.quiet-screen {
       color 0.35s,
       background-color 0.35s;
   }
-}
-#contact .guest-sky svg {
-  transform: none;
 }
 @media (max-width: 680px) {
   #home .rail .frames {
@@ -758,21 +551,8 @@ body.quiet-screen {
 .activity button:hover {
   filter: brightness(1.5);
 }
-.observatory,
 .home-panel {
   height: auto;
-}
-.guest-sky svg,
-.guest-chart svg {
-  inset: 0;
-  pointer-events: none;
-}
-.moon-phase {
-  width: 46px;
-  height: 46px;
-  float: right;
-  border-radius: 50%;
-  box-shadow: 0 0 28px #ffdc8d32;
 }
 .world-art svg {
   position: absolute;
@@ -784,31 +564,10 @@ body.quiet-screen {
   stroke-width: 0.76;
   mix-blend-mode: screen;
 }
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.lite) .guest-chart polyline {
-    stroke-dasharray: 1;
-    animation: trace-stars 0.68s cubic-bezier(0.2, 0.73, 0.25, 1);
-  }
-  @keyframes trace-stars {
-    from {
-      stroke-dashoffset: 1;
-    }
-  }
-  html:not(.lite) .guest-chart .nova:before {
-    animation: star-pop 0.48s ease-out;
-  }
-  @keyframes star-pop {
-    from {
-      scale: 0.3;
-      opacity: 0.2;
-    }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .portrait-frame,
   #home .landscape,
-  #home .intro,
-  header:not(.compact) {
+  #home .intro {
     transition: none;
   }
 }
@@ -828,13 +587,6 @@ body.quiet-screen {
 @media(max-width:460px){#home .controls{gap:4px}#home .rail .frames{gap:6px}#home .rail .circle{width:40px}#home .rail{gap:4px}}
 
 
-.observatory #instruments {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 22px 0;
-}
-.observatory #instruments :is(a, button),
 #installation > div button,
 #installation > div a {
   font:
@@ -848,27 +600,9 @@ body.quiet-screen {
   align-items: center;
   margin: 3px;
 }
-.observatory #instruments :is(a, button):hover,
-.observatory #instruments [aria-pressed="true"],
 #installation > div button:hover {
   background: #f5eadb;
   color: #181512;
-}
-.observatory #installation {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) 1fr;
-  align-items: center;
-  gap: 6vw;
-}
-.sky-scope canvas {
-  display: block;
-  width: 100%;
-  cursor: zoom-in;
-  aspect-ratio: 1;
-  max-width: 72vh;
-  border: 1px solid #ffffff29;
-  border-radius: 100%;
-  background: radial-gradient(#243656, #080f23);
 }
 #installation input {
   display: block;
@@ -876,5 +610,3 @@ body.quiet-screen {
   margin-bottom: 24px;
   accent-color: #ffa463;
 }
-
-.observatory #installation p{line-height:1.5;margin-bottom:16px}.observatory #installation input{min-height:36px}@media(max-width:780px){.observatory #installation{grid-template-columns:1fr}}

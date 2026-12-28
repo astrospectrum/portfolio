@@ -1,7 +1,6 @@
 import { atmosphere } from "./atmosphere";
 import { found } from "./secrets/archive";
 import { reduced } from "./preferences";
-import { skybook } from "./skybook";
 import "./day.css";
 export const light = { night: 0, warmth: 0, drag: 0 };
 export function stored(key: string) {
@@ -22,7 +21,6 @@ export function day(
 ) {
   const body = document.body,
     home = document.querySelector<HTMLElement>("#home")!;
-  const orbit = skybook(chime);
   atmosphere(home);
   const control = document.createElement("label");
   control.className = "light-dial";
@@ -137,7 +135,7 @@ export function day(
   panel.className = "home-panel making";
   panel.ariaLabel = "Behind the scenes";
   panel.innerHTML =
-    '<div class="panel-bar">Behind the scenes<button aria-label="Close">×</button></div><h2>Between Code &amp; Light</h2><p>The opening landscape is drawn with WebGL. Drag across it and the next exposure bends through the previous one. Scroll down and the ridge becomes the horizon behind the contact sky.</p><p>Five photographs from Renessans oromgohi form the camera roll. The viewfinder pulls back into the exact position of each print on the contact sheet.</p><p>Every guest star starts as a note I approve. The separate sky map plots selected stars from Tashkent using local sidereal time.</p><small></small><p><a href="/behind">Explore the layers ↗</a> · <a href="https://github.com/astrospectrum/portfolio">View the source ↗</a></p>';
+    '<div class="panel-bar">Behind the scenes<button aria-label="Close">×</button></div><h2>Between Code &amp; Light</h2><p>The opening landscape is drawn with WebGL. Drag across it and the next exposure bends through the previous one. Scroll down and the ridge becomes the horizon behind the contact sky.</p><p>Five photographs from Renessans oromgohi form the camera roll. The viewfinder pulls back into the exact position of each print on the contact sheet.</p><small></small><p><a href="/behind">Explore the layers ↗</a> · <a href="https://github.com/astrospectrum/portfolio">View the source ↗</a></p>';
   body.append(panel);
   panel.querySelector("button")!.onclick = () => panel.close();
   function making() {
@@ -184,9 +182,6 @@ export function day(
       return;
     }
     switch (key) {
-      case "orbit":
-        orbit();
-        break;
       case "b":
         making();
         break;
@@ -218,7 +213,7 @@ export function day(
         if (!reduced)
           document
             .querySelectorAll<HTMLElement>(
-              ".rail .circle,.ticks i,.hero-links a,.brand svg,.sky-tools button",
+              ".rail .circle,.ticks i,.hero-links a,.brand svg",
             )
             .forEach((n, i) => {
               const r = n.getBoundingClientRect();

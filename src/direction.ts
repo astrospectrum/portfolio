@@ -1,5 +1,22 @@
 import "./direction.css";
-import { moon } from "./skybook";
+const rad = Math.PI / 180;
+function moon(now: number) {
+  const days = now / 86400000 - 10957.5;
+  const anomaly = (134.963 + 13.064993 * days) * rad,
+    elongation = (297.85 + 12.190749 * days) * rad;
+  const angle =
+    elongation +
+    rad *
+      (6.289 * Math.sin(anomaly) +
+        1.274 * Math.sin(2 * elongation - anomaly) +
+        0.658 * Math.sin(2 * elongation) -
+        1.915 * Math.sin((357.53 + 0.9856 * days) * rad));
+  return {
+    light: Math.round(50 - 50 * Math.cos(angle)),
+    waxing: Math.sin(angle) > 0,
+  };
+}
+
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 export function direction(menu: HTMLDialogElement, reduced: boolean) {
   const home = document.querySelector<HTMLElement>("#home")!;
@@ -193,10 +210,10 @@ export function direction(menu: HTMLDialogElement, reduced: boolean) {
   new ResizeObserver(schedule).observe(document.body);
   schedule();
   const m = moon(Date.now());
-  const phase = document.createElement("a");
-  phase.href = "#sky";
+  const phase = document.createElement("span");
+  phase.role = "img";
   phase.className = "lunar";
-  phase.ariaLabel = "Open telescope · Moon " + m.light + "% illuminated";
+  phase.ariaLabel = "Moon " + m.light + "% illuminated";
   phase.title = phase.ariaLabel;
   const disc = document.createElement("canvas");
   disc.width = disc.height = 120;

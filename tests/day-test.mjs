@@ -16,16 +16,6 @@ try {
     p.setDefaultTimeout(7000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    await p.route("**/api/guestbook?sky=1", (r) =>
-      r.fulfill({
-        json: Array.from({ length: 12 }, (_, i) => ({
-          id: "aa23-" + i,
-          name: "Reader " + i,
-          message: "Test " + i + " <script>",
-          date: "2026-05-01",
-        })),
-      }),
-    );
     await p.route("**/api/content?kind=now", (r) =>
       r.fulfill({ json: [{ value: { work: "Learning English." } }] }),
     );
@@ -42,9 +32,6 @@ try {
     assert.equal(await p.textContent("#count"), "02");
     await p.keyboard.type("goldenhour");
     assert.equal(await p.getAttribute("body", "data-light"), "gold");
-    await p.keyboard.type("orbit");
-    await p.waitForSelector(".solar-model");
-    await p.keyboard.press("Escape");
     const visit = async (id) => {
       await p
         .locator(id)
@@ -67,18 +54,9 @@ try {
     await p.waitForSelector(".activity button");
     await p.keyboard.press("Escape");
     await visit("#contact");
-    await p.click(".guest-sky .nova");
-    await p.waitForSelector(".observatory[open]");
-    assert.match(
-      await p.textContent(".observatory blockquote"),
-      /Test 0 <script>/,
-    );
-    await p.keyboard.press("ArrowLeft");
-    assert.match(await p.textContent(".observatory blockquote"), /Test 11/);
-    await p.click(".sky-top button:nth-child(2)");
-    await p.click(".sky-legend div button");
-    assert.match(await p.textContent(".star-names"), /°/);
-    await p.keyboard.press("Escape");
+    assert.equal(await p.locator(".observatory, .guest-sky, .sky-tools").count(), 0);
+    assert.equal(await p.getAttribute(".guest-note", "href"), "/guestbook");
+    assert(await p.isVisible("#starlight"));
     assert.equal(
       await p.evaluate(() => document.documentElement.scrollWidth),
       width,
