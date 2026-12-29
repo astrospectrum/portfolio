@@ -1,4 +1,4 @@
-import { featured } from "../photos";
+import { featured } from "../photos.ts";
 
 // Reserve the pinned scroll distance before any gallery code or photos load.
 export const step = 52;

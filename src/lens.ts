@@ -362,9 +362,9 @@ export function lens(reduced: boolean) {
     }
     stage.style.setProperty("--sheet", String(t));
   }
-  function sheetProgress(amount: number, animate = false) {
+  function sheetProgress(amount: number, animate = false, visibleTrack = true) {
     const visible = amount > 0.5;
-    if (amount > 0 && !sheet.dataset.loaded) {
+    if (visibleTrack && amount > 0 && !sheet.dataset.loaded) {
       for (const image of frames.querySelectorAll("img"))
         image.src = image.dataset.src!;
       sheet.dataset.loaded = "true";
@@ -481,7 +481,9 @@ export function lens(reduced: boolean) {
     const bounds = homeLayout().bounds.get(track.id)!;
     const top = bounds.top - scrollY;
     const bottom = top + bounds.height;
-    const side = top >= innerHeight ? -1 : bottom <= 0 ? 1 : 0;
+    // Scroll positions are rounded to device pixels. A fractional sliver
+    // at a section boundary must not load the five contact sheet originals.
+    const side = top >= innerHeight - 1 ? -1 : bottom <= 1 ? 1 : 0;
     if (side && side === offscreen) return;
     offscreen = side;
     const h = stage.offsetHeight;
@@ -495,8 +497,8 @@ export function lens(reduced: boolean) {
     const pull = Math.min(1, Math.max(0, (distance - roll - 10) / 43));
     if (pull < 1) returnIndex = undefined;
     if (returnIndex === undefined) show(next, Math.sign(next - active));
-    sheetProgress(pull * pull * (3 - 2 * pull));
-    if (top < innerHeight && bottom > 0) {
+    sheetProgress(pull * pull * (3 - 2 * pull), false, side === 0);
+    if (!side) {
       const entry = Math.max(0, top / h);
       const exit = Math.max(0, 1 - bottom / h);
       if (entry > 0.6) entering = true;
@@ -566,8 +568,9 @@ export function lens(reduced: boolean) {
         console.warn("Using photo crossfade", error);
       }
     },
-    // Begin decoding just before the first frame enters the viewport.
-    { rootMargin: "0px 0px -1px 0px" },
+    // Edge contact at either end is not a visible frame. In particular,
+    // a restored #about visit must not fetch every full-size photograph.
+    { rootMargin: "-1px 0px" },
   );
   near.observe(track);
   stage.onpointermove = (e) => {

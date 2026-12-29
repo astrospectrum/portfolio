@@ -1,14 +1,9 @@
 import { homeLayout } from "./home-layout";
 import { direction } from "./direction";
 import { day, stored, save } from "./day";
-import "./night.css";
-import "./worlds.css";
 import { reduced } from "./preferences";
 import { opening, setupOpening, audioContext } from "./opening";
-
 import { cinema } from "./cinema";
-import { length as trackLength } from "./camera/layout";
-import "./lens.css";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
@@ -51,8 +46,7 @@ function startClock() {
   document.addEventListener("visibilitychange", tick);
 }
 
-if (!reduced)
-  $(".lens-track").style.height = `calc(100dvh + ${trackLength}svh)`;
+document.documentElement.classList.toggle("pinned-lens", !reduced);
 
 const menu = $<HTMLDialogElement>("#navigation");
 const menuButton = $("#menu");
@@ -137,6 +131,9 @@ window.addEventListener(
 );
 window.addEventListener("resize", updateNavigation);
 new ResizeObserver(updateNavigation).observe(document.body);
+requestAnimationFrame(() =>
+  requestAnimationFrame(() => header.classList.add("nav-ready")),
+);
 
 let menuMotion: Animation | undefined;
 let closing = false;

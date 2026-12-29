@@ -6,8 +6,21 @@
 <meta name="description" content="Software engineer and photographer in Tashkent, Uzbekistan. Explore AstroSpectrum, landscape photography and the work of Sardor Sunatullayev.">
 <link rel="icon" href="/mark.svg"><link rel="preload" href="/ridge.avif" type="image/avif" as="image" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2">
-<link rel="stylesheet" href="/src/style.css">
 <link rel="stylesheet" href="/src/opening/intro.css">
+<link rel="stylesheet" href="/src/home.css">
+<link rel="stylesheet" href="/src/style.css">
+<!-- lens-distance -->
+<script>
+  // Match preferences.ts before the browser resolves fragments or restores scroll.
+  (() => {
+    const device = navigator;
+    if (device.connection?.saveData || (device.deviceMemory ?? 8) <= 2 ||
+        (device.hardwareConcurrency || 8) <= 2 ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try { if (localStorage.getItem("portfolio-lite") === "on") return; } catch {}
+    document.documentElement.classList.add("pinned-lens");
+  })();
+</script>
 </head>
 <body>
 <!-- opening -->
@@ -29,6 +42,20 @@
 <div class="actions"><button id="sound" aria-pressed="false"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>Sound <b>off</b></span></button>
 <button id="menu" aria-haspopup="dialog" aria-controls="navigation" aria-expanded="false">Menu <span class="bars"></span></button></div>
 </header>
+<script>
+  // Start at the correct navbar width when returning to a lower chapter.
+  (() => {
+    let compact = /^#(light|work|about|explore|contact)$/.test(location.hash);
+    if (!location.hash) {
+      compact = history.state?.savedY > 100;
+      try {
+        if (performance.getEntriesByType("navigation")[0]?.type === "reload")
+          compact = sessionStorage.getItem("home-compact") === "true";
+      } catch {}
+    }
+    if (compact) document.querySelector("header").classList.add("compact");
+  })();
+</script>
 <dialog id="navigation" aria-label="Navigation">
   <div class="menu-head">
     <a class="micro" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg> Sardor</a>

@@ -1,5 +1,4 @@
 import { homeLayout } from "./home-layout";
-import "./direction.css";
 const rad = Math.PI / 180;
 function moon(now: number) {
   const days = now / 86400000 - 10957.5;

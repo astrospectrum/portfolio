@@ -1,7 +1,6 @@
 import { atmosphere } from "./atmosphere";
 import { found } from "./secrets/archive";
 import { reduced } from "./preferences";
-import "./day.css";
 export const light = { night: 0, warmth: 0, drag: 0 };
 export function stored(key: string) {
   try {
@@ -251,6 +250,9 @@ export function day(change: (direction: number) => void) {
   }
   window.addEventListener("pagehide", () => {
     if (window !== window.top) return;
+    try {
+      sessionStorage.setItem("home-compact", String(document.querySelector("header")!.classList.contains("compact")));
+    } catch {}
     const sections = [...document.querySelectorAll("main>section,footer")];
     const section = sections
       .reverse()

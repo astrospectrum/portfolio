@@ -6,6 +6,7 @@ import analyzeShot from "./api/analyze-shot.js";
 import sharp from "sharp";
 import { wallPreviews } from "./scripts/wall-previews.ts";
 import { photos } from "./src/photos.ts";
+import { length as trackLength } from "./src/camera/layout.ts";
 import admin from "./api/admin.js";
 import guestbook from "./api/guestbook.js";
 import {
@@ -281,6 +282,8 @@ export default defineConfig({
             .filter(Boolean)
             .filter((part) => part !== "index.html")
             .join("/");
+          if (context.path === "/index.html")
+            html = html.replace("<!-- lens-distance -->", `<style>.pinned-lens .lens-track{height:calc(100dvh + ${trackLength}svh)}</style>`);
           html = withReadingView(html, slug);
           const share =
             (

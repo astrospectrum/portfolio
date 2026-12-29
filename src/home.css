@@ -1,0 +1,11 @@
+/* Keep homepage geometry available before deferred modules execute. */
+@import "./direction.css";
+@import "./day.css";
+@import "./night.css";
+@import "./worlds.css";
+@import "./lens.css";
+
+/* Only animate changes after the initial scroll position has settled. */
+header:not(.nav-ready) {
+  transition: none;
+}
