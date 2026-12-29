@@ -1,3 +1,4 @@
+import { qualityController } from "../performance";
 import { lite } from "../preferences";
 import bloom from "./bloom.frag?raw";
 import { fluid, orbits } from "./physics";
@@ -188,11 +189,31 @@ export function createEngine(canvas: HTMLCanvasElement) {
     h = 0,
     iw = 0,
     ih = 0;
+  const adjust = qualityController(lite ? 0.52 : 0.61, lite ? 0.65 : 1);
   let fresh = true,
     transition = 1,
-    quality = lite ? 0.65 : 1,
-    fast = 0,
-    slow = 0;
+    quality = lite ? 0.65 : 1;
+  // Keep dormant framebuffer attachments complete at one pixel. Allocate
+  // full history only for transitions and the dye pair only for live ink.
+  const sizes = new Map<WebGLTexture, number>();
+  function storage(t: ReturnType<typeof target>, width = 1, height = 1) {
+    const size = width * 65536 + height;
+    if (sizes.get(t.tex) === size) return;
+    sizes.set(t.tex, size);
+    gpu.activeTexture(gpu.TEXTURE0);
+    gpu.bindTexture(gpu.TEXTURE_2D, t.tex);
+    gpu.texImage2D(
+      gpu.TEXTURE_2D,
+      0,
+      gpu.RGBA,
+      width,
+      height,
+      0,
+      gpu.RGBA,
+      gpu.UNSIGNED_BYTE,
+      null,
+    );
+  }
   function resize() {
     const dpr =
       Math.min(
@@ -208,36 +229,9 @@ export function createEngine(canvas: HTMLCanvasElement) {
     const factor = Math.min(1, 800 / Math.max(w, h));
     iw = Math.round(w * factor);
     ih = Math.round(h * factor);
-    gpu.activeTexture(gpu.TEXTURE0);
-    for (const t of [image, last, read, write]) {
-      const small = t === read || t === write;
-      gpu.bindTexture(gpu.TEXTURE_2D, t.tex);
-      gpu.texImage2D(
-        gpu.TEXTURE_2D,
-        0,
-        gpu.RGBA,
-        small ? iw : w,
-        small ? ih : h,
-        0,
-        gpu.RGBA,
-        gpu.UNSIGNED_BYTE,
-        null,
-      );
-    }
-    for (const t of glow) {
-      gpu.bindTexture(gpu.TEXTURE_2D, t.tex);
-      gpu.texImage2D(
-        gpu.TEXTURE_2D,
-        0,
-        gpu.RGBA,
-        w >> 2,
-        h >> 2,
-        0,
-        gpu.RGBA,
-        gpu.UNSIGNED_BYTE,
-        null,
-      );
-    }
+    storage(image, w, h);
+    storage(last);
+    for (const t of glow) storage(t, Math.max(1, w >> 2), Math.max(1, h >> 2));
     for (const pass of [main, points, dye, final]) {
       pass.use();
       gpu.uniform2f(pass.u("res"), w, h);
@@ -264,22 +258,16 @@ export function createEngine(canvas: HTMLCanvasElement) {
     return u;
   }
   function render(elapsed: number, dt: number) {
-    if (elapsed > 0.042 && elapsed < 0.5 && dt > 0) slow++;
-    else slow = Math.max(0, slow - 1);
-    // Recover detail after a sustained smooth interval. Never resize live ink
-    // buffers during a stroke or interrupt the transition between scenes.
-    const ceiling = lite ? 0.65 : 1;
-    const stable = transition === 1 && state.scene !== 5 && !state.down;
-    fast = stable && dt > 0 && elapsed < (lite ? 0.037 : 0.02) ? fast + 1 : 0;
-    if (slow > 18 && quality > 0.61 && stable) {
-      quality *= 0.8;
-      slow = 0;
-    } else if (quality < ceiling && fast >= 240) {
-      quality = Math.min(ceiling, quality / 0.8);
-      fast = 0;
-    }
-    resize();
     const n = state.scene;
+    const stable = transition === 1 && n !== 5 && !state.down && dt > 0;
+    const capped = lite || document.documentElement.classList.contains("eco");
+    quality = adjust(elapsed * 1000, stable, capped ? 33.33 : 16.67);
+    resize();
+    if (fresh) {
+      for (const t of [read, write])
+        storage(t, n === 5 ? iw : 1, n === 5 ? ih : 1);
+      if (n !== 5) liquid = undefined;
+    }
     gpu.activeTexture(gpu.TEXTURE0);
     if (n === 5 && (fresh || dt > 0 || state.down)) {
       if (fresh || !liquid) liquid = fluid(w / h);
@@ -337,6 +325,7 @@ export function createEngine(canvas: HTMLCanvasElement) {
     gpu.bindFramebuffer(gpu.FRAMEBUFFER, image.fbo);
     gpu.bindTexture(gpu.TEXTURE_2D, read.tex);
     const u = use(main);
+    if (n !== 5) fresh = false;
     if (n === 6) gpu.uniform4fv(u("orbits[0]"), orbits(state.phase));
     const camera =
       n === 7 && !!state.video.srcObject && state.video.readyState >= 2;
@@ -403,19 +392,25 @@ export function createEngine(canvas: HTMLCanvasElement) {
     final.use();
     const post = final.u;
     gpu.uniform1i(post("scene"), n);
+    const blending = transition < 1;
     transition = Math.min(1, transition + elapsed * 1.02);
     gpu.uniform1f(
       post("transition"),
       transition * transition * (3 - 2 * transition),
     );
     gpu.drawArrays(gpu.TRIANGLES, 0, 3);
+    if (blending && transition === 1) storage(last);
     return transition < 1;
   }
   return {
     render,
     change(animate: boolean) {
-      if (!animate) transition = 1;
+      if (!animate) {
+        transition = 1;
+        storage(last);
+      }
       if (w && animate) {
+        storage(last, w, h);
         gpu.bindFramebuffer(gpu.READ_FRAMEBUFFER, image.fbo);
         gpu.bindFramebuffer(gpu.DRAW_FRAMEBUFFER, last.fbo);
         gpu.blitFramebuffer(

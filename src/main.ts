@@ -1,3 +1,4 @@
+import { homeLayout } from "./home-layout";
 import { direction } from "./direction";
 import { day, stored, save } from "./day";
 import "./night.css";
@@ -28,13 +29,28 @@ function startClock() {
     timeZone: "Asia/Tashkent",
     timeStyle: "medium",
   });
-  const clocks = document.querySelectorAll("time");
+  const clocks = new Set<Element>();
+  let timer = 0;
   function tick() {
+    clearTimeout(timer);
+    if (document.hidden || !clocks.size) return;
     const time = clock.format(new Date());
     clocks.forEach((el) => (el.textContent = time));
+    timer = window.setTimeout(tick, 1010 - Date.now() % 1000);
   }
-  tick();
-  setInterval(tick, 1000);
+  const visible = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) clocks.add(entry.target);
+      else clocks.delete(entry.target);
+    }
+    tick();
+  }, { rootMargin: "100px" });
+  const initialTime = clock.format(new Date());
+  document.querySelectorAll("time").forEach((el) => {
+    el.textContent = initialTime;
+    visible.observe(el);
+  });
+  document.addEventListener("visibilitychange", tick);
 }
 
 const menu = $<HTMLDialogElement>("#navigation");
@@ -62,11 +78,12 @@ function positionMarker() {
 new ResizeObserver(positionMarker).observe(shortcutBar);
 
 function updateNavigation() {
-  const distance = document.documentElement.scrollHeight - innerHeight;
+  const layout = homeLayout();
+  const distance = layout.height - innerHeight;
   const progress = Math.max(0, Math.min(1, scrollY / Math.max(1, distance)));
   let id = "home";
   for (const chapter of chapters) {
-    if (chapter.getBoundingClientRect().top <= innerHeight * 0.38)
+    if (layout.bounds.get(chapter.id)!.top <= scrollY + innerHeight * 0.38)
       id = chapter.id;
   }
   if (distance > 0 && scrollY >= distance - 2) id = "contact";
@@ -270,8 +287,10 @@ if (!reduced) {
   let lastExit = -1;
   function compose() {
     const h = innerHeight;
-    const exit = Math.min(1, scrollY / home.offsetHeight);
-    const bounds = about.getBoundingClientRect();
+    const { bounds } = homeLayout();
+    const exit = Math.min(1, scrollY / bounds.get("home")!.height);
+    const aboutBox = bounds.get("about")!;
+    const top = aboutBox.top - scrollY;
     if (exit !== lastExit) {
       lastExit = exit;
       intro.style.translate = "0 " + exit * 12 + "vh";
@@ -284,10 +303,10 @@ if (!reduced) {
       intro.style.opacity = String(1 - ease(exit * 1.4));
       rail.style.opacity = String(1 - ease(exit * 2));
     }
-    if (bounds.top <= h && bounds.bottom >= 0) {
+    if (top <= h && top + aboutBox.height >= 0) {
       const p = ease(
-        (h - bounds.top) /
-          Math.min(h * 0.62, Math.max(220, bounds.height * 0.72)),
+        (h - top) /
+          Math.min(h * 0.62, Math.max(220, aboutBox.height * 0.72)),
       );
       title.style.translate = (p - 1) * 9 + "vw 0";
       title.style.opacity = String(p);

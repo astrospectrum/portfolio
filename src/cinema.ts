@@ -1,3 +1,4 @@
+import { qualityController } from "./performance";
 import { sky } from "./atmosphere";
 import { effect } from "./secrets/archive";
 import { light } from "./day";
@@ -130,9 +131,7 @@ export async function cinema(
     pull = 0,
     speed = 0,
     position = scrollY;
-  let budget = 2200000,
-    slow = 0,
-    fast = 0;
+  const quality = qualityController(Math.sqrt(680000 / 2200000));
   const events = new AbortController();
   const options = { passive: true, signal: events.signal };
   window.addEventListener("pointermove", aim, options);
@@ -205,18 +204,12 @@ export async function cinema(
       return;
     const time = now * 0.001;
     const delta = now - previous;
-    if (delta > 0 && delta < 230) {
-      slow = delta > 26 ? slow + 1 : Math.max(0, slow - 1);
-      fast = delta < 19 ? fast + 1 : 0;
-      if (slow > 22) {
-        budget = Math.max(680000, budget * 0.76);
-        slow = 0;
-      }
-      if (fast > 260) {
-        budget = Math.min(2200000, budget * 1.14);
-        fast = 0;
-      }
-    }
+    const idle = document.body.classList.contains("idle-view");
+    const factor = quality(
+      delta,
+      !idle && !!layout && scrollY < layout.homeHeight,
+    );
+    let budget = 2200000 * factor * factor;
     const k = 1 - Math.exp(-Math.min(delta, 65) / 310);
     warmth += (light.warmth - warmth) * k;
     night += (light.night - night) * k;

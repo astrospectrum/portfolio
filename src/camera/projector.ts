@@ -26,15 +26,20 @@ export function projector(
   );
   shader.use();
   const u = shader.u;
-  const textures = images.map((img) => {
+  const textures = new Map<number, WebGLTexture>();
+  const textureFor = (index: number) => {
+    const known = textures.get(index);
+    if (known) return known;
+    const img = images[index];
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    textures.set(index, texture);
     return texture;
-  });
+  };
   const bound = [-1, -1];
   const bind = (unit: number, index: number) => {
     if (bound[unit] === index) return;
@@ -42,7 +47,7 @@ export function projector(
     const img = images[index];
     const [x, y] = photos[index].focus;
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, textures[index]);
+    gl.bindTexture(gl.TEXTURE_2D, textureFor(index));
     gl.uniform1i(u(unit ? "destination" : "origin"), unit);
     gl.uniform3f(
       u(unit ? "last" : "first"),
@@ -64,7 +69,19 @@ export function projector(
     fx: 0.5,
     fy: 0.5,
   };
+  let visible = true;
   const draw = () => {
+    if (!visible || document.hidden || canvas.hidden) return;
+    if (state.phase === 1) state.from = state.to;
+    if (textures.size >= 3) {
+      for (const [id, tex] of textures) {
+        if (id === state.from || Math.abs(id - state.to) <= 1) continue;
+        gl.deleteTexture(tex);
+        textures.delete(id);
+        for (let unit = 0; unit < 2; unit++)
+          if (bound[unit] === id) bound[unit] = -1;
+      }
+    }
     bind(0, state.from);
     bind(1, state.to);
     gl.uniform1f(u("phase"), state.phase);
@@ -100,9 +117,27 @@ export function projector(
     draw();
   });
   resize.observe(canvas);
+  const visibility = new IntersectionObserver(
+    ([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) requestDraw();
+      else {
+        for (const tex of textures.values()) gl.deleteTexture(tex);
+        textures.clear();
+        bound.fill(-1);
+      }
+    },
+    { rootMargin: "120px" },
+  );
+  visibility.observe(canvas);
+  document.addEventListener("visibilitychange", requestDraw);
+  window.addEventListener("pageshow", requestDraw);
   canvas.addEventListener("webglcontextlost", () => {
     canvas.hidden = true;
     resize.disconnect();
+    visibility.disconnect();
+    document.removeEventListener("visibilitychange", requestDraw);
+    window.removeEventListener("pageshow", requestDraw);
     gsap.killTweensOf(state);
   });
   return {

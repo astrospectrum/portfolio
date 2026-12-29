@@ -1,7 +1,14 @@
+import { canWarm } from "./performance";
 import { visit } from "./visit";
 import { discoveries } from "./discoveries";
 import { posterWall } from "./wall";
-import { rememberGrid, library, syncLibrary } from "./library";
+import {
+  rememberGrid,
+  library,
+  syncLibrary,
+  read,
+  type Title,
+} from "./library";
 import { highlights } from "./highlights";
 import { reduced } from "./preferences";
 import {
@@ -15,8 +22,14 @@ import { posters } from "./posters";
 import { collection, watchlist, watching } from "./collection";
 import { catalog as items, slug } from "./catalog";
 async function openShelf() {
-  await syncLibrary();
-  highlights();
+  const updates = read<Title>("shelf");
+  // An editor-created deep link may exist only in the remote collection.
+  const remoteLink =
+    location.search.includes("title=") ||
+    (!!location.pathname.split("/")[2] &&
+      !document.getElementById("title-data"));
+  if (remoteLink) syncLibrary(await updates);
+  const refreshHighlights = highlights();
   const search = document.querySelector("input")!;
   const order = document.querySelector<HTMLSelectElement>(".fields select")!;
   const list = document.querySelector("ol")!;
@@ -383,7 +396,13 @@ async function openShelf() {
     filters.append(button);
   }
   const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  function render(animate = false) {
+  const searchIndex = new Map<string, string>();
+  function rebuildIndex() {
+    for (const item of items)
+      searchIndex.set(item.id, normalize(item.title + " " + (item.note ?? "")));
+  }
+  rebuildIndex();
+  function render(animate = false, refreshed = false) {
     const immersive = preferredLayout === "wall";
     document.body.classList.toggle("immersive", immersive);
     const showcase = activeList === "masterpiece" && !immersive;
@@ -417,7 +436,7 @@ async function openShelf() {
     const data = visible.filter(
       (x) =>
         (selected === "All" || selected === x.category) &&
-        (!q || normalize(x.title + " " + (x.note ?? "")).includes(q)),
+        (!q || searchIndex.get(x.id)!.includes(q)),
     );
     if (order.value === "shuffle")
       data.sort((a, b) => shuffled.get(a.id)! - shuffled.get(b.id)!);
@@ -491,7 +510,7 @@ async function openShelf() {
       }),
     );
     wall.update(immersive ? data : null);
-    discover(data);
+    discover(data, refreshed);
   }
   function showResults() {
     const top = tools.parentElement!.getBoundingClientRect().top;
@@ -511,7 +530,10 @@ async function openShelf() {
     search.focus();
   };
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) render();
+    // A bfcache restore already contains the intact wall, decoded images and scroll position.
+    if (!event.persisted) return;
+    if (activeList === "mine") render();
+    else updateTabs();
   });
   render(true);
   if (resume && !linkedTitle) {
@@ -519,6 +541,57 @@ async function openShelf() {
     else scrollTo({ top: resume.top, behavior: "instant" });
   }
   rememberGrid(list);
+  // The bundled catalog is interactive while the editor's overrides load.
+  // Never replace a pointer-captured tile or change an open viewer's index.
+  if (!remoteLink)
+    void updates.then((rows) => {
+      if (!rows.length) return;
+      function reconcile() {
+        if (
+          wall.busy ||
+          document.querySelector("dialog[open], .highlights[open]")
+        ) {
+          window.setTimeout(reconcile, 200);
+          return;
+        }
+        const focused = document.activeElement;
+        const oldRow = focused?.closest("li");
+        const oldTitle = oldRow?.dataset.poster;
+        const current =
+          list.children[wall.selected]?.getAttribute("data-poster");
+        syncLibrary(rows);
+        rebuildIndex();
+        refreshHighlights();
+        for (const item of items)
+          if (!shuffled.has(item.id)) shuffled.set(item.id, shuffled.size);
+        for (const filter of publicLists)
+          publicItems.set(
+            filter,
+            items.filter((item) => inList(item, filter)),
+          );
+        for (const [tab, count] of counts)
+          if (tab.value !== "mine")
+            count.textContent = String(publicItems.get(tab.value)?.length ?? 0);
+        render(false, true);
+        if (preferredLayout === "wall" && current) {
+          const index = Array.from(list.children).findIndex(
+            (row) => row.getAttribute("data-poster") === current,
+          );
+          if (index >= 0 && index !== wall.selected) wall.center(index);
+        }
+        if (oldTitle) {
+          const row = Array.from(list.children).find(
+            (el) => el.getAttribute("data-poster") === oldTitle,
+          );
+          row
+            ?.querySelector<HTMLElement>(
+              focused?.matches(".bookmark") ? ".bookmark" : ".title",
+            )
+            ?.focus({ preventScroll: true });
+        }
+      }
+      reconcile();
+    });
   const stats = document.querySelector<HTMLDialogElement>("#ratings")!;
   const statsButton = document.querySelector<HTMLButtonElement>(".stats-link")!;
   async function showStats() {
@@ -567,3 +640,21 @@ async function openShelf() {
   }
 }
 void openShelf();
+
+if (import.meta.env.PROD && window === top && "serviceWorker" in navigator) {
+  window.addEventListener(
+    "load",
+    () => {
+      const install = () => {
+        if (canWarm())
+          void navigator.serviceWorker
+            .register("/shelf-worker.js", { scope: "/shelf" })
+            .catch(() => {});
+      };
+      if ("requestIdleCallback" in window)
+        window.requestIdleCallback(install, { timeout: 3000 });
+      else setTimeout(install, 1000);
+    },
+    { once: true },
+  );
+}

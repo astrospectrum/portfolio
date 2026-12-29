@@ -171,6 +171,7 @@ export function mount(host: HTMLElement, id: App, os: System, index?: number) {
       terminal(host, os);
       break;
     case "music":
+      host.dispatchEvent(new Event("remount"));
       music(host, os, index);
       break;
     case "settings":

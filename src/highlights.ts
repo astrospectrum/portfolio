@@ -1,7 +1,7 @@
 import { library, custom, type Title } from "./library";
 import { record } from "./tracker";
 export function highlights() {
-  const items = Array.from(library.values());
+  let items: Title[] = [];
   const box = document.createElement("details");
   box.className = "highlights";
   box.innerHTML =
@@ -37,12 +37,17 @@ export function highlights() {
       box.open = false;
   });
   const year = box.querySelector("select")!;
-  const years = [
-    ...new Set(items.map((t) => t.year).filter((y): y is number => !!y)),
-  ].sort((a, b) => b - a);
+  function refresh() {
+    items = Array.from(library.values());
+    year.replaceChildren();
+    const years = [
+      ...new Set(items.map((t) => t.year).filter((y): y is number => !!y)),
+    ].sort((a, b) => b - a);
 
-  for (const y of years) year.add(new Option(String(y)));
-  year.add(new Option("All years", "all"));
+    for (const y of years) year.add(new Option(String(y)));
+    year.add(new Option("All years", "all"));
+  }
+  refresh();
   function draw() {
     if (!box.open) return;
     const subset = items.filter(
@@ -156,4 +161,5 @@ export function highlights() {
   year.onchange = draw;
   box.ontoggle = draw;
   document.querySelector("#viewer")?.addEventListener("close", draw);
+  return refresh;
 }

@@ -193,12 +193,14 @@ export function music(host: HTMLElement, os: System, index?: number) {
   else update();
   const meter = host.querySelector("canvas")!.getContext("2d")!;
   const values = new Uint8Array(512);
-  const timer = setInterval(() => {
-    if (!seek.isConnected) {
-      clearInterval(timer);
-      return;
-    }
-    if (!seek.offsetWidth) return;
+  // Keep playback independent of the meter when the deck is minimized.
+  let timer = 0;
+  let visible = false;
+  let silent = false;
+  function paintMeter() {
+    if (!seek.isConnected) return dispose();
+    if (silent && !source) return;
+    silent = !source;
     if (source && !seek.matches(":active")) seek.value = String(position());
     if (document.body.classList.contains("still")) return;
     if (source) analyser.getByteFrequencyData(values);
@@ -210,7 +212,29 @@ export function music(host: HTMLElement, os: System, index?: number) {
         : 2;
       meter.fillRect(i * 6, 16 - height / 2, 4, height);
     }
-  }, 80);
+  }
+  function syncMeter() {
+    clearInterval(timer);
+    if (!visible || document.hidden) return;
+    paintMeter();
+    timer = window.setInterval(paintMeter, 80);
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncMeter();
+  });
+  const panel = host.closest(".window")!;
+  function dispose() {
+    clearInterval(timer);
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", syncMeter);
+    panel.removeEventListener("dispose", dispose);
+    host.removeEventListener("remount", dispose);
+  }
+  panel.addEventListener("dispose", dispose);
+  host.addEventListener("remount", dispose);
+  document.addEventListener("visibilitychange", syncMeter);
+  observer.observe(seek);
 }
 export function stopTape() {
   pause();

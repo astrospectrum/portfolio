@@ -1,3 +1,4 @@
+import { canWarm } from "./performance";
 import { limited, reduced } from "./preferences";
 const routes = [
   "/photography/rooms",
@@ -80,36 +81,83 @@ export function journey() {
       ),
     );
   const prefetched = new Set<string>();
+  const assets = new Set(
+    Array.from(
+      document.querySelectorAll<HTMLLinkElement | HTMLScriptElement>(
+        "link[href],script[src]",
+      ),
+      (el) => (el instanceof HTMLLinkElement ? el.href : el.src),
+    ),
+  );
+  let manifest: Promise<Record<string, string[]>> | undefined;
+  function hint(url: string, as: string) {
+    const tag = document.createElement("link");
+    tag.rel = "prefetch";
+    tag.as = as;
+    if (as !== "document") tag.crossOrigin = "anonymous";
+    tag.fetchPriority = "low";
+    tag.href = url;
+    document.head.append(tag);
+  }
   let timer = 0;
-  if (!limited)
-    for (const type of ["pointerover", "focusin"])
-      document.addEventListener(type, (e) => {
-        const link = (e.target as Element)?.closest<HTMLAnchorElement>(
-          "a[href]",
-        );
-        if (
-          !link ||
-          link.origin !== location.origin ||
-          link.download ||
-          link.target ||
-          link.search ||
-          !routes.includes(link.pathname) ||
-          link.pathname === path ||
-          prefetched.has(link.href) ||
-          prefetched.size >= 4
-        )
-          return;
-        clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          if (!link.matches(":hover,:focus")) return;
-          prefetched.add(link.href);
-          const tag = document.createElement("link");
-          tag.rel = "prefetch";
-          tag.as = "document";
-          tag.href = link.href;
-          document.head.append(tag);
-        }, 130);
-      });
+  if (!limited && window === top)
+    for (const type of ["pointerover", "focusin", "pointerdown"])
+      document.addEventListener(
+        type,
+        (e) => {
+          const link = (e.target as Element)?.closest<HTMLAnchorElement>(
+            "a[href]",
+          );
+          if (
+            !link ||
+            link.origin !== location.origin ||
+            link.hasAttribute("download") ||
+            link.target ||
+            link.search ||
+            !canWarm()
+          )
+            return;
+          const destination = link.pathname.replace(/\/$/, "") || "/";
+          if (
+            !routes.includes(destination) ||
+            path === destination ||
+            prefetched.has(destination) ||
+            prefetched.size >= 4
+          )
+            return;
+          clearTimeout(timer);
+          const warm = () => {
+            if (!canWarm() || prefetched.has(destination)) return;
+            prefetched.add(destination);
+            hint(destination, "document");
+            if (!import.meta.env.PROD) return;
+            manifest ??= fetch("/route-assets.json")
+              .then((r) => (r.ok ? r.json() : {}))
+              .catch(() => ({}));
+            void manifest.then((map) => {
+              if (!canWarm()) return;
+              for (const file of map[destination] || []) {
+                const url = new URL(file, location.origin);
+                if (
+                  url.origin !== location.origin ||
+                  !url.pathname.startsWith("/assets/") ||
+                  assets.has(url.href)
+                )
+                  continue;
+                assets.add(url.href);
+                hint(url.href, file.endsWith(".css") ? "style" : "script");
+              }
+            });
+          };
+          if (type === "pointerdown") warm();
+          else
+            timer = window.setTimeout(() => {
+              if (link.matches(":hover,:focus")) warm();
+            }, 110);
+        },
+        { passive: true },
+      );
+  window.addEventListener("pagehide", () => clearTimeout(timer));
   if (!document.querySelector(".proofs-grid") && !location.hash) {
     const pos = history.state?.savedY;
     if (

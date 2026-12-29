@@ -1,3 +1,4 @@
+import { imageAhead } from "./performance";
 import { viewerHistory, visit } from "./visit";
 import { exhibition, morph, wallpaper } from "./exhibition";
 import { reduced } from "./preferences";
@@ -6,18 +7,17 @@ import { printTools } from "./print-tools";
 import { shotAnalyzer } from "./shot";
 import { photos } from "./photos";
 async function gallery() {
-  const uploads = await read<Photo>("photos");
+  const incoming = read<Photo>("photos");
+  const uploads: Awaited<typeof incoming> = [];
   const base = photos.length;
-  const collection = [
-    ...photos,
-    ...uploads.map(({ id, value, updated }) => ({
-      ...value,
-      src: "/api/content?image=" + id + "&v=" + encodeURIComponent(updated),
-      location: "",
-      width: 0,
-      height: 0,
-    })),
-  ];
+  const collection: (Photo & {
+    src: string;
+    location: string;
+    width: number;
+    height: number;
+  })[] = [...photos];
+  const ahead = imageAhead();
+  let direction = 1;
   const grid = document.querySelector(".proofs-grid")!;
   const print = document.querySelector<HTMLDialogElement>("#print")!;
   const image = print.querySelector("img")!;
@@ -117,6 +117,7 @@ async function gallery() {
       );
   }
   function moveByPhoto(delta: number) {
+    direction = Math.sign(delta);
     const pos = sequence.indexOf(index);
     show(sequence[(pos + delta + sequence.length) % sequence.length]);
   }
@@ -150,6 +151,15 @@ async function gallery() {
     analyzer.select(p);
     story.hidden = index >= base;
     image.src = p.src;
+    ahead.clear();
+    if (first) direction = 1;
+    const neighbor =
+      sequence[
+        (sequence.indexOf(index) + direction + sequence.length) %
+          sequence.length
+      ];
+    if (neighbor !== index && neighbor < base)
+      ahead.warm(collection[neighbor].src, 320);
     image.alt = p.alt;
     print.querySelector("strong")!.textContent = p.title;
     print.querySelector("span")!.textContent = p.note;
@@ -165,7 +175,8 @@ async function gallery() {
     else if (!reduced)
       image.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 290 });
   }
-  collection.forEach((p, i) => {
+  print.addEventListener("close", ahead.clear);
+  function appendPhoto(p: (typeof collection)[number], i: number) {
     const button = document.createElement("button");
     button.className = "proof-tile";
     button.setAttribute("aria-haspopup", "dialog");
@@ -201,13 +212,19 @@ async function gallery() {
     }
     button.onclick = () => show(i, img);
     grid.append(button);
-  });
-  for (const series of ["All", ...new Set(collection.map((p) => p.series))]) {
+  }
+  collection.forEach(appendPhoto);
+  const filters = new Set<string>();
+  function addSeries(series: string) {
+    if (filters.has(series)) return;
+    filters.add(series);
     const b = document.createElement("button");
     b.textContent = b.value = series;
     b.onclick = () => filter(series);
     nav.append(b);
   }
+  addSeries("All");
+  for (const p of collection) addSeries(p.series);
   const sheet = document.createElement("button");
   sheet.textContent = "Contact sheet";
   sheet.setAttribute("aria-pressed", "false");
@@ -407,5 +424,35 @@ async function gallery() {
   if (location.hash === "#exhibition") enter.click();
   fromHash();
   rememberGrid(grid);
+  // Append uploads without replacing the local gallery or its active viewer.
+  const rows = await incoming;
+  if (!rows.length) return;
+  const active =
+    nav.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.value ??
+    "All";
+  uploads.push(...rows);
+  for (const { id, value, updated } of rows) {
+    const photo = {
+      ...value,
+      src: "/api/content?image=" + id + "&v=" + encodeURIComponent(updated),
+      location: "",
+      width: 0,
+      height: 0,
+    };
+    collection.push(photo);
+    appendPhoto(photo, collection.length - 1);
+    addSeries(photo.series);
+  }
+  const restored = resume?.series;
+  filter(
+    active === "All" &&
+      restored &&
+      !photos.some((p) => p.series === restored) &&
+      filters.has(restored)
+      ? restored
+      : active,
+  );
+  if (!print.open && rows.some((row) => row.id === location.hash.slice(1)))
+    fromHash();
 }
 void gallery();

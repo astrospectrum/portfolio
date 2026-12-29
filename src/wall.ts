@@ -12,12 +12,12 @@ export function posterWall(
   ensureBookmark: (row: HTMLLIElement, title: string) => void,
 ) {
   const hud = document.querySelector<HTMLElement>(".wall-hud")!;
-  const fx = optics(list);
   const cells = new Map(
     [...originals.keys()].map((id, i) => ["/posters/" + id + ".webp", i]),
   );
   const span = Math.ceil(Math.sqrt(cells.size));
   const sheet = new Image();
+  const fx = optics(list, sheet, span);
   sheet.fetchPriority = "low";
   sheet.onload = () => list.classList.add("previews-ready");
   let failed = false;
@@ -184,6 +184,8 @@ export function posterWall(
       scale?: number;
       alpha?: number;
       layer?: number;
+      inView?: boolean;
+      distant?: boolean;
     }[] = [],
     cols: number[] = [],
     rows = 0;
@@ -216,6 +218,7 @@ export function posterWall(
   const focusDelay = 1000;
   let focusTimer = 0;
   let settleTimer = 0;
+  let holdTimer = 0;
   let candidate: HTMLLIElement | null = null;
   function cancelFocus() {
     clearTimeout(focusTimer);
@@ -224,6 +227,7 @@ export function posterWall(
   function cancelPending() {
     cancelFocus();
     clearTimeout(settleTimer);
+    settleTimer = 0;
   }
   function deferFocus(row: HTMLLIElement, selector: string) {
     if (candidate === row) return;
@@ -402,6 +406,9 @@ export function posterWall(
       node.style.backgroundSize = span * 100 + "% " + span * 100 + "%";
     }
 
+    // Keep the sheet visible until the individual image has decoded.
+    art.onload = () => node.classList.add("loaded-cover");
+    if (art.naturalWidth) node.classList.add("loaded-cover");
     art.alt = "";
     art.draggable = false;
     art.decoding = "async";
@@ -410,6 +417,7 @@ export function posterWall(
       if (art.dataset.small) {
         delete art.dataset.small;
         art.src = url;
+        if (resident.has(art)) retain(art, 500 * 750);
         return;
       }
       art.onerror = null;
@@ -423,18 +431,136 @@ export function posterWall(
     if (!(node.firstElementChild instanceof HTMLImageElement)) setupTile(i);
     node.hidden = false;
   }
-  // A decoded 500×750 poster costs about 1.5 MB. Release offscreen
-  // covers in batches, keeping the shared preview as a fallback.
-  const resident = new Set<HTMLImageElement>();
+  // Budget decoded RGBA bytes, rather than treating a small side cover
+  // like a full-size poster. Never evict a visible image or the landing tile.
+  const memory = (navigator as Navigator & { deviceMemory?: number })
+    .deviceMemory;
+  const resident = new Map<HTMLImageElement, number>();
+  let bytes = 0;
+  let landing = -1;
+  function retain(image: HTMLImageElement, pixels: number) {
+    bytes -= resident.get(image) ?? 0;
+    resident.delete(image);
+    resident.set(image, pixels * 4);
+    bytes += pixels * 4;
+  }
   function trimPosters() {
-    const budget = width <= 680 ? 24 : 40;
-    if (resident.size <= budget + 6) return;
-    for (const image of resident) {
-      if (!image.parentElement?.hidden) continue;
+    const mb =
+      memory && memory <= 2
+        ? 12
+        : width <= 680
+          ? memory && memory >= 8
+            ? 32
+            : 20
+          : 48;
+    const limit = mb * 1024 * 1024;
+    if (bytes <= limit + 2 * 1024 * 1024) return;
+    for (const [image, cost] of resident) {
+      if (
+        !image.parentElement?.hidden ||
+        image.parentElement === nodes[landing]
+      )
+        continue;
+      image.parentElement.classList.remove("loaded-cover");
       image.removeAttribute("src");
       resident.delete(image);
-      if (resident.size <= budget) break;
+      bytes -= cost;
+      if (bytes <= limit) break;
     }
+  }
+  function requestCover(i: number, central: boolean, scale: number) {
+    const tile = positions[i];
+    const image = nodes[i].firstElementChild as HTMLImageElement;
+    const small = image.dataset.small;
+    if (
+      image.hasAttribute("src") &&
+      !(
+        small &&
+        (scale > 1.1 || (small === "288" && (central || width >= 680)))
+      )
+    )
+      return;
+    image.fetchPriority = central ? "high" : "low";
+    if (tile.cell != null && scale <= 1.1) {
+      if (import.meta.env.PROD && !central && width < 680) {
+        image.dataset.small = "288";
+        image.src = "/preview/288" + tile.url;
+        retain(image, 288 * 432);
+      } else {
+        image.dataset.small = "440";
+        image.src = "/preview/440" + tile.url.replace(/\.webp$/, ".avif");
+        retain(image, 440 * 660);
+      }
+    } else {
+      delete image.dataset.small;
+      image.src = tile.url;
+      if (tile.cell != null) retain(image, 500 * 750);
+    }
+  }
+
+  // Index wrapped columns once. Only rebuild the projection window when
+  // crossing a tile boundary or when the visible radius changes.
+  let bands: number[][] = [];
+  const candidates: number[] = [];
+  let originCol = NaN,
+    originRow = NaN,
+    radiusX = 0,
+    radiusY = 0;
+  function windowTiles(wide: boolean, curve: number) {
+    const cx = Math.round(x),
+      cy = Math.round(y);
+    // Include half a cell for rounding and the overview's staggered rows.
+    const reach =
+      (width / (2 * step * zoom) + (wide ? 0.5 : 0.74)) /
+      (1 - curve * 0.075 * 2.7);
+    const rx = Math.floor(reach + (wide ? 1 : 0.5));
+    const ry = Math.floor(
+      0.5 +
+        (wide
+          ? height / (2 * pitch * zoom) + 0.5
+          : ((height * 0.55) / (pitch * zoom) +
+              0.6 +
+              ((curve * 0.044 * step) / pitch) * reach * reach) /
+            (1 - curve * 0.042 * 3)),
+    );
+    if (
+      cx === originCol &&
+      cy === originRow &&
+      rx === radiusX &&
+      ry === radiusY
+    )
+      return;
+    originCol = cx;
+    originRow = cy;
+    radiusX = rx;
+    radiusY = ry;
+    const previous = candidates.splice(0);
+    const heightCount = Math.min(rows, 2 * ry + 1);
+    for (let r = 0; r < heightCount; r++) {
+      const band = bands[(((cy - ry + r) % rows) + rows) % rows];
+      const n = band.length;
+      const count = Math.min(n, 2 * rx + 1);
+      let slot = (((cx - rx) % n) + n) % n;
+      for (let k = 0; k < count; k++) {
+        const i = band[slot];
+        candidates.push(i);
+        positions[i].inView = true;
+        if (++slot === n) slot = 0;
+      }
+    }
+    for (const i of previous)
+      if (!positions[i].inView && !nodes[i].hidden) nodes[i].hidden = true;
+    for (const i of candidates) positions[i].inView = false;
+  }
+  function predictLanding() {
+    const row = ((Math.round(ty) % rows) + rows) % rows;
+    const band = bands[row];
+    landing =
+      band[((Math.round(tx) % band.length) + band.length) % band.length];
+    const node = nodes[landing];
+    if (!(node.firstElementChild instanceof HTMLImageElement))
+      setupTile(landing);
+    requestCover(landing, true, target);
   }
   // The sheet carries fractional pan and zoom. Rebase occasionally so
   // the browser never needs a full-size layer for every poster at once.
@@ -476,14 +602,19 @@ export function posterWall(
     let nearest = Infinity,
       focus = 0;
     // Each band wraps at its own length so an incomplete last row leaves no gap.
-    for (let i = 0; i < nodes.length; i++) {
+    windowTiles(wide, curve);
+    const fast = pinch || holdTimer || speed >= 0.28 || target < overviewZoom;
+    const settling = coasting || settleTimer || autoCentering;
+    const landingX = Math.round(tx),
+      landingY = Math.round(ty);
+    for (const i of candidates) {
       const node = nodes[i],
         tile = positions[i],
         { row, col } = tile;
       const u = items.length === 1 ? 0 : wrap(col - x, cols[row % rows]),
         v = rows === 1 ? 0 : wrap(row - y, rows);
       const dist = u * u + v * v;
-      if (dist < nearest) {
+      if (dist < nearest || (dist === nearest && i < focus)) {
         nearest = dist;
         focus = i;
       }
@@ -542,39 +673,21 @@ export function posterWall(
         continue;
       }
       showTile(i);
-      const image = node.firstElementChild as HTMLImageElement;
-      const central = dist <= 0.5;
-      const upgrade =
-        (image.dataset.small === "288" && (central || width >= 680)) ||
-        (image.dataset.small && zoom > 1.1);
-      if (
-        (upgrade || !image.hasAttribute("src")) &&
-        ((target >= overviewZoom &&
-          dist < (width < 680 ? 1.8 : 5) &&
-          speed < 0.28 &&
-          !pinch) ||
-          failed ||
-          tile.cell == null ||
-          central)
-      ) {
-        image.fetchPriority = central ? "high" : "low";
+      // Use the shared cover sheet through a fling or pinch. Load the
+      // predicted destination on release and sharpen neighbors as we settle.
+      if (failed || tile.cell == null || (!sheet.naturalWidth && dist <= 0.5)) {
+        requestCover(i, dist <= 0.5, zoom);
+      } else if (!fast && dist < (width < 680 ? 1.8 : 5)) {
+        // Fractional positions can briefly put several covers inside the
+        // upgrade radius. Only sharpen the final neighborhood during inertia.
+        const du = settling ? wrap(col - landingX, cols[row % rows]) : u;
+        const dv = settling ? wrap(row - landingY, rows) : v;
+        const remaining = du * du + dv * dv;
         if (
-          import.meta.env.PROD &&
-          tile.cell != null &&
-          !central &&
-          width < 680 &&
-          zoom <= 1.1
-        ) {
-          image.dataset.small = "288";
-          image.src = "/preview/288" + tile.url;
-        } else if (tile.cell != null && zoom <= 1.1) {
-          image.dataset.small = "440";
-          image.src = "/preview/440" + tile.url.replace(/\.webp$/, ".avif");
-        } else {
-          delete image.dataset.small;
-          image.src = tile.url;
-        }
-        if (tile.cell != null && !failed) resident.add(image);
+          remaining <= 0.5 ||
+          (remaining < (width < 680 ? 1.8 : 5) && speed < 0.09)
+        )
+          requestCover(i, remaining <= 0.5, zoom);
       }
       const scale =
         zoom *
@@ -586,7 +699,11 @@ export function posterWall(
               speed * 0.045));
       const tilt = curve * clamp(u * 11, 34);
       const opacity = Math.max(0.24, 1 - curve * (0.135 * abs + 0.22 * far));
-      node.classList.toggle("distant", !reduced && dist > 3.65);
+      const distant = !reduced && dist > 3.65;
+      if (tile.distant !== distant) {
+        node.classList.toggle("distant", distant);
+        tile.distant = distant;
+      }
       node.style.transform =
         "translate3d(" +
         (width / 2 + horizontal) +
@@ -612,8 +729,14 @@ export function posterWall(
         node.style.zIndex = String(layer);
       }
     }
+    if (!coasting) landing = -1;
     if (!wide) trimPosters();
-    fx.motion(nodes[focus], wide ? 0 : speed, dragging ? dx : vx);
+    fx.motion(
+      nodes[focus],
+      wide ? 0 : speed,
+      dragging ? dx : vx,
+      positions[focus].cell,
+    );
     if (changingView || focus !== selected) {
       clearTimeout(lightTimer);
       pendingTint = !wide;
@@ -668,9 +791,14 @@ export function posterWall(
       map.fillRect(left - 4.6, top - 4.6, 9.2, 9.2);
     }
   }
+  // Measure the active display cadence instead of assuming a fixed first
+  // step when a drag wakes the animation clock.
+  let interval = 1000 / 60;
   function tick(now: number) {
     frame = 0;
-    const dt = Math.max(0, Math.min(48, now - last)) / 1000;
+    const elapsed = last ? now - last : interval;
+    if (elapsed >= 6 && elapsed <= 20) interval += (elapsed - interval) * 0.2;
+    const dt = Math.max(0, Math.min(48, elapsed)) / 1000;
     last = now;
     // Interpolate magnification in log space for an even perceived speed.
     zoom =
@@ -713,7 +841,7 @@ export function posterWall(
   }
   function schedule() {
     if (!frame) {
-      last = performance.now() - 12;
+      last = 0;
       frame = requestAnimationFrame(tick);
     }
   }
@@ -813,10 +941,19 @@ export function posterWall(
       rows === 1 && Math.abs(startY - py) > Math.abs(startX - px);
     tx = originX + (verticalStrip ? startY - py : startX - px) / (step * zoom);
     ty = rows === 1 ? 0 : originY + (startY - py) / (pitch * zoom);
+    // Holding a drag still should resolve the artwork before finger-up.
+    clearTimeout(holdTimer);
+    holdTimer = window.setTimeout(() => {
+      holdTimer = 0;
+      dx = dy = 0;
+      schedule();
+    }, 110);
     schedule();
   });
   function end(e: PointerEvent) {
     touches.delete(e.pointerId);
+    clearTimeout(holdTimer);
+    holdTimer = 0;
     if (pinch && touches.size < 2) {
       pinch = 0;
       // Commit the last pinch sample even when both fingers lift before RAF.
@@ -859,11 +996,15 @@ export function posterWall(
         tx += vx / friction;
         ty += vy / friction;
         coasting = true;
+        if (zoom >= overviewZoom) predictLanding();
       }
     }
     // Inertia runs during the delay. New input cancels the pending snap.
     if (zoom >= overviewZoom)
-      settleTimer = window.setTimeout(() => snap(true), focusDelay);
+      settleTimer = window.setTimeout(() => {
+        settleTimer = 0;
+        snap(true);
+      }, focusDelay);
     schedule();
     dragging = false;
   }
@@ -926,7 +1067,10 @@ export function posterWall(
       anchor = null;
       tx += clamp(e.deltaX || e.deltaY, 150) / (step * zoom);
       schedule();
-      settleTimer = window.setTimeout(() => snap(true), focusDelay);
+      settleTimer = window.setTimeout(() => {
+        settleTimer = 0;
+        snap(true);
+      }, focusDelay);
     },
     { passive: false },
   );
@@ -1027,6 +1171,17 @@ export function posterWall(
       } else if (items[pos.selected]) center(pos.selected);
       paint();
     },
+    get busy() {
+      return (
+        active &&
+        (pointer >= 0 ||
+          !!pinch ||
+          !!frame ||
+          !!candidate ||
+          !!settleTimer ||
+          fx.comparing())
+      );
+    },
     get selected() {
       return selected;
     },
@@ -1042,7 +1197,13 @@ export function posterWall(
       anchor = null;
       coasting = false;
       autoCentering = false;
+      clearTimeout(holdTimer);
+      holdTimer = 0;
       resident.clear();
+      bytes = 0;
+      landing = -1;
+      candidates.length = 0;
+      originCol = NaN;
       touches.clear();
       pinch = 0;
       saved = null;
@@ -1094,6 +1255,11 @@ export function posterWall(
         const url = cover(item.title);
         return { ...locate(i), url, cell: cells.get(url) };
       });
+      bands = cols.map((n) => new Array<number>(n));
+      positions.forEach(({ row, col }, i) => {
+        const band = bands[row % rows];
+        band[(col + band.length) % band.length] = i;
+      });
       points = positions.map(({ col, row }) => {
         return {
           left: 87 + col * spacing,
@@ -1129,7 +1295,7 @@ export function posterWall(
         ) {
           setupTile(0, opening);
           opening.dataset.small = "440";
-          resident.add(opening);
+          retain(opening, 440 * 660);
         }
       }
       size();

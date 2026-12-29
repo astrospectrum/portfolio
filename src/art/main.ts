@@ -1,3 +1,4 @@
+import { qualityController } from "../performance";
 import { visit } from "../visit";
 import { paintings } from "./paintings";
 import { renderer } from "./renderer";
@@ -61,6 +62,15 @@ function go(i: number) {
 // Decode only the current scene and its immediate transition partners.
 const trails = paintings.map(() => new Image());
 const ready = new Set<number>();
+const quality = qualityController(0.76);
+const failed = new Set<number>();
+let fallback = false;
+// The animated painting already contains the entire landscape. Only request
+// a separate still when motion is disabled or the renderer is slow to start.
+const grace = window.setTimeout(() => {
+  fallback = true;
+  schedule();
+}, 450);
 function prepare(i: number) {
   const image = trails[i];
   if (!image || image.hasAttribute("src")) return;
@@ -72,7 +82,10 @@ function prepare(i: number) {
       ready.add(i);
       schedule();
     })
-    .catch(() => console.warn("Using still painting", paintings[i].id));
+    .catch(() => {
+      failed.add(i);
+      schedule();
+    });
 }
 let previousPosition = -1,
   previousStill = false;
@@ -120,18 +133,27 @@ function render(now: number) {
   if (!still) {
     prepare(base);
     // Give the visible texture the connection before warming either neighbor.
-    if (ready.has(base) || mix > 0) prepare(base + 1);
-    if (ready.has(base)) prepare(base - 1);
+    if (mix > 0 || (ready.has(base) && (local > 0.025 || target > base + 0.1)))
+      prepare(base + 1);
+    if (ready.has(base) && (local < 0.3 || diff < 0)) prepare(base - 1);
     still = !ready.has(base) || (mix > 0 && !ready.has(base + 1));
   }
   // Keep the previous frame visible until the replacement still is ready.
-  if (still) {
+  if (
+    still &&
+    (minimal() ||
+      paused ||
+      fallback ||
+      failed.has(base) ||
+      (mix > 0 && failed.has(base + 1)))
+  ) {
     const image = stillImage(index);
     if (image.complete && image.naturalWidth && image.hidden) {
       for (const { img } of frames) img.hidden = img !== image;
       canvas.hidden = true;
     }
-  } else if (canvas.hidden) {
+  } else if (!still && canvas.hidden) {
+    clearTimeout(grace);
     canvas.hidden = false;
     for (const { img } of frames) img.hidden = true;
   }
@@ -181,7 +203,14 @@ function render(now: number) {
     });
   }
   if (!still && draw) {
-    draw(base, mix, local, now);
+    const moving = Math.abs(diff * height) > 1;
+    draw(
+      base,
+      mix,
+      local,
+      now,
+      quality(now - last, true, moving ? 16.67 : 33.33),
+    );
     last = now;
     schedule();
   } else if (draw && !minimal() && !paused && pos !== target) {
@@ -209,11 +238,14 @@ async function initialize() {
     draw = renderer(canvas, trails);
     schedule();
   } catch (error) {
+    fallback = true;
+    schedule();
     console.warn("Using still paintings", error);
   }
 }
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
+  fallback = true;
   draw = undefined;
   schedule();
 });

@@ -3,7 +3,7 @@ import { cover } from "./library";
 import "./explore.css";
 
 // A single small WebGL surface follows the leading poster during fast motion.
-function liquid() {
+function liquid(sheet: HTMLImageElement, span: number) {
   const output = document.createElement("canvas");
   output.className = "liquid";
   output.width = 256;
@@ -27,8 +27,8 @@ function liquid() {
   );
   shader(
     gl.FRAGMENT_SHADER,
-    `precision mediump float; varying vec2 uv; uniform sampler2D art; uniform float flow;
- void main(){vec2 q=uv; q.x+=flow*.047*sin(uv.y*5.4)*sin(uv.x*3.14159);q.y+=flow*.013*sin(uv.x*6.)*sin(uv.y*3.14159); gl_FragColor=texture2D(art,q);}`,
+    `precision mediump float; varying vec2 uv; uniform sampler2D art; uniform float flow; uniform vec4 region;
+ void main(){vec2 q=uv; q.x+=flow*.047*sin(uv.y*5.4)*sin(uv.x*3.14159);q.y+=flow*.013*sin(uv.x*6.)*sin(uv.y*3.14159); gl_FragColor=texture2D(art,region.xy + clamp(q,0.,1.)*region.zw);}`,
   );
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
@@ -42,43 +42,83 @@ function liquid() {
   const p = gl.getAttribLocation(program, "p");
   gl.enableVertexAttribArray(p);
   gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  for (const axis of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-    gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  function texture() {
+    const tex = gl!.createTexture();
+    gl!.bindTexture(gl!.TEXTURE_2D, tex);
+    for (const axis of [gl!.TEXTURE_WRAP_S, gl!.TEXTURE_WRAP_T])
+      gl!.texParameteri(gl!.TEXTURE_2D, axis, gl!.CLAMP_TO_EDGE);
+    gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_MIN_FILTER, gl!.LINEAR);
+    return tex;
+  }
+  const cover = texture(),
+    atlas = texture();
   const uniform = gl.getUniformLocation(program, "flow");
-  return (node: HTMLElement | null, flow: number) => {
+  const region = gl.getUniformLocation(program, "region");
+  let uploaded = false,
+    lastCover = "",
+    lastCell: number | undefined;
+  return (node: HTMLElement | null, flow: number, cell?: number) => {
     const image = node?.firstElementChild as HTMLImageElement | undefined;
-    if (
-      !node ||
-      !image?.naturalWidth ||
-      Math.abs(flow) < 0.055 ||
-      gl.isContextLost()
-    ) {
+    if (!node || !image || Math.abs(flow) < 0.055 || gl.isContextLost()) {
       output.remove();
       return;
     }
-    if (output.parentElement !== node) {
+    // The same small texture serves every passing cover. Clamp to pixel
+    // centers to keep the ripple from sampling the neighboring artwork.
+    const source = image.naturalWidth ? image : sheet;
+    if (!source.naturalWidth || (source === sheet && cell == null)) {
       output.remove();
+      return;
+    }
+    if (
+      output.parentElement !== node ||
+      (source === sheet
+        ? lastCell !== cell
+        : lastCell !== undefined || lastCover !== image.currentSrc)
+    ) {
       try {
-        gl.texImage2D(
-          gl.TEXTURE_2D,
-          0,
-          gl.RGBA,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          image,
-        );
+        gl.bindTexture(gl.TEXTURE_2D, source === sheet ? atlas : cover);
+        if (source === sheet ? !uploaded : lastCover !== image.currentSrc)
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            source,
+          );
+        if (source === sheet && cell != null) {
+          uploaded = true;
+          lastCell = cell;
+          const w = 1 / sheet.naturalWidth,
+            h = 1 / sheet.naturalHeight;
+          gl.uniform4f(
+            region,
+            (cell % span) / span + w / 2,
+            Math.floor(cell / span) / span + h / 2,
+            1 / span - w,
+            1 / span - h,
+          );
+        } else {
+          lastCover = image.currentSrc;
+          lastCell = undefined;
+          gl.uniform4f(region, 0, 0, 1, 1);
+        }
       } catch {
+        output.remove();
         return;
       }
-      node.append(output);
+      if (output.parentElement !== node) node.append(output);
     }
     gl.uniform1f(uniform, flow);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
-export function optics(list: HTMLOListElement) {
+export function optics(
+  list: HTMLOListElement,
+  sheet: HTMLImageElement,
+  span: number,
+) {
   const body = document.body;
   const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
   const toast = document.createElement("div");
@@ -203,7 +243,7 @@ export function optics(list: HTMLOListElement) {
   function warmup() {
     if (initialized || reduced || !body.classList.contains("immersive")) return;
     initialized = true;
-    ripple = liquid();
+    ripple = liquid(sheet, span);
   }
   // Compile the first fling's shader outside the input handler.
   if (!reduced && "requestIdleCallback" in window) {
@@ -211,7 +251,7 @@ export function optics(list: HTMLOListElement) {
     list.addEventListener("pointerenter", prepare, { once: true });
     list.addEventListener("pointerdown", prepare, { once: true });
   }
-  function motion(node: HTMLElement, speed: number, dx: number) {
+  function motion(node: HTMLElement, speed: number, dx: number, cell?: number) {
     if (reduced || (!speed && !moving)) return;
     moving = speed > 0;
     // A warm shader should not upload a texture for every slow pan.
@@ -221,7 +261,7 @@ export function optics(list: HTMLOListElement) {
       flowing = !!ripple;
     }
     if (flowing) {
-      ripple?.(node, speed * Math.sign(dx || 1));
+      ripple?.(node, speed * Math.sign(dx || 1), cell);
       flowing = speed >= 0.055;
     }
     if (speed > 0.36) tick(Math.sign(dx) * 0.6);

@@ -237,6 +237,7 @@ Screen metadata from Cinemeta with original release years adjusted where appropr
 ## Watchlist and currently watching
 
 - [Clannad](https://images.metahub.space/poster/medium/tt1118804/img) · [backdrop](https://images.metahub.space/background/medium/tt1118804/img) · [metadata](https://v3-cinemeta.strem.io/meta/series/tt1118804.json)
+- [Re:Zero](https://images.metahub.space/poster/medium/tt5607616/img) · [backdrop](https://images.metahub.space/background/medium/tt5607616/img) · [metadata](https://v3-cinemeta.strem.io/meta/series/tt5607616.json)
 - [Code Geass](https://images.metahub.space/poster/medium/tt0994314/img) · [backdrop](https://images.metahub.space/background/medium/tt0994314/img) · [metadata](https://v3-cinemeta.strem.io/meta/series/tt0994314.json)
 - [Attack on Titan](https://images.metahub.space/poster/medium/tt2560140/img) · [backdrop](https://images.metahub.space/background/medium/tt2560140/img) · [metadata](https://v3-cinemeta.strem.io/meta/series/tt2560140.json)
 - [Paprika](https://images.metahub.space/poster/medium/tt0851578/img) · [backdrop](https://images.metahub.space/background/medium/tt0851578/img) · [metadata](https://v3-cinemeta.strem.io/meta/movie/tt0851578.json)

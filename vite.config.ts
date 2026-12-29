@@ -1,3 +1,4 @@
+import { browserCache } from "./scripts/browser-cache.ts";
 import { withReadingView } from "./scripts/readable-pages.ts";
 import vercel from "./vercel.json" with {type:"json"};
 import contentApi from "./api/content.js";
@@ -153,6 +154,7 @@ export default defineConfig({
   appType: "mpa",
   plugins: [
     wallPreviews(),
+    browserCache(),
     {
       name: "first-screen-styles",
       transformIndexHtml: {
@@ -221,8 +223,11 @@ export default defineConfig({
         if (context.path === "/projects/index.html") {
           // The front print also supplies the full-bleed backdrop.
           return html.replace(
-            /<img src="(\/lens\/(?:long-shadows|blue-hour)\.webp)"/g,
-            '<img srcset="/preview/540$1 540w, /preview/960$1 960w, $1 1920w" sizes="(max-width: 800px) 65vw, 40vw" src="$1"',
+            /<img src="(\/lens\/(?:bloom|long-shadows|blue-hour)\.webp)"/g,
+            (_, src: string) => {
+              const width = photos.find(photo => photo.src === src)!.width;
+              return `<img srcset="/preview/540${src} 540w, /preview/960${src} 960w, ${src} ${width}w" sizes="(max-width: 800px) 29vw, 17vw" src="${src}"`;
+            },
           );
         }
         return html.replace(

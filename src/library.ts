@@ -101,9 +101,10 @@ export function cover(title: string, folder = "posters") {
       : "/lens/northbound.webp")
   );
 }
-export async function syncLibrary() {
-  for (const { id, value } of await read<Title>("shelf")) {
-    const item = catalog.find((t) => t.id === id);
+export function syncLibrary(rows: Row<Title>[]) {
+  const byId = new Map(catalog.map((item) => [item.id, item]));
+  for (const { id, value } of rows) {
+    const item = byId.get(id);
     const original = item?.title;
     for (const list of [watching, watchlist]) {
       const pos = list.indexOf(original || value.title);

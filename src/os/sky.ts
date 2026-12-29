@@ -113,11 +113,18 @@ export function sky(canvas: HTMLCanvasElement) {
     }
     g.globalAlpha = 1;
   }
+  let enabled = false;
+  function sync() {
+    cancelAnimationFrame(frame);
+    if (enabled && !document.hidden) frame = requestAnimationFrame(paint);
+  }
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("pageshow", sync);
   return {
     animate(on: boolean) {
-      cancelAnimationFrame(frame);
+      enabled = on;
+      sync();
       g.clearRect(0, 0, canvas.width, canvas.height);
-      if (on) frame = requestAnimationFrame(paint);
     },
     shower() {
       burst = performance.now() + 8200;

@@ -65,14 +65,17 @@ export function renderer(
     },
     { signal: events.signal },
   );
-  return (index: number, mix: number, travel: number, now: number) => {
+  return (
+    index: number,
+    mix: number,
+    travel: number,
+    now: number,
+    quality: number,
+  ) => {
     const w = innerWidth,
       h = innerHeight;
-    const scale = Math.min(
-      devicePixelRatio,
-      1.65,
-      Math.sqrt(1750000 / (w * h)),
-    );
+    const scale =
+      Math.min(devicePixelRatio, 1.65, Math.sqrt(1750000 / (w * h))) * quality;
     const width = Math.round(w * scale),
       height = Math.round(h * scale);
     if (canvas.width !== width || canvas.height !== height) {
@@ -83,6 +86,12 @@ export function renderer(
     // Until the crossfade starts the second sampler can reuse the first.
     const next = mix > 0 ? index + 1 : index;
     if (index !== boundScene || next !== boundNext) {
+      // Keep the outgoing and incoming textures plus one reverse step.
+      for (const [id, tex] of textures)
+        if (Math.abs(id - index) > 1) {
+          gl.deleteTexture(tex);
+          textures.delete(id);
+        }
       boundNext = next;
       for (let i = 0; i < 2; i++) {
         gl.activeTexture(gl.TEXTURE0 + i);

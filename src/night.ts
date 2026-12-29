@@ -1,4 +1,3 @@
-
 export function nightSky(reduced: boolean) {
   const sky = document.querySelector<HTMLElement>(".night-view")!;
   const canvas = sky.querySelector("canvas")!;
@@ -176,7 +175,12 @@ export function nightSky(reduced: boolean) {
     c.restore();
   }
   function loop(t: number) {
-    if (!visible || document.hidden || reduced) {
+    if (
+      !visible ||
+      document.hidden ||
+      reduced ||
+      document.querySelector("dialog:modal")
+    ) {
       frame = 0;
       return;
     }
@@ -196,6 +200,8 @@ export function nightSky(reduced: boolean) {
     wake();
   }).observe(sky);
   document.addEventListener("visibilitychange", wake);
+  document.addEventListener("close", wake, true);
+  window.addEventListener("secret-resume", wake);
   if (reduced) return;
   wish.hidden = false;
   const shoot = (x: number, y: number) => {

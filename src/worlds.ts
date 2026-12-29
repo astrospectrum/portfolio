@@ -220,8 +220,14 @@ function livePreviews(screen: HTMLElement) {
     c.fill();
     frame = requestAnimationFrame(draw);
   }
-  return (playing: boolean) => {
+  let active = false;
+  function sync() {
     cancelAnimationFrame(frame);
-    if (playing) frame = requestAnimationFrame(draw);
+    if (active && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  document.addEventListener("visibilitychange",sync);
+  return (playing: boolean) => {
+    active=playing;
+    sync();
   };
 }

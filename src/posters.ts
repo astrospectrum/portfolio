@@ -1,3 +1,4 @@
+import { imageAhead, canWarm } from "./performance";
 import { viewerHistory } from "./visit";
 import { cover, custom } from "./library";
 import { reduced } from "./preferences";
@@ -65,7 +66,7 @@ export function posters(
     row.querySelector(".feature-copy")!.textContent = data.description;
   }
   // Browsing the wall only needs covers. Warm descriptions and trailers
-  // on first input, sharing one request with deep links and Discover.
+  // only when a viewer, showcase or Discover actually needs them.
   let metadata: Promise<void> | undefined;
   function prepareDetails() {
     return (metadata ??= loadDetails().then((details) => {
@@ -76,11 +77,33 @@ export function posters(
       if (viewer.open) updateMetadata(entries[index]);
     }));
   }
-  for (const event of ["pointerdown", "keydown"])
-    window.addEventListener(event, prepareDetails, {
-      once: true,
-      capture: true,
-    });
+  const ahead = imageAhead();
+  let dwell = 0;
+  function stopPreview() {
+    clearTimeout(dwell);
+    ahead.clear();
+  }
+  function anticipate(row: HTMLElement) {
+    stopPreview();
+    const title = row.dataset.poster;
+    if (!title || !canWarm()) return;
+    dwell = window.setTimeout(() => {
+      if (viewer.open || !row.isConnected || row.hidden || !canWarm()) return;
+      void prepareDetails();
+      ahead.warm(source(title, "backdrops"), 150);
+    }, 550);
+  }
+  list.addEventListener("focusin", (e) => {
+    const row = (e.target as Element).closest("li");
+    if (row) anticipate(row);
+  });
+  list.addEventListener("pointerover", (e) => {
+    if (e.buttons || e.pointerType === "touch") return;
+    const row = (e.target as Element).closest("li");
+    if (row && !row.contains(e.relatedTarget as Node | null)) anticipate(row);
+  });
+  for (const event of ["pointerleave", "focusout", "wheel", "pointerdown"])
+    list.addEventListener(event, stopPreview, { passive: true });
   play.onclick = () => {
     const title = entries[index].title;
     const id = info[title].trailer;
@@ -369,6 +392,7 @@ export function posters(
     }
   };
   function display(i: number, direction = 1, track = true) {
+    stopPreview();
     void prepareDetails();
     index = (i + entries.length) % entries.length;
     const item = entries[index];

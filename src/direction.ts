@@ -1,3 +1,4 @@
+import { homeLayout } from "./home-layout";
 import "./direction.css";
 const rad = Math.PI / 180;
 function moon(now: number) {
@@ -184,10 +185,11 @@ export function direction(menu: HTMLDialogElement, reduced: boolean) {
   function draw() {
     frame = 0;
     const h = innerHeight;
-    const rects = chapters.map((n) => n.getBoundingClientRect());
+    const layout = homeLayout();
     let n = 0;
-    for (let i = 1; i < rects.length; i++) if (rects[i].top < h * 0.46) n = i;
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 3)
+    for (let i = 1; i < chapters.length; i++)
+      if (layout.bounds.get(chapters[i].id)!.top < scrollY + h * 0.46) n = i;
+    if (scrollY + innerHeight >= layout.height - 3)
       n = stops.length - 1;
     stops.forEach((a, i) => {
       if (a.hasAttribute("aria-current") === (i === n)) return;
@@ -195,7 +197,7 @@ export function direction(menu: HTMLDialogElement, reduced: boolean) {
       else a.removeAttribute("aria-current");
     });
     const progress = clamp(
-      scrollY / Math.max(1, document.documentElement.scrollHeight - h),
+      scrollY / Math.max(1, layout.height - h),
     );
     rail.style.setProperty("--rise", progress * 100 + "%");
     if (reduced) return;

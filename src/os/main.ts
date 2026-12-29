@@ -134,7 +134,16 @@ $(".exit").insertAdjacentHTML("afterbegin", glyph("exit"));
 masterControl();
 apply();
 if (wall && walls[wall]) wallpaper(wall);
-setInterval(() => updateTime(prefs.local), 5000);
+let clockTimer = 0;
+function syncClock() {
+  clearTimeout(clockTimer);
+  if (document.hidden) return;
+  updateTime(prefs.local);
+  clockTimer = window.setTimeout(syncClock, 60000 - (Date.now() % 60000) + 30);
+}
+syncClock();
+document.addEventListener("visibilitychange", syncClock);
+window.addEventListener("pageshow", syncClock);
 let lastTap = 0,
   taps = 0;
 $(".clock").onclick = () => {

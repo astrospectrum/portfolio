@@ -587,7 +587,7 @@
   }
 }
 #shelf.immersive ol.atlas li.thumbnail,
-#shelf.immersive ol li.thumbnail:not(:has(> img[src])) {
+#shelf.immersive ol li.thumbnail:not(.loaded-cover) {
   background-image: var(--preview-sheet);
 }
 #shelf.immersive ol li.thumbnail > img:not([src]) {

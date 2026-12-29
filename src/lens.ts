@@ -1,3 +1,4 @@
+import { homeLayout, invalidateHomeLayout } from "./home-layout";
 import { viewerHistory } from "./visit";
 import { darkroom } from "./darkroom";
 import { shotAnalyzer } from "./shot";
@@ -476,17 +477,20 @@ export function lens(reduced: boolean) {
   }
   // Keep the distance per photo constant as a mobile browser hides its toolbar.
   track.style.height = "calc(100dvh + " + length + "svh)";
+  invalidateHomeLayout();
   let entering = true;
   let offscreen = 0;
   function update() {
-    const rect = track.getBoundingClientRect();
-    const side = rect.top >= innerHeight ? -1 : rect.bottom <= 0 ? 1 : 0;
+    const bounds = homeLayout().bounds.get(track.id)!;
+    const top = bounds.top - scrollY;
+    const bottom = top + bounds.height;
+    const side = top >= innerHeight ? -1 : bottom <= 0 ? 1 : 0;
     if (side && side === offscreen) return;
     offscreen = side;
     const h = stage.offsetHeight;
     const position = Math.min(
       1,
-      Math.max(0, -rect.top / Math.max(1, rect.height - h)),
+      Math.max(0, -top / Math.max(1, bounds.height - h)),
     );
     const distance = position * length;
     const phase = Math.min(count - 1, distance / step);
@@ -495,9 +499,9 @@ export function lens(reduced: boolean) {
     if (pull < 1) returnIndex = undefined;
     if (returnIndex === undefined) show(next, Math.sign(next - active));
     sheetProgress(pull * pull * (3 - 2 * pull));
-    if (rect.top < innerHeight && rect.bottom > 0) {
-      const entry = Math.max(0, rect.top / h);
-      const exit = Math.max(0, 1 - rect.bottom / h);
+    if (top < innerHeight && bottom > 0) {
+      const entry = Math.max(0, top / h);
+      const exit = Math.max(0, 1 - bottom / h);
       if (entry > 0.6) entering = true;
       if (entry < 0.14 && entering) {
         entering = false;

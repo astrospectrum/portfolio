@@ -613,7 +613,12 @@ export function discoveries(
     },
   );
   document.querySelector("#reroll")!.before(save);
-  return (data: { title: string }[]) => {
+  return (data: { title: string }[], refreshed = false) => {
+    if (refreshed) {
+      all.splice(0, all.length, ...library.values());
+      lookup.clear();
+      for (const item of all) lookup.set(item.title, item);
+    }
     visible = data.map((x) => lookup.get(x.title)!).filter(Boolean);
     entry.disabled = menu.disabled = !visible.length;
   };
