@@ -47,6 +47,7 @@ try {
       assert.equal(await p.textContent("#print-name"), subset.at(-1).title);
       await p.keyboard.press("Escape");
       await p.waitForSelector("#print", { state: "hidden" });
+      await p.waitForFunction(() => !history.state?.viewer);
     }
     await p.goto(base + "/#light");
     await p.locator("#light").scrollIntoViewIfNeeded();

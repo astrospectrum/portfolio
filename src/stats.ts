@@ -1,4 +1,5 @@
 import { catalog } from "./catalog";
+import { library } from "./library";
 import { record } from "./tracker";
 import details from "./details.json";
 import "./ratings.css";
@@ -38,7 +39,7 @@ export function renderStats() {
     ["Titles", catalog.length],
     ["Rated", rated.length],
     ["Average", avg(rated.map((t) => t.rating!)).toFixed(2)],
-    ["Favorites", rated.filter((t) => t.rating! >= 9.7).length],
+    ["Favorites", catalog.filter((t) => library.get(t.id)?.favorite).length],
   ]) {
     const node = document.createElement("div");
     const num = document.createElement("strong");

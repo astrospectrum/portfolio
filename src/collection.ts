@@ -11,9 +11,6 @@ export const collection: Record<string, Entry[]> = {
     ["Arrival"],
     ["12 Angry Men"],
     ["Minority Report"],
-    ["Black Mirror: White Christmas", undefined, "Christmas special"],
-    ["Black Mirror: White Bear", undefined, "S2E2"],
-    ["Black Mirror: The Entire History of You", undefined, "S1E3"],
     ["Dexter", 9.5],
     ["Oldboy", 8.9],
     ["Shutter Island", 9],
@@ -181,14 +178,29 @@ export const watchlist: string[] = [
   "Arrival",
   "12 Angry Men",
   "Minority Report",
-  "Black Mirror: White Christmas",
-  "Black Mirror: White Bear",
-  "Black Mirror: The Entire History of You",
 ];
+
+// Personal picks, independent of the score. Use the exact catalog title.
+export const favorites = new Set([
+  "Inception",
+  "Tenet",
+  "Avengers: Infinity War",
+  "Avengers: Endgame",
+  "Loki",
+  "Big Hero 6",
+  "Kung Fu Panda 3",
+  "Meet the Robinsons",
+  "Coraline",
+  "Your Name",
+  "Death Note",
+  "Red Dead Redemption 2",
+  "Detroit: Become Human",
+  "Minecraft",
+]);
 
 // Optional public reviews, keyed by the exact title. Private notes stay in the browser.
 export const reviews: Record<string, string> = {
-  "Death Note": "The only 10 on my Shelf. I gave it a section of its own.",
+  "Death Note": "Write a name, picture a face. That’s the whole idea. I didn’t like the second half, but a week later I was still asking myself what I’d do with that notebook. If I could get rid of every evil person, would that be justice? Who gets to decide who’s evil?",
   "Tenet": "At 9.9, this is my highest-rated film in Movies & TV.",
   "Big Hero 6": "I gave this the same score as Tenet, 9.9 out of 10.",
 };

@@ -1,3 +1,4 @@
+import { visit } from "./visit";
 import { discoveries } from "./discoveries";
 import { posterWall } from "./wall";
 import { rememberGrid, library, syncLibrary } from "./library";
@@ -19,8 +20,8 @@ async function openShelf() {
   const search = document.querySelector("input")!;
   const order = document.querySelector<HTMLSelectElement>(".fields select")!;
   const list = document.querySelector("ol")!;
-  const previews = posters(list);
   const wall = posterWall(list, ensureBookmark);
+  const previews = posters(list, wall.followViewer);
   const discover = discoveries(list, wall, previews);
   list.addEventListener("dblclick", (e) => {
     if (e.target === list && preferredLayout === "wall") {
@@ -102,7 +103,7 @@ async function openShelf() {
       closeMenu(collectionMenu);
       activeList = tab.value;
       history.replaceState(
-        null,
+        history.state,
         "",
         "/shelf" +
           location.search +
@@ -211,7 +212,7 @@ async function openShelf() {
   new ResizeObserver(() => {
     list.style.setProperty("--filter-height", tools.offsetHeight + "px");
   }).observe(tools);
-  let preferredLayout: string;
+  let preferredLayout = "";
   const defaultOrder = () => (preferredLayout === "wall" ? "shuffle" : "high");
   const shuffled = new Map<string, number>();
   let classicOrder = "high";
@@ -279,7 +280,32 @@ async function openShelf() {
     const saved = localStorage.getItem("shelf-layout-v2");
     if (saved === "grid" || saved === "list") initial = saved;
   } catch {}
-  applyLayout(initial);
+  const resume = visit("shelf", () => ({
+    selected,
+    activeList,
+    savedFilter,
+    order: order.value,
+    query: search.value,
+    layout: preferredLayout,
+    top: scrollY,
+    deck: Array.from(shuffled),
+    wall: wall.position(),
+  }));
+  const linkedTitle =
+    location.pathname.split("/")[2] || location.search.includes("title=");
+  applyLayout(resume?.layout ?? initial);
+  if (resume && !linkedTitle) {
+    selected = resume.selected;
+    activeList = resume.activeList;
+    savedFilter = resume.savedFilter;
+    order.value = resume.order;
+    search.value = resume.query;
+    if (
+      resume.deck.length === items.length &&
+      resume.deck.every(([id]) => shuffled.has(id))
+    )
+      for (const [id, rank] of resume.deck) shuffled.set(id, rank);
+  }
   for (const button of views) {
     button.onclick = () => {
       if (button.value === list.dataset.view) return;
@@ -488,6 +514,10 @@ async function openShelf() {
     if (event.persisted) render();
   });
   render(true);
+  if (resume && !linkedTitle) {
+    if (preferredLayout === "wall") wall.restore(resume.wall);
+    else scrollTo({ top: resume.top, behavior: "instant" });
+  }
   rememberGrid(list);
   const stats = document.querySelector<HTMLDialogElement>("#ratings")!;
   const statsButton = document.querySelector<HTMLButtonElement>(".stats-link")!;
@@ -512,7 +542,12 @@ async function openShelf() {
   window.addEventListener("hashchange", () => {
     const filter = location.hash.slice(1);
     if (filter === "stats") return void showStats();
-    if (filter === "shelf") return;
+    if (
+      filter === "shelf" ||
+      history.state?.viewer === "shelf" ||
+      filter === (publicLists.includes(activeList) ? activeList : "")
+    )
+      return;
     const target = Array.from(tabs).find((t) => t.value === (filter || "all"));
     if (target) {
       target.click();

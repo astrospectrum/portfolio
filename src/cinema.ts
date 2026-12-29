@@ -10,6 +10,7 @@ const get = (s: string) => document.querySelector<HTMLElement>(s)!;
 export async function cinema(
   images: HTMLImageElement[],
   current: () => number,
+  restart: () => void,
 ) {
   const canvas = document.createElement("canvas");
   canvas.id = "cinema";
@@ -27,14 +28,25 @@ export async function cinema(
   void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,
     fragment,
   );
-  const [scene] = await Promise.all([compiling, ...images.map((img) => img.decode())]);
-  images.forEach((img, i) => {
+  // Only the visible plate blocks first paint. Keep the other samplers
+  // complete while their textures decode, even on a slow connection.
+  const first = current();
+  const [scene] = await Promise.all([compiling, images[first].decode()]);
+  function upload(img: HTMLImageElement, i: number) {
+    const gl = gpu;
+    const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + i);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    return texture;
+  }
+  const primary = upload(images[first], first);
+  images.forEach((_, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.bindTexture(gl.TEXTURE_2D, primary);
   });
   const home = get("#home"),
     land = get(".landscape"),
@@ -94,7 +106,7 @@ export async function cinema(
   }
   const mouse = { x: 0.5, y: 0.5 },
     target = { ...mouse };
-  const exposure = { from: current(), to: current(), mix: 1, reverse: 0 };
+  const exposure = { from: first, to: first, mix: 1, reverse: 0 };
   const swap = (state: typeof exposure, to: number, step: number) => {
     state.from = state.mix > 0.5 ? state.to : state.from;
     state.to = to;
@@ -144,10 +156,30 @@ export async function cinema(
   document.addEventListener("visibilitychange", wake, {
     signal: events.signal,
   });
-  const observer = new ResizeObserver(wake);
-  observer.observe(document.body);
+  function measure() {
+    return {
+      w: document.documentElement.clientWidth,
+      h: innerHeight,
+      homeHeight: home.offsetHeight,
+      skyHeight: footer.offsetHeight,
+      dawnY: about.getBoundingClientRect().top + scrollY,
+      duskY: footer.getBoundingClientRect().top + scrollY,
+      left: land.offsetLeft,
+      top: land.offsetTop,
+      width: land.offsetWidth,
+      height: land.offsetHeight,
+    };
+  }
+  let layout: ReturnType<typeof measure> | undefined;
+  function invalidate() {
+    layout = undefined;
+    wake();
+  }
+  const observer = new ResizeObserver(invalidate);
+  for (const el of [document.body, home, about, footer, land])
+    observer.observe(el);
   for (const event of ["resize", "scroll", "pageshow"]) {
-    window.addEventListener(event, wake, {
+    window.addEventListener(event, event === "scroll" ? wake : invalidate, {
       passive: true,
       signal: events.signal,
     });
@@ -201,8 +233,8 @@ export async function cinema(
     previous = now;
     mouse.x += (target.x - mouse.x) * follow;
     mouse.y += (target.y - mouse.y) * follow;
-    const w = document.documentElement.clientWidth,
-      h = innerHeight;
+    layout ??= measure();
+    const { w, h, homeHeight, dawnY, duskY, skyHeight } = layout;
     if (document.documentElement.classList.contains("eco"))
       budget = Math.min(budget, 580000);
     const scale = Math.min(devicePixelRatio, 1.75, Math.sqrt(budget / (w * h)));
@@ -213,14 +245,12 @@ export async function cinema(
       canvas.width = width;
       canvas.height = height;
     }
-    const homeHeight = home.offsetHeight;
-    const dawn = about.getBoundingClientRect().top;
+    const dawn = dawnY - scrollY;
     // The ink between the hero and the paper horizon is time independent.
     const ink = scrollY >= homeHeight && dawn >= h * 1.14;
     if (ink && inkOnly && !resized) return;
     inkOnly = ink;
-    const dusk = footer.getBoundingClientRect().top;
-    const skyHeight = footer.offsetHeight;
+    const dusk = duskY - scrollY;
     if (scrollY < homeHeight) wake();
     if (dusk <= h && dusk + skyHeight > 0) {
       wake();
@@ -267,10 +297,10 @@ export async function cinema(
     );
     gpu.uniform4f(
       u("crop"),
-      land.offsetLeft / w,
-      land.offsetTop / homeHeight,
-      land.offsetWidth / w,
-      land.offsetHeight / homeHeight,
+      layout.left / w,
+      layout.top / homeHeight,
+      layout.width / w,
+      layout.height / homeHeight,
     );
     if ((refreshType || resized) && w >= 760 && w / h > 1.04)
       typeset(w, homeHeight);
@@ -314,16 +344,50 @@ export async function cinema(
     );
     gpu.drawArrays(gpu.TRIANGLES, 0, 3);
   }
-  canvas.addEventListener("webglcontextlost", () => {
-    cancelAnimationFrame(request);
-    typeObserver.disconnect();
-    window.removeEventListener("resize", relayout);
-    document.body.classList.remove("ridge-type");
-    observer.disconnect();
-    events.abort();
-    document.body.classList.remove("cinematic");
-    canvas.remove();
-  });
+  canvas.addEventListener(
+    "webglcontextlost",
+    (event) => {
+      event.preventDefault();
+      gsap.killTweensOf(exposure);
+      cancelAnimationFrame(request);
+      typeObserver.disconnect();
+      window.removeEventListener("resize", relayout);
+      document.body.classList.remove("ridge-type");
+      observer.disconnect();
+      events.abort();
+      document.body.classList.remove("cinematic");
+      canvas.remove();
+      canvas.addEventListener("webglcontextrestored", restart, { once: true });
+    },
+    { once: true },
+  );
   render(performance.now());
-  return (to: number, step: number) => swap(exposure, to, step);
+  const ready = images.map(async (image, i) => {
+    if (i === first) return true;
+    try {
+      await image.decode();
+      await new Promise(requestAnimationFrame);
+      if (events.signal.aborted) return false;
+      upload(image, i);
+      wake();
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  let revision = 0;
+  function change(to: number, step: number) {
+    const token = ++revision;
+    void ready[to].then((ok) => {
+      if (
+        ok &&
+        token === revision &&
+        current() === to &&
+        !events.signal.aborted
+      )
+        swap(exposure, to, step);
+    });
+  }
+  if (first !== current()) change(current(), 1);
+  return change;
 }

@@ -1,3 +1,4 @@
+import { withReadingView } from "./scripts/readable-pages.ts";
 import vercel from "./vercel.json" with {type:"json"};
 import contentApi from "./api/content.js";
 import analyzeShot from "./api/analyze-shot.js";
@@ -47,7 +48,7 @@ const pageRoute = new RegExp("^/(" + routes.join("|") + ")/?(?=\\?|$)");
 function sitemap() {
   const paths = [
     "",
-    ...routes.filter((route) => route !== "admin" && !["credits","behind","updates","art","os"].includes(route)),
+    ...routes.filter((route) => route !== "admin" && !["credits","behind"].includes(route)),
     ...Array.from(bySlug.keys(), (id) => "shelf/" + id),
   ];
   const entries = paths.map((path) => {
@@ -209,6 +210,14 @@ export default defineConfig({
       },
       transformIndexHtml(html, context) {
         if (context.path==="/index.html") html=html.replace(/<img src="(\/previews\/(?:astrospectrum|astro-meet)\.webp)"/g,'<img srcset="/preview/760$1 760w, $1 1440w" sizes="(max-width:740px) 80vw, 45vw" src="$1"');
+        if (context.path === "/photography/index.html") {
+          return html.replace('<p id="photo-count" role="status"></p>',
+            `<p id="photo-count" role="status">${photos.length} photographs</p>`,
+          ).replaceAll(
+            'src="/lens/northbound.webp"',
+            'srcset="/preview/540/lens/northbound.webp 540w, /preview/960/lens/northbound.webp 960w, /lens/northbound.webp 1280w" sizes="100vw" src="/lens/northbound.webp"',
+          );
+        }
         if (context.path === "/projects/index.html") {
           // The front print also supplies the full-bleed backdrop.
           return html.replace(
@@ -244,6 +253,7 @@ export default defineConfig({
             .filter(Boolean)
             .filter((part) => part !== "index.html")
             .join("/");
+          html = withReadingView(html, slug);
           const share =
             (
               {

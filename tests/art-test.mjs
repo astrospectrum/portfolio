@@ -17,6 +17,16 @@ try {
   });
   p.setDefaultTimeout(9000);
   const url = (process.env.SITE_URL || "http://127.0.0.1:5174") + "/art";
+  // A slower GPU can request the fallback during the previous crossfade.
+  // Intercept before scrolling so the still stays pending until we pause.
+  let release, requestedStill;
+  const blocked = new Promise((resolve) => (release = resolve));
+  const requested = new Promise((resolve) => (requestedStill = resolve));
+  await p.route("**/art/mist.webp", async (route) => {
+    requestedStill();
+    await blocked;
+    await route.continue();
+  });
   await p.goto(url);
   await p.waitForSelector("#wall canvas:visible");
   assert.equal(await p.locator("main section").count(), 5);
@@ -56,16 +66,16 @@ try {
     () => document.querySelector("#next").dataset.end === "true",
   );
   await shot("arrival");
-  // Delay the final still to ensure pausing never exposes an empty wall.
-  let release;
-  const blocked = new Promise((resolve) => (release = resolve));
-  await p.route("**/art/mist.webp", async (route) => {
-    await blocked;
-    await route.continue();
-  });
-  const requested = p.waitForRequest("**/art/mist.webp");
   await p.tap("#motion");
-  await requested;
+  await Promise.race([
+    requested,
+    new Promise((_, reject) =>
+      setTimeout(
+        () => reject(Error("Missing final still request")),
+        9000,
+      ).unref(),
+    ),
+  ]);
   assert(await p.isVisible("#wall canvas"));
   release();
   await p.waitForSelector("#wall img:visible");

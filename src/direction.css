@@ -1,5 +1,8 @@
-/* The opening already paints the ridge. Release containment
-   at the start of the exit, before the curtain opens or the gallery measures. */
+/* Keep offscreen sections out of paint while their intrinsic heights
+   resolve. The curtain covers the entire page at this point. */
+#opening[open]:not(.leaving) ~ :is(header, main, footer) {
+  visibility: hidden;
+}
 #opening[open]:not(.leaving) ~ header,
 #opening[open]:not(.leaving) ~ main #home :is(.intro, .rail, .landscape),
 #opening[open]:not(.leaving) ~ main > .chapter,

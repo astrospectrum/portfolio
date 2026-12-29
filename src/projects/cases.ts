@@ -4,6 +4,7 @@ export interface CaseStudy {
   name: [string, string];
   category: string;
   role: string;
+  result: string;
   proof: string;
   cost: string;
   repo: string;
@@ -26,8 +27,9 @@ export interface CaseStudy {
 export const studies: CaseStudy[] = [
   {
     id: "astrospectrum",
+    result: "The demo shows how two submissions can take different paths. Still Water reaches the gallery. In Bloom triggers a simulated flag and stays out of the grid.",
     proof: "What happens to a flagged photo?",
-    cost: "I chose Sightengine to screen uploads. The trade-off is a network call during submission. Try Still Water and In Bloom below to see how the two outcomes affect the gallery.",
+    cost: "Calling Sightengine adds a network round trip to each upload. The flag is a signal for the backend. The demo uses sample responses so you can test both outcomes without uploading a photograph.",
     repo: "https://github.com/astrospectrum/astro-project",
     name: ["Astro", "Spectrum"],
     category: "Photography platform",
@@ -72,6 +74,7 @@ export const studies: CaseStudy[] = [
   },
   {
     id: "astro-meet",
+    result: "Two people can join from the same link. Someone who arrives later starts with an empty chat, even while the first two can still read their exchange.",
     proof: "What survives a call?",
     cost: "The chat keeps up to 100 received messages in each tab. Keeping that history in the browser avoids a server archive, but someone joining late can’t read the earlier exchange.",
     repo: "https://github.com/astrospectrum/astro-meet",
@@ -124,6 +127,7 @@ export const studies: CaseStudy[] = [
   },
   {
     id: "lab",
+    result: "At normal speed, a particle makes the same tight turn whether the screen draws 30 frames a second or 60.",
     proof: "Two steps per frame at 60 fps",
     cost: "At 60 frames per second, each frame spans two physics steps. At 30, it spans four. That costs more computation on a slow frame, but keeps the orbit from changing with the display refresh rate.",
     repo: "https://github.com/astrospectrum/portfolio/tree/main/src/lab",
@@ -176,8 +180,9 @@ export const studies: CaseStudy[] = [
   },
   {
     id: "shelf",
-    proof: "A second way to load a film",
-    cost: "The fallback ships a snapshot with the site. If the service goes down, the film still opens. The trade-off is freshness. A corrected synopsis may need a new build before it reaches that snapshot.",
+    result: "Opening a title still works when the details service fails. After four seconds without a response, the viewer switches to a local copy.",
+    proof: "What if I change a synopsis?",
+    cost: "A title page and the fallback both use the catalog at build time. I can update the live service right away, but a correction only reaches those copies on the next build.",
     repo: "https://github.com/astrospectrum/portfolio/blob/main/src/posters.ts",
     name: ["The", " Shelf"],
     category: "Personal media library",

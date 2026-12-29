@@ -1,5 +1,10 @@
 import { catalog } from "../src/catalog.ts";
-import { collection, watchlist, watching } from "../src/collection.ts";
+import {
+  favorites,
+  collection,
+  watchlist,
+  watching,
+} from "../src/collection.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -49,10 +54,7 @@ try {
   assert.match(await p.locator("li").first().textContent(), /Season 1 only/);
   await p.click(".collections summary");
   await p.click(".lists [value=favorites]");
-  assert.equal(
-    await p.locator("li").count(),
-    catalog.filter((t) => t.rating >= 9.7).length,
-  );
+  assert.equal(await p.locator("li").count(), favorites.size);
   await p.click(".collections summary");
   await p.click(".lists [value=masterpiece]");
   assert.equal(await p.locator("li").count(), 1);

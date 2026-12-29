@@ -1,6 +1,8 @@
 import { journey } from "./journey";
 import { discover, homeKeys, names } from "./secrets/archive";
 import { passages } from "./passages";
+// Interactive controls replace the static reading view.
+document.getElementById("reading-view")?.remove();
 // Focus the destination without changing routes that use fragment navigation.
 const content = document.querySelector<HTMLElement>("body > main");
 if (content && document.querySelector("body > header")) {
@@ -76,7 +78,7 @@ const menuSearch = menu?.querySelector("[data-search]");
 if (menuSearch && matchMedia("(pointer:coarse)").matches)
   menuSearch.textContent = "Search site";
 else if (menuSearch && !/Mac|iPhone|iPad/.test(navigator.platform))
-  menuSearch.textContent = "Search site · /";
+  menuSearch.innerHTML = 'Search site<span aria-hidden="true"> · /</span>';
 const trigger = document.createElement("button");
 trigger.type = "button";
 trigger.dataset.search = "";

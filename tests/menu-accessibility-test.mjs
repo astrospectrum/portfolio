@@ -25,7 +25,17 @@ try {
     await page.click("#menu");
     await dialog.waitFor();
     await page.waitForTimeout(450);
-    assert.deepEqual(await dialog.locator("nav a").allTextContents(), ["Index","Projects","Photography","About","The Lab","The Shelf","Contact"]);
+    assert.deepEqual(await dialog.locator("nav a").allTextContents(), [
+      "Home",
+      "Projects",
+      "Photography",
+      "About",
+      "Contact",
+      "Art",
+      "Lab",
+      "Shelf",
+      "SardorOS",
+    ]);
     await page.screenshot({ path: tmpdir() + "/menu-check-" + width + ".png" });
     assert(
       await dialog.evaluate(

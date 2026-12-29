@@ -478,11 +478,12 @@ function startCinema() {
         import.meta.env.PROD &&
         innerWidth <= 600 &&
         image.dataset.src.startsWith("/lens/");
+      image.fetchPriority = image === images[frame] ? "high" : "low";
       image.src = (small ? "/preview/960" : "") + image.dataset.src;
     }
   }
   if (reduced) return;
-  cinema(images, () => frame)
+  cinema(images, () => frame, startCinema)
     .then((change) => (transition = change))
     .catch((error) => {
       console.warn("Using static hero fallback", error);

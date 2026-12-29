@@ -1,3 +1,4 @@
+import { viewerHistory } from "./visit";
 import { darkroom } from "./darkroom";
 import { shotAnalyzer } from "./shot";
 import gsap from "gsap";
@@ -88,9 +89,18 @@ export function lens(reduced: boolean) {
   full.onclose = () => {
     if (!full.open) photoInfo(false);
   };
-  stage.querySelector<HTMLButtonElement>(".expand-photo")!.onclick = () => {
-    print.alt = photos[active].alt;
-    const photo = photos[active];
+  const remember = viewerHistory(
+    full,
+    "lens",
+    (id) => expand(Number(id)),
+    location.href,
+  );
+  stage.querySelector<HTMLButtonElement>(".expand-photo")!.onclick = () =>
+    expand(active);
+  function expand(n: number) {
+    const photo = photos[n];
+    print.alt = photo.alt;
+    remember(String(n), location.href);
     analyzer.select(photo);
     photoInfo(false);
     const id = archive.indexOf(photo);
@@ -113,7 +123,7 @@ export function lens(reduced: boolean) {
     };
     print.src = photo.src;
     full.showModal();
-  };
+  }
   let closing = false;
   function closePhoto() {
     if (reduced) return full.close();

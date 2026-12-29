@@ -1,0 +1,51 @@
+name: Portfolio checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SITE_URL: http://127.0.0.1:5174
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/portfolio-assets.mjs
+      - run: npx playwright install --with-deps chrome
+      - name: Start production preview
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 5174 --strictPort > "$RUNNER_TEMP/preview.log" 2>&1 &
+          curl --retry 12 --retry-connrefused --retry-delay 1 --fail --silent "$SITE_URL/" -o /dev/null || { cat "$RUNNER_TEMP/preview.log"; exit 1; }
+      - name: History, session and GPU recovery
+        run: |
+          node tests/server-test.mjs
+          node tests/reader-test.mjs
+          node tests/return-test.mjs
+          node tests/graphics-test.mjs
+      - name: Lighthouse mobile and desktop
+        run: bash scripts/audit-pages.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: lighthouse-reports/
+          if-no-files-found: ignore
+      - name: Accessibility, runtime errors and viewport overflow
+        if: success() || failure()
+        run: npm run test:a11y

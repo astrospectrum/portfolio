@@ -111,7 +111,7 @@ The Shelf keeps my ratings separate from title metadata. [The API](api/shelf.js)
 
 | Change | Where to edit |
 | --- | --- |
-| Projects and credentials | [projects/index.html](projects/index.html) and [credentials/index.html](credentials/index.html) |
+| Projects and credentials | [project case studies](src/projects/cases.ts), [project layout](projects/index.html) and [credentials/index.html](credentials/index.html) |
 | Bio, portraits and contact links | [index.html](index.html) and [public/](public/) |
 | Photo order, captions, alt text and crop focus | [src/photos.ts](src/photos.ts) and [public/lens/](public/lens/) |
 | Lab scenes, controls and rendering | [scenes.ts](src/lab/scenes.ts), [main.ts](src/lab/main.ts) and [engine.ts](src/lab/engine.ts) |
@@ -120,13 +120,13 @@ The Shelf keeps my ratings separate from title metadata. [The API](api/shelf.js)
 
 For a **photograph**, set `focus` to a pair of coordinates measured from the top left. For example, `[0.62, 0.52]` keeps the crop centered just to the right of the image midpoint.
 
-The [Now page](now/index.html) and public Shelf use the same `watching` list. Edit `watching`, `watchlist` and `reviews` in [collection.ts](src/collection.ts). Visitors’ lists and reviews are stored in their own browser. The public Favorites filter shows ratings of 9.7 and above. Masterpiece only includes titles rated exactly 10/10.
+Edit `watching`, `watchlist`, `favorites` and `reviews` in [collection.ts](src/collection.ts). Visitors’ lists and reviews are stored in their own browser. The public Favorites filter uses exact titles from the `favorites` set. Changing a score leaves that set intact. Masterpiece only includes titles rated exactly 10/10.
 
 Press **/** outside a text field, or use **Ctrl K** or **⌘ K**, to find pages, articles, photos, experiments and titles. The search panel also controls the site’s sounds. Type `sudo` outside a text field, then run `secrets` to discover the hidden interactions. On touchscreens, open site search and enter `/sudo`.
 
-The [gallery](photography/index.html), [journal](journal/index.html), [equipment](uses/index.html), [contact card](contact/index.html) and [archive](archive/index.html) are separate pages. Update the [vCard](public/Sardor-Sunatullayev.vcf) when contact details change.
+The [gallery and photo stories](photography/index.html), [equipment](uses/index.html) and [contact card](contact/index.html) have separate layouts. Update the [vCard](public/Sardor-Sunatullayev.vcf) when contact details change.
 
-[Stats](stats/index.html) groups rated titles by genre and score. A visitor’s match is 100 × (1 − average absolute score difference / 9) across titles both people rated on a 1–10 scale. The visitor’s ratings stay local.
+[Shelf stats](/shelf#stats) groups rated titles by genre and score. A visitor’s match is 100 × (1 − average absolute score difference / 9) across titles both people rated on a 1–10 scale. The visitor’s ratings stay local.
 
 A build produces a separate HTML page and 1200 × 630 share image for each Shelf title, for example `/shelf/death-note`. The [generator](scripts/title-pages.ts) uses the local cover and backdrop.
 
@@ -192,6 +192,25 @@ To check the main routes and the Shelf API against that preview, set `SITE_URL` 
 $env:SITE_URL = "http://localhost:4173"
 node tests/server-test.mjs
 ```
+
+### Portfolio checks
+
+[GitHub Actions](.github/workflows/portfolio.yml) builds the site on pull requests and pushes to main. It checks internal links and artwork, tests browser history, simulates a WebGL context loss and runs axe and keyboard tests. Lighthouse reports for six routes appear in the run summary and as JSON artifacts. Performance below 90 generates a warning because runner load affects timing.
+
+To repeat those checks locally, build the site, start the preview and run the following commands in a second terminal with Chrome installed.
+
+```sh
+export SITE_URL=http://127.0.0.1:4173
+node tests/portfolio-assets.mjs
+node tests/return-test.mjs
+node tests/graphics-test.mjs
+bash scripts/audit-pages.sh
+npm run test:a11y
+```
+
+The [visit helper](src/visit.ts) stores the latest browsing position in the current tab. Opening a direct link takes priority. The Lab saves the scene and instrument settings. Camera and audio permissions stay under visitor control.
+
+### Deployment
 
 Import the repository root as a single Vercel project. [vercel.json](vercel.json) sets the install and build commands, publishes `dist/`, and redirects retired pages and maps `/map`, `/projects`, `/credentials`, `/lab` and `/shelf` to their HTML pages. Vercel deploys the Shelf and guestbook APIs as Node.js functions.
 

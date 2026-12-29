@@ -1,31 +1,29 @@
+import { titleReadingView, escapeHTML as escape } from "./readable-pages.ts";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { catalog } from "../src/catalog.ts";
 import details from "../src/details.json" with { type: "json" };
 export const bySlug = new Map(catalog.map((t) => [t.id, t]));
-const escape = (s: string) =>
-  s
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
 export function titlePage(html: string, id: string) {
   const item = bySlug.get(id)!;
   const info = details[item.title as keyof typeof details];
   if (!info) throw Error("Missing Shelf metadata for " + item.title);
   const title = escape(item.title + " · The Shelf — Sardor Sunatullayev");
-  const desc = escape(
+  const summary =
     [item.category, info.year, item.rating ? item.rating + "/10" : null]
       .filter(Boolean)
       .join(" · ") +
-      " — " +
-      info.description,
-  );
+    " — " +
+    info.description;
+  const desc = escape(summary);
   const seed = JSON.stringify({ [item.title]: info }).replaceAll(
     "<",
     "\\u003c",
   );
   return html
+    .replace(/<article id="reading-view">[\s\S]*?<\/article>/, () =>
+      titleReadingView(item.title, summary, id),
+    )
     .replace(
       "</head>",
       () => `

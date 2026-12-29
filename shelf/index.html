@@ -135,7 +135,7 @@
 
                 <button
                   value="favorites"
-                  title="Sardor’s ratings of 9.7 and up"
+                  title="Sardor’s personal picks"
                 >
                   Favorites
                 </button>
@@ -262,7 +262,7 @@
           <button
             class="wall-home"
             title="Reset position"
-            aria-label="Reset wall position"
+            aria-label="Recenter poster wall"
           >
             <svg
               viewBox="0 0 24 24"
@@ -380,6 +380,11 @@
     <script type="module" src="/src/shelf.ts"></script>
   <dialog id="ratings" aria-labelledby="ratings-title">
       <div class="ratings-heading"><h2 id="ratings-title">Shelf stats</h2><form method="dialog"><button>Close ×</button></form></div>
+      <section class="rating-note" aria-labelledby="rating-method">
+        <h2 id="rating-method">How I rate</h2>
+        <p>I give it a score when the credits roll. A week later I try again, from memory. What stuck with me? What did I learn? Some scores here are still first impressions.</p>
+        <p>A 10 means it changed the way I see something. Death Note did that for me.</p>
+      </section>
       <div id="totals"></div>
       <section class="community" id="picks">
         <div>

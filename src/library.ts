@@ -1,5 +1,5 @@
 import { catalog, slug } from "./catalog";
-import { watching, watchlist, reviews } from "./collection";
+import { favorites, watching, watchlist, reviews } from "./collection";
 export type Title = {
   title: string;
   category: string;
@@ -80,7 +80,7 @@ export const originals = new Map(
           : t.id === "code-geass"
             ? "Lelouch Lamperouge"
             : "",
-      favorite: (t.rating ?? 0) >= 9.7,
+      favorite: favorites.has(t.title),
       status: watching.includes(t.title)
         ? "watching"
         : watchlist.includes(t.title)

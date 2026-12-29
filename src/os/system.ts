@@ -1,5 +1,5 @@
 import type { App } from "./icons";
-import { photos } from "../photos";
+import { photos } from "../photos.ts";
 
 export const names: Record<App, string> = {
   files: "Files",

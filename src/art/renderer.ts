@@ -52,11 +52,19 @@ export function renderer(
   let boundScene = -1,
     boundNext = -1;
   let tap = -20;
-  document.addEventListener("pointerdown", (e) => {
-    if ((e.target as Element).closest("button,dialog,a")) return;
-    gl.uniform2f(u("touch"), e.clientX / innerWidth, e.clientY / innerHeight);
-    tap = performance.now() / 1000;
+  const events = new AbortController();
+  canvas.addEventListener("webglcontextlost", () => events.abort(), {
+    once: true,
   });
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if ((e.target as Element).closest("button,dialog,a")) return;
+      gl.uniform2f(u("touch"), e.clientX / innerWidth, e.clientY / innerHeight);
+      tap = performance.now() / 1000;
+    },
+    { signal: events.signal },
+  );
   return (index: number, mix: number, travel: number, now: number) => {
     const w = innerWidth,
       h = innerHeight;

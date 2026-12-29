@@ -94,11 +94,18 @@ export function posterWall(
     return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   }
   function magnify(value: number, point: Anchor | null = null) {
+    if (point || value < overviewZoom) emphasize(false);
     anchor = point;
     target = Math.max(minimum, Math.min(2.2, value));
     const label =
       target <= minimum + 0.001 ? "All" : Math.round(target * 100) + "%";
-    if (level.textContent !== label) level.textContent = label;
+    if (level.textContent !== label) {
+      level.textContent = label;
+      level.setAttribute(
+        "aria-label",
+        label + (target === 1 ? ", show all posters" : ", reset zoom"),
+      );
+    }
     if (minus.disabled !== target <= minimum)
       minus.disabled = target <= minimum;
     if (plus.disabled !== target >= 2.2) plus.disabled = target >= 2.2;
@@ -204,6 +211,68 @@ export function posterWall(
     px = 0,
     py = 0;
   let active = false;
+  // Dwell on a cover before moving it. Pointer movement, rather than
+  // pointerenter, keeps the next cover from chasing a stationary cursor.
+  const focusDelay = 1000;
+  let focusTimer = 0;
+  let settleTimer = 0;
+  let candidate: HTMLLIElement | null = null;
+  function cancelFocus() {
+    clearTimeout(focusTimer);
+    candidate = null;
+  }
+  function cancelPending() {
+    cancelFocus();
+    clearTimeout(settleTimer);
+  }
+  function deferFocus(row: HTMLLIElement, selector: string) {
+    if (candidate === row) return;
+    cancelPending();
+    candidate = row;
+    focusTimer = window.setTimeout(() => {
+      candidate = null;
+      if (row.matches(selector) && !viewer.open && !fx.comparing())
+        center(nodes.indexOf(row), true);
+    }, focusDelay);
+  }
+  list.addEventListener("pointermove", (event) => {
+    if (!active || event.pointerType !== "mouse") return;
+    const target = event.target as Element;
+    const row = target.closest("li");
+    if (
+      !row ||
+      target.closest(".bookmark") ||
+      event.buttons ||
+      pointer >= 0 ||
+      dragging ||
+      coasting ||
+      anchor ||
+      zoom < overviewZoom ||
+      fx.comparing()
+    )
+      return cancelFocus();
+    deferFocus(row, ":hover");
+  });
+  list.addEventListener("pointerleave", cancelFocus);
+  list.addEventListener("focusout", cancelFocus);
+  for (const event of ["pointerdown", "wheel", "keydown"])
+    window.addEventListener(event, cancelPending, {
+      capture: true,
+      passive: true,
+    });
+  window.addEventListener("blur", cancelPending);
+  list.addEventListener("focusin", (event) => {
+    const button = event.target as HTMLElement;
+    const row = button.closest("li");
+    if (
+      active &&
+      row &&
+      pointer < 0 &&
+      button.matches(":focus-visible") &&
+      !viewer.open
+    )
+      deferFocus(row, ":focus-within");
+  });
   let vx = 0,
     vy = 0,
     lightTimer = 0;
@@ -256,6 +325,17 @@ export function posterWall(
 
   const friction = 5.8;
   let coasting = false;
+  let autoCentering = false;
+  // Use the wall's existing animation clock, including when a cover starts
+  // exactly at center. A new gesture can reverse the emphasis mid-glide.
+  let emphasis = 0;
+  let emphasizing = false;
+  function emphasize(on: boolean) {
+    if (on === emphasizing) return;
+    emphasizing = on;
+    list.classList.toggle("spotlight", on);
+    schedule();
+  }
   // Exact critically damped spring, using elapsed seconds at any refresh rate.
   function follow(
     position: number,
@@ -265,7 +345,8 @@ export function posterWall(
   ) {
     // A target one decay length ahead makes this exact exponential
     // friction on release. Explicit navigation uses the faster spring.
-    const frequency = coasting ? friction : 16;
+    // Automatic focus takes ~600 ms to cover 99% of the distance.
+    const frequency = coasting ? friction : autoCentering ? 11 : 16;
     const offset = position - target;
     const slope = velocity + frequency * offset;
     const decay = Math.exp(-frequency * dt);
@@ -295,12 +376,14 @@ export function posterWall(
     const row = Math.round((index * rows) / items.length);
     return { row, col: index - Math.round((row * items.length) / rows) };
   }
-  function center(i: number) {
-    if (!items.length) return;
+  function center(i: number, automatic = false) {
+    if (!items[i]) return;
     const { row, col } = locate(i);
-    ty += wrap(row - ty, rows);
-    tx += wrap(col - tx, cols[(row + rows) % rows]);
-    snap();
+    // Take the shortest path from the visible position, even during inertia.
+    ty = y + wrap(row - y, rows);
+    tx = x + wrap(col - x, cols[row % rows]);
+    vx = vy = 0;
+    snap(automatic);
   }
   // Keep offscreen titles available to search without constructing images
   // or assigning sprite styles until a tile first enters the viewport.
@@ -365,6 +448,7 @@ export function posterWall(
     const wide = zoom < overviewZoom;
     const spread = spreadAt(zoom);
     const curve = curvature(zoom);
+    const lift = 0.065 * emphasis * emphasis * (3 - 2 * emphasis);
     const speed = reduced
       ? 0
       : Math.min(
@@ -498,7 +582,7 @@ export function posterWall(
           curve *
             (-0.102 * Math.min(abs, 3) -
               0.078 * Math.min(far, 2) +
-              0.048 * Math.exp(-dist * 4) -
+              (0.048 + lift) * Math.exp(-dist * 4) -
               speed * 0.045));
       const tilt = curve * clamp(u * 11, 34);
       const opacity = Math.max(0.24, 1 - curve * (0.135 * abs + 0.22 * far));
@@ -605,19 +689,27 @@ export function posterWall(
       [x, vx] = follow(x, tx, vx, dt);
       [y, vy] = follow(y, ty, vy, dt);
     }
+    const goal = Number(emphasizing);
+    emphasis = reduced
+      ? goal
+      : Math.max(
+          0,
+          Math.min(1, emphasis + (emphasizing ? dt / 0.52 : -dt / 0.22)),
+        );
     const settled =
       Math.abs(target - zoom) < 0.0008 &&
       Math.abs(tx - x) + Math.abs(ty - y) < 0.0006 &&
       Math.abs(vx) + Math.abs(vy) < 0.01;
     if (settled) {
       coasting = false;
+      autoCentering = false;
       vx = vy = 0;
       x = tx;
       y = ty;
       zoom = target;
     }
     paint();
-    if (!settled) frame = requestAnimationFrame(tick);
+    if (!settled || emphasis !== goal) frame = requestAnimationFrame(tick);
   }
   function schedule() {
     if (!frame) {
@@ -625,7 +717,9 @@ export function posterWall(
       frame = requestAnimationFrame(tick);
     }
   }
-  function snap() {
+  function snap(automatic = false) {
+    autoCentering = automatic;
+    emphasize(zoom >= overviewZoom);
     anchor = null;
     coasting = false;
     tx = Math.round(tx);
@@ -635,11 +729,7 @@ export function posterWall(
   const resize = new ResizeObserver(([entry]) => {
     const w = Math.round(entry.contentRect.width);
     const h = Math.round(entry.contentRect.height);
-    if (
-      active &&
-      items.length &&
-      w && h && (width !== w || height !== h)
-    ) {
+    if (active && items.length && w && h && (width !== w || height !== h)) {
       width = w;
       height = h;
       size();
@@ -656,7 +746,7 @@ export function posterWall(
         // A poster may leave the viewport mid-pinch. Capture both fingers
         // on the stationary wall so hiding a tile cannot cancel the gesture.
         for (const id of touches.keys()) list.setPointerCapture(id);
-        clearTimeout(wheelTimer);
+        emphasize(false);
         magnify(zoom);
         pinch = distance() || 1;
         baseline = zoom;
@@ -677,7 +767,6 @@ export function posterWall(
       return;
     }
     if (pointer !== -1 || pinch) return;
-    clearTimeout(wheelTimer);
     if (target !== zoom) magnify(zoom);
     anchor = null;
     // A touch that brakes a moving wall shouldn't open the passing cover.
@@ -686,6 +775,7 @@ export function posterWall(
       e.pointerType === "touch" &&
       Math.hypot(vx * step, vy * pitch) * zoom > 90;
     coasting = false;
+    autoCentering = false;
     dragging = false;
     pointer = e.pointerId;
     px = startX = e.clientX;
@@ -707,6 +797,7 @@ export function posterWall(
       return;
     if (!dragging) {
       dragging = true;
+      emphasize(false);
       list.setPointerCapture(pointer);
       list.classList.add("dragging");
     }
@@ -770,6 +861,9 @@ export function posterWall(
         coasting = true;
       }
     }
+    // Inertia runs during the delay. New input cancels the pending snap.
+    if (zoom >= overviewZoom)
+      settleTimer = window.setTimeout(() => snap(true), focusDelay);
     schedule();
     dragging = false;
   }
@@ -792,8 +886,8 @@ export function posterWall(
       }
       const row = (e.target as Element).closest("li");
       if (row && !(e.target as Element).closest(".bookmark")) {
-        center(nodes.indexOf(row));
         if (zoom < overviewZoom && e.detail) {
+          center(nodes.indexOf(row));
           e.stopImmediatePropagation();
           saved = null;
           magnify(1);
@@ -804,15 +898,15 @@ export function posterWall(
     },
     true,
   );
-  let wheelTimer = 0;
   list.addEventListener(
     "wheel",
     (e) => {
       if (!active || !items.length) return;
       e.preventDefault();
       if (pointer >= 0 || pinch) return;
-      clearTimeout(wheelTimer);
       coasting = false;
+      autoCentering = false;
+      emphasize(false);
       if (
         e.ctrlKey ||
         (!e.shiftKey && Math.abs(e.deltaY) >= Math.abs(e.deltaX))
@@ -832,7 +926,7 @@ export function posterWall(
       anchor = null;
       tx += clamp(e.deltaX || e.deltaY, 150) / (step * zoom);
       schedule();
-      wheelTimer = window.setTimeout(snap, 125);
+      settleTimer = window.setTimeout(() => snap(true), focusDelay);
     },
     { passive: false },
   );
@@ -903,43 +997,51 @@ export function posterWall(
   hud.querySelector<HTMLButtonElement>(".wall-next")!.onclick = () =>
     move(1, 0);
   open.onclick = () => nodes[selected]?.click();
-  // Align behind the opaque viewer before the returning artwork starts moving.
-  function prepareReturn() {
-    if (!active || !items.length) return;
-    const caption = viewer.querySelector("#caption")?.textContent;
-    const i = items.findIndex((t) => t.title === caption);
-    if (i < 0) return;
-    center(i);
-    x = tx;
-    y = ty;
-    vx = vy = 0;
-    paint();
-  }
-  viewer.addEventListener("cancel", prepareReturn);
-  viewer
-    .querySelector(".dismiss")!
-    .addEventListener("click", prepareReturn, true);
   viewer.addEventListener("close", () => {
     if (!active || !items.length) return;
-    const title = viewer.querySelector("#caption")?.textContent;
-    const index = items.findIndex((item) => item.title === title);
-    if (index >= 0) center(index);
     open.focus({ preventScroll: true });
   });
   return {
     center,
+    followViewer(i: number) {
+      if (!active) return;
+      cancelPending();
+      if (zoom < overviewZoom) magnify(1);
+      center(i);
+    },
     fx,
+    position: () => ({ x, y, zoom, rows, selected }),
+    restore(pos: {
+      x: number;
+      y: number;
+      zoom: number;
+      rows: number;
+      selected: number;
+    }) {
+      if (!active || !items.length) return;
+      magnify(pos.zoom);
+      zoom = target;
+      if (pos.rows === rows) {
+        x = tx = pos.x;
+        y = ty = pos.y;
+      } else if (items[pos.selected]) center(pos.selected);
+      paint();
+    },
     get selected() {
       return selected;
     },
     update(data: Item[] | null) {
+      cancelPending();
       const entering = !active && data !== null;
       active = data !== null;
       document.body.classList.remove("overview");
-      list.classList.remove("atlas");
+      list.classList.remove("atlas", "spotlight");
+      emphasizing = false;
+      emphasis = 0;
       list.style.removeProperty("transform");
       anchor = null;
       coasting = false;
+      autoCentering = false;
       resident.clear();
       touches.clear();
       pinch = 0;
@@ -948,7 +1050,6 @@ export function posterWall(
       if (!data?.length) zoom = target = 1;
       cancelAnimationFrame(frame);
       frame = 0;
-      clearTimeout(wheelTimer);
       pointer = -1;
       blocked = dragging = false;
       list.classList.remove("dragging");

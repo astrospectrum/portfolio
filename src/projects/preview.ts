@@ -92,7 +92,7 @@ function moderation() {
     copy.append(photo.title, status);
     const action = document.createElement("button");
     action.textContent = "Submit";
-    action.setAttribute("aria-label", "Run check for " + photo.title);
+    action.setAttribute("aria-label", "Submit " + photo.title + " for a simulated check");
     status.textContent = "Unchecked";
     action.onclick = () => {
       action.disabled = true;
@@ -114,6 +114,7 @@ function moderation() {
         }
         status.textContent = flagged.has(index) ? "Simulated flag" : "No flags";
         action.textContent = "Checked";
+        action.setAttribute("aria-label", "Checked " + photo.title);
         results.textContent =
           checked.size +
           " of " +

@@ -1,3 +1,4 @@
+import { viewerHistory, visit } from "./visit";
 import { exhibition, morph, wallpaper } from "./exhibition";
 import { reduced } from "./preferences";
 import { rememberGrid, read, type Photo } from "./library";
@@ -121,6 +122,12 @@ async function gallery() {
   }
   let origin: HTMLImageElement | undefined,
     closing = false;
+  const remember = viewerHistory(
+    print,
+    "photo",
+    (id) => show(Number(id)),
+    location.pathname,
+  );
   function show(n: number, source?: HTMLImageElement) {
     if (closing) return;
     const first = !print.open;
@@ -129,10 +136,10 @@ async function gallery() {
     const p = collection[index];
     origin = source ?? tiles[index]?.querySelector("img") ?? undefined;
     if (!sequence.includes(index)) filter("All");
-    history.replaceState(
-      null,
-      "",
+    remember(
+      String(index),
       "#" + (index >= base ? uploads[index - base].id : index),
+      !source && first,
     );
     tools.select(p.series);
     compare.textContent =
@@ -274,6 +281,24 @@ async function gallery() {
     roll.ariaPressed = String(grid.classList.toggle("roll"));
     sheet.hidden = grid.classList.contains("roll");
   };
+  const resume = visit("photography", () => ({
+    series: nav.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+      ?.value,
+    sheet: grid.classList.contains("film-sheet"),
+    roll: grid.classList.contains("roll"),
+    negatives: grid.classList.contains("negatives"),
+    left: strip.scrollLeft,
+    top: scrollY,
+  }));
+  if (resume) {
+    if (collection.some((p) => p.series === resume.series))
+      filter(resume.series!);
+    if (resume.sheet) sheet.click();
+    if (resume.roll) roll.click();
+    if (resume.negatives) negative.click();
+    strip.scrollLeft = resume.left;
+    if (!location.hash) scrollTo({ top: resume.top, behavior: "instant" });
+  }
   let x = 0,
     v = 0,
     t = 0,
@@ -343,7 +368,7 @@ async function gallery() {
       window.dispatchEvent(new Event("portfolio-tick"));
     }
   };
-  print.onclose = () => history.replaceState(null, "", location.pathname);
+
   print.onkeydown = (e) => {
     if (e.target === split) return;
     if (e.key === "ArrowLeft") prev.click();
@@ -366,6 +391,7 @@ async function gallery() {
       moveByPhoto(-Math.sign(dx));
   };
   function fromHash() {
+    if (print.open && history.state?.viewer === "photo") return;
     const hash = location.hash.slice(1);
     if (hash && document.getElementById(hash)?.closest("#stories")) {
       document.getElementById(hash)!.scrollIntoView({ behavior: "instant" });

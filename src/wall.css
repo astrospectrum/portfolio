@@ -371,6 +371,15 @@
   background: linear-gradient(120deg, #fff1, transparent 30%);
   border: 0;
 }
+/* Shade the artwork itself so the effect is consistent on both wall themes. */
+#shelf.immersive ol.spotlight:not(.atlas) li:not(.centered) .title {
+  background-color: rgb(0 0 0 / 14%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #shelf.immersive ol:not(.atlas) li .title {
+    transition: background-color 0.48s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
 #shelf.immersive li .title > *,
 #shelf.immersive li .title:after {
   display: none;

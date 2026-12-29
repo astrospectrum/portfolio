@@ -1,3 +1,4 @@
+import { visit } from "../visit";
 import { paintings } from "./paintings";
 import { renderer } from "./renderer";
 
@@ -81,10 +82,15 @@ let draw: ReturnType<typeof renderer>,
 function schedule() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(render);
 }
+let height = frames[0].section.getBoundingClientRect().height;
+new ResizeObserver(() => {
+  height = frames[0].section.getBoundingClientRect().height;
+  schedule();
+}).observe(frames[0].section);
 function render(now: number) {
   frame = 0;
   if (document.hidden || document.querySelector("dialog[open]")) return;
-  const height = frames[0].section.getBoundingClientRect().height;
+  if (!height) return;
   if (
     now - last <
       (Math.abs(scrollY - previousPosition * height) > 1 ? 14 : 30) &&
@@ -113,8 +119,9 @@ function render(now: number) {
   const index = base + Number(mix >= 0.5);
   if (!still) {
     prepare(base);
-    prepare(base + 1);
-    prepare(base - 1);
+    // Give the visible texture the connection before warming either neighbor.
+    if (ready.has(base) || mix > 0) prepare(base + 1);
+    if (ready.has(base)) prepare(base - 1);
     still = !ready.has(base) || (mix > 0 && !ready.has(base + 1));
   }
   // Keep the previous frame visible until the replacement still is ready.
@@ -155,17 +162,15 @@ function render(now: number) {
     }
     previousPosition = pos;
     previousStill = still;
+    const lastSection = frames[frames.length - 1].section.offsetTop;
+    const endProgress =
+      (scrollY - lastSection) /
+      Math.max(
+        1,
+        document.documentElement.scrollHeight - innerHeight - lastSection,
+      );
     frames.forEach(({ button, caption }, i) => {
-      const value =
-        i === frames.length - 1
-          ? (scrollY - frames[i].section.offsetTop) /
-            Math.max(
-              1,
-              document.documentElement.scrollHeight -
-                innerHeight -
-                frames[i].section.offsetTop,
-            )
-          : pos - i;
+      const value = i === frames.length - 1 ? endProgress : pos - i;
       button.style.setProperty(
         "--fill",
         String(Math.min(1, Math.max(0, value))),
@@ -184,7 +189,10 @@ function render(now: number) {
   }
 }
 const initial = paintings.findIndex((p) => p.id === location.hash.slice(1));
-if (initial >= 0)
+const resume = visit("art", () => ({ progress: scrollY / height }));
+if (resume && Number.isFinite(resume.progress))
+  scrollTo({ top: resume.progress * height, behavior: "instant" });
+else if (initial >= 0)
   frames[initial].section.scrollIntoView({ behavior: "instant" });
 render(performance.now());
 let initialized = false;

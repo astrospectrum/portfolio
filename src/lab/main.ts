@@ -1,3 +1,4 @@
+import { visit } from "../visit";
 import { lite } from "../preferences";
 import { orbits } from "./physics";
 import { opening, setupOpening } from "../opening";
@@ -65,8 +66,7 @@ canvas.addEventListener("webglcontextlost", (e) => {
   notify("Graphics paused. Restoring…");
 });
 canvas.addEventListener("webglcontextrestored", () => {
-  engine = createEngine(canvas);
-  invalidate();
+  startGraphics();
 });
 let dirty = true,
   frame = 0;
@@ -519,9 +519,27 @@ window.onhashchange = () => {
   if (location.hash === "#silk-current") unlock();
   choose(current());
 };
+const settings = () =>
+  [
+    ...s.knobs.map((v) => Math.round(v * 100)),
+    Number(s.mode),
+    rate,
+    Math.round(s.zoom * 100),
+    s.planet,
+  ].join(",");
+const resume = visit("lab", () => ({
+  scene: slug(s.scene),
+  tuning: settings(),
+}));
+const previousScene = scenes.findIndex((_, i) => slug(i) === resume?.scene);
+if (previousScene >= 0)
+  history.replaceState(history.state, "", "#" + resume!.scene);
 choose(current(), true);
 // Share the instrument settings, never camera, sound or playback permissions.
-const tuning = new URLSearchParams(location.search).get("tune");
+const tuning =
+  previousScene >= 0
+    ? resume?.tuning
+    : new URLSearchParams(location.search).get("tune");
 if (tuning && location.hash === "#" + slug(s.scene)) {
   const values = tuning.split(",").map(Number);
   const [a, b, c, variant, speed, zoom, body] = values;
@@ -553,16 +571,7 @@ const shareLab = $("#share-lab");
 shareLab.onclick = async () => {
   const url = new URL("/lab", location.origin);
   url.hash = slug(s.scene);
-  url.searchParams.set(
-    "tune",
-    [
-      ...s.knobs.map((v) => Math.round(v * 100)),
-      Number(s.mode),
-      rate,
-      Math.round(s.zoom * 100),
-      s.planet,
-    ].join(","),
-  );
+  url.searchParams.set("tune", settings());
   try {
     await navigator.clipboard.writeText(url.href);
     shareLab.textContent = "Copied ✓";

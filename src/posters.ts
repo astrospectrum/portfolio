@@ -1,3 +1,4 @@
+import { viewerHistory } from "./visit";
 import { cover, custom } from "./library";
 import { reduced } from "./preferences";
 import { slug } from "./catalog";
@@ -20,7 +21,10 @@ async function loadDetails(): Promise<typeof import("./details.json")> {
 
 type Item = { title: string; category: string; rating?: number };
 const source = cover;
-export function posters(list: HTMLOListElement) {
+export function posters(
+  list: HTMLOListElement,
+  followViewer: (index: number) => void,
+) {
   const floating = document.querySelector<HTMLElement>(".floating-art")!;
   const viewer = document.querySelector<HTMLDialogElement>("#viewer")!;
   const full = viewer.querySelector<HTMLElement>(".full-art")!;
@@ -66,12 +70,17 @@ export function posters(list: HTMLOListElement) {
   function prepareDetails() {
     return (metadata ??= loadDetails().then((details) => {
       info = details;
-      list.querySelectorAll<HTMLElement>(".feature-row").forEach(describeFeature);
+      list
+        .querySelectorAll<HTMLElement>(".feature-row")
+        .forEach(describeFeature);
       if (viewer.open) updateMetadata(entries[index]);
     }));
   }
   for (const event of ["pointerdown", "keydown"])
-    window.addEventListener(event, prepareDetails, { once: true, capture: true });
+    window.addEventListener(event, prepareDetails, {
+      once: true,
+      capture: true,
+    });
   play.onclick = () => {
     const title = entries[index].title;
     const id = info[title].trailer;
@@ -337,14 +346,19 @@ export function posters(list: HTMLOListElement) {
   }
   const share = viewer.querySelector<HTMLButtonElement>("#share-title")!;
   const listTitle = "The Shelf — Sardor Sunatullayev";
-  let backURL = "/shelf";
-  function restoreShelf() {
-    document.title = listTitle;
-    history.replaceState(null, "", backURL);
-  }
-  viewer.addEventListener("cancel", restoreShelf);
+  const remember = viewerHistory(
+    viewer,
+    "shelf",
+    (title) => {
+      const i = entries.findIndex((entry) => entry.title === title);
+      if (i < 0) return;
+      display(i);
+      if (!viewer.open) viewer.showModal();
+    },
+    "/shelf",
+  );
   viewer.addEventListener("close", () => {
-    if (!viewer.open) restoreShelf();
+    if (!viewer.open) document.title = listTitle;
   });
   share.onclick = async () => {
     try {
@@ -354,28 +368,23 @@ export function posters(list: HTMLOListElement) {
       window.prompt("Copy this title link", location.href);
     }
   };
-  function display(i: number, direction = 1) {
+  function display(i: number, direction = 1, track = true) {
     void prepareDetails();
     index = (i + entries.length) % entries.length;
     const item = entries[index];
+    if (track) followViewer(index);
     if (!viewer.open) {
       full.replaceChildren();
       scenery.replaceChildren();
     }
     viewer.scrollTop = 0;
-    if (!viewer.open && !location.pathname.split("/")[2])
-      backURL =
-        location.pathname +
-        (new URLSearchParams(location.search).has("title")
-          ? ""
-          : location.search) +
-        location.hash;
-    history.replaceState(
-      null,
-      "",
+    remember(
+      item.title,
       custom.has(item.title)
         ? "/shelf?title=" + custom.get(item.title)
         : "/shelf/" + slug(item.title),
+      !!location.pathname.split("/")[2] ||
+        new URLSearchParams(location.search).has("title"),
     );
     document.title = item.title + " · The Shelf — Sardor Sunatullayev";
     share.textContent = "Copy link";
@@ -415,7 +424,6 @@ export function posters(list: HTMLOListElement) {
       load(entries[(index + step + entries.length) % entries.length].title);
   }
   close.onclick = () => {
-    restoreShelf();
     viewer.close();
   };
   viewer.onclick = (e) => {
@@ -471,7 +479,9 @@ export function posters(list: HTMLOListElement) {
   reroll.onclick = pick;
   return {
     pick,
-    get ready() { return prepareDetails(); },
+    get ready() {
+      return prepareDetails();
+    },
     details: (title: string) => info[title],
     update(data: Item[]) {
       if (
@@ -525,10 +535,10 @@ export function posters(list: HTMLOListElement) {
         nearby.observe(row);
         row.onpointerenter = row.onpointermove = (e) => follow(e, i);
       }
-      row.onclick = () => {
+      row.onclick = (event) => {
         hide();
         button.focus({ preventScroll: true });
-        display(i);
+        display(i, 1, !event.detail);
         viewer.showModal();
       };
     },

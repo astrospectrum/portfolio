@@ -37,8 +37,8 @@ const states = [
   ["/art", "#about"],
   ["/art", "#expand"],
   ["/projects", ".preview-action"],
-  ["/shelf", ".views [value=list]"],
-  ["/shelf", "li .title"],
+  ["/shelf", ".extras-menu summary", "#swap-shelf", ".views [value=list]"],
+  ["/shelf", ".extras-menu summary", "#swap-shelf", "li .title"],
   ["/os", "[data-menu=apps]"],
   ["/os", "#dock [data-open=terminal]"],
   ["/os", "#dock [data-open=settings]"],
@@ -47,6 +47,7 @@ const states = [
   ["/photography", ".proofs-grid button"],
   ["/projects", ".review-demo"],
   ["/shelf", ".collections summary", ".lists [value=masterpiece]"],
+  ["/shelf", ".extras-menu summary", ".stats-link"],
   ["/?intro"],
 ];
 const browser = await chromium.launch({
@@ -64,9 +65,16 @@ try {
       hasTouch: width < 600,
       reducedMotion: width === 390 ? "no-preference" : "reduce",
     });
-    await page.addInitScript(() =>
-      localStorage.setItem("portfolio-sound", "off"),
-    );
+    page.on("pageerror", (error) => {
+      problems++;
+      console.error(page.url(), error);
+    });
+    await page.addInitScript(() => {
+      if (window !== window.top) return;
+      sessionStorage.clear();
+      localStorage.removeItem("shelf-layout-v2");
+      localStorage.setItem("portfolio-sound", "off");
+    });
     await page.route("**/*", (r) =>
       new URL(r.request().url()).origin === new URL(base).origin
         ? r.continue()

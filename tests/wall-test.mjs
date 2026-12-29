@@ -22,7 +22,44 @@ try {
       p
         .locator("ol li[data-poster]")
         .evaluateAll((rows) => rows.map((row) => row.dataset.poster));
+    const coverWidth = () =>
+      p
+        .locator("li.centered")
+        .evaluate((el) => el.getBoundingClientRect().width);
+    const restingWidth = await coverWidth();
+    const checkFocus = async () => {
+      const ratio = (await coverWidth()) / restingWidth;
+      assert(ratio > 1.04 && ratio < 1.09, "focus ratio: " + ratio);
+      const shade = await p.evaluate(() => {
+        const color = (selector) =>
+          getComputedStyle(document.querySelector(selector)).backgroundColor;
+        return [
+          color("li.centered .title"),
+          color("li:not([hidden]):not(.centered) .title"),
+        ];
+      });
+      assert.notEqual(shade[0], shade[1]);
+    };
     const first = await sequence();
+    assert(!first.some((name) => name.startsWith("Black Mirror:")));
+    if (!mobile) {
+      const neighbor = await p.evaluate(
+        () =>
+          document.elementFromPoint(1000, 440)?.closest("li")?.dataset.poster,
+      );
+      assert(neighbor && neighbor !== first[0]);
+      await p.mouse.move(1000, 440);
+      await p.waitForTimeout(750);
+      assert.equal(await title(), first[0]);
+      assert.equal(await coverWidth(), restingWidth);
+      await p.mouse.move(1002, 440);
+      await p.waitForTimeout(950);
+      assert.equal(await title(), neighbor);
+      await checkFocus();
+      assert.equal(await p.isVisible("#viewer"), false);
+      await p.click(".wall-home");
+      await p.waitForTimeout(700);
+    }
     await p.click("#shelf-theme");
     assert.equal(await p.getAttribute("body", "data-theme"), "light");
     assert.deepEqual(await sequence(), first);
@@ -89,8 +126,17 @@ try {
         await p.waitForTimeout(105);
         await p.mouse.up();
       }
-      await p.waitForTimeout(680);
+      await p.waitForTimeout(1900);
       assert.equal(await p.locator("dialog[open]").count(), 0);
+      const error = await p.locator("li.centered").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.hypot(
+          r.x + r.width / 2 - innerWidth / 2,
+          r.y + r.height / 2 - innerHeight * 0.49,
+        );
+      });
+      assert(error < 1, "center drift: " + error);
+      await checkFocus();
     }
     await drag(mobile ? -155 : -355, 0);
     const next = await title();

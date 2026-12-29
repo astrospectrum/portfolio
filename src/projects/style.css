@@ -1075,6 +1075,14 @@
   cursor: default;
 }
 
+.projects .story .outcome {
+  border-inline-start: 2px solid currentColor;
+  padding-inline-start: 1em;
+}
+.projects .outcome strong {
+  display: block;
+  margin-bottom: 0.25em;
+}
 .engineering {
   border-block: 1px solid #17151042;
   margin: 1.6em 0;

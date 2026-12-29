@@ -1,3 +1,4 @@
+import { visit } from "./visit";
 import { reduced } from "./preferences";
 import { studies } from "./projects/cases";
 import { diagram } from "./projects/flow";
@@ -73,17 +74,6 @@ function select(index: number) {
   get(".story h2").textContent = data.headline;
   get(".story p").textContent = data.problem;
   get(".story p+p").textContent = data.decision;
-  const note =
-    document.querySelector(".margin-note") || document.createElement("aside");
-  note.className = "margin-note";
-  note.textContent =
-    [
-      "↳ Look past the edge of the frame.",
-      "↳ Try joining from a second screen.",
-      "↳ Change one setting at a time.",
-      "↳ Start with a poster you recognize.",
-    ][index] || "";
-  get(".story p+p").after(note);
   const link = get<HTMLAnchorElement>(".visit");
   link.href = data.url;
   link.target = data.url.startsWith("/") ? "_self" : "_blank";
@@ -93,6 +83,7 @@ function select(index: number) {
   get<HTMLAnchorElement>(".code").href = data.repo;
   const engineering = get<HTMLDetailsElement>(".engineering");
   engineering.open = false;
+  get(".outcome span").textContent = data.result;
   get(".engineering summary").textContent = data.proof;
   get(".engineering p").textContent = data.cost;
   get(".stack div").replaceChildren(
@@ -228,7 +219,14 @@ get<HTMLAnchorElement>(".cta a").onclick = (e) => {
   study.focus({ preventScroll: true });
   study.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
 };
+const resume = visit("projects", () => ({
+  id: studies[current].id,
+  top: scrollY,
+}));
+if (resume && studies.some((study) => study.id === resume.id))
+  history.replaceState(history.state, "", "#" + resume.id);
 restore();
+if (resume) scrollTo({ top: resume.top, behavior: "instant" });
 
 const requestURL = new URL(location.href);
 if (

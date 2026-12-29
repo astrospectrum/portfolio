@@ -105,6 +105,16 @@
   ],
   "redirects": [
     {
+      "source": "/about",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/sardoros",
+      "destination": "/os",
+      "permanent": true
+    },
+    {
       "source": "/archive",
       "destination": "/projects",
       "permanent": true

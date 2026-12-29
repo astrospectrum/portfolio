@@ -11,6 +11,14 @@
   font-size: 16px;
   line-height: 1.45;
 }
+#ratings .rating-note {
+  max-width: 60ch;
+  margin: 0 0 2rem;
+}
+#ratings .rating-note p {
+  margin-top: 0.6em;
+  line-height: 1.55;
+}
 #ratings::backdrop {
   background: #090807be;
 }

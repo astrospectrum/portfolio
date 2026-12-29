@@ -6,6 +6,8 @@ import details from "../src/details.json" with { type: "json" };
 
 async function check(base) {
   for (const [from, to] of Object.entries({
+    "/about": "/#about",
+    "/sardoros": "/os",
     "/archive": "/projects",
     "/time-machine": "/projects",
     "/observatory": "/lab#solar-atlas",

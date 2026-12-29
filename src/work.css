@@ -596,6 +596,10 @@
   height: 2px;
   background: var(--orange);
 }
+/* Reserve the first row while the gallery checks for new uploads. */
+.photo-book .proofs-grid:empty {
+  min-height: 100svh;
+}
 .proofs-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
