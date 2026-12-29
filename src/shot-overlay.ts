@@ -1,3 +1,4 @@
+import { isolate } from "./isolate";
 // Coordinates refer to the uncropped image at 540px wide. The viewBox scales
 // them to the actual photograph, independently of the surrounding letterbox.
 import annotations from "./series-guides.json";
@@ -73,55 +74,6 @@ const guides: Record<string, Guide> = {
   },
 };
 
-// Retain the original pixels around the selected tone. Fade other tones into
-// a contrasting monochrome print. The nearest few percent set the feather radius,
-// so a small patch of blue remains visible even in a mostly neutral shot.
-function isolate(
-  source: ImageData,
-  hex: string,
-  context: CanvasRenderingContext2D,
-) {
-  const rgb = parseInt(hex.slice(1), 16);
-  const r = rgb >> 16,
-    g = (rgb >> 8) & 255,
-    b = rgb & 255;
-  const pixels = source.data;
-  const output = context.createImageData(source.width, source.height);
-  const dst = output.data;
-  const histogram = new Uint32Array(256);
-  for (let i = 0; i < pixels.length; i += 4) {
-    const dr = pixels[i] - r,
-      dg = pixels[i + 1] - g,
-      db = pixels[i + 2] - b;
-    const distance = Math.sqrt(0.3 * dr * dr + 0.5 * dg * dg + 0.2 * db * db);
-    dst[i + 3] = distance;
-    histogram[dst[i + 3]]++;
-  }
-  let radius = 0,
-    count = 0;
-  while (count < (pixels.length / 4) * 0.035) count += histogram[radius++];
-  // Lift the surrounding print for shadow selections instead of burying
-  // the silhouette against a second dark surface.
-  const dark = 0.21 * r + 0.72 * g + 0.07 * b < 88;
-  // Keep deep blacks and clipped whites together with their near-neutral
-  // swatch so silhouettes and highlights read as shapes, not outlines.
-  const neutral = Math.max(r, g, b) - Math.min(r, g, b) < 16;
-  const extreme = Math.min(Math.max(r, g, b), 255 - Math.min(r, g, b));
-  const inner = Math.max(8, radius, neutral && extreme <= 32 ? extreme : 0),
-    feather = Math.max(12, inner * 0.6);
-  for (let i = 0; i < pixels.length; i += 4) {
-    const t = Math.max(0, Math.min(1, (dst[i + 3] - inner) / feather));
-    const fade = t * t * (3 - 2 * t);
-    const gray =
-      (pixels[i] * 0.21 + pixels[i + 1] * 0.72 + pixels[i + 2] * 0.07) * 0.24;
-    dst[i] = gray + (dark ? 131 : 5);
-    dst[i + 1] = gray + (dark ? 128 : 5);
-    dst[i + 2] = gray + (dark ? 123 : 6);
-    dst[i + 3] = 255 * fade;
-  }
-  context.putImageData(output, 0, 0);
-}
-
 export function shotOverlay(
   dialog: HTMLDialogElement,
   toggle: HTMLButtonElement,
@@ -137,6 +89,15 @@ export function shotOverlay(
   let source: ImageData | undefined;
   let selected: HTMLButtonElement | undefined;
   let frame = 0;
+  let worker: Worker | undefined;
+  let revision = 0;
+  let failed = false;
+  function fallback() {
+    failed = true;
+    worker?.terminate();
+    worker = undefined;
+    paint();
+  }
   function position() {
     if (!photo.naturalWidth) return;
     const style = getComputedStyle(photo);
@@ -163,17 +124,66 @@ export function shotOverlay(
     if (!selected || !photo.complete || !photo.naturalWidth) return;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return;
-    if (!source) {
-      const scale = Math.min(
-        1,
-        720 / Math.max(photo.naturalWidth, photo.naturalHeight),
-      );
-      canvas.width = Math.round(photo.naturalWidth * scale);
-      canvas.height = Math.round(photo.naturalHeight * scale);
-      ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
-      source = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const hex = selected.dataset.hex!;
+    const scale = Math.min(
+      1,
+      720 / Math.max(photo.naturalWidth, photo.naturalHeight),
+    );
+    const width = Math.round(photo.naturalWidth * scale);
+    const height = Math.round(photo.naturalHeight * scale);
+    if (
+      !failed &&
+      typeof OffscreenCanvas !== "undefined" &&
+      typeof createImageBitmap === "function"
+    ) {
+      if (worker) {
+        worker.postMessage({ hex, revision });
+        return;
+      }
+      try {
+        const task = new Worker(
+          new URL("./isolate.worker.ts", import.meta.url),
+          { type: "module" },
+        );
+        worker = task;
+        task.onerror = (event) => {
+          event.preventDefault();
+          if (task === worker) fallback();
+        };
+        task.onmessage = ({ data }) => {
+          if (task !== worker || revision !== data.revision || !selected)
+            return;
+          if (data.error) return fallback();
+          if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+          }
+          ctx.putImageData(data.mask, 0, 0);
+          layer.classList.add("isolating");
+        };
+        void createImageBitmap(photo)
+          .then((bitmap) => {
+            if (worker !== task) return bitmap.close();
+            task.postMessage(
+              { bitmap, width, height, hex: selected?.dataset.hex, revision },
+              [bitmap],
+            );
+          })
+          .catch(() => {
+            if (task === worker) fallback();
+          });
+        return;
+      } catch {
+        return fallback();
+      }
     }
-    isolate(source, selected.dataset.hex!, ctx);
+    if (!source) {
+      canvas.width = width;
+      canvas.height = height;
+      ctx.drawImage(photo, 0, 0, width, height);
+      source = ctx.getImageData(0, 0, width, height);
+    }
+    ctx.putImageData(isolate(source, hex), 0, 0);
     layer.classList.add("isolating");
   }
   function loaded() {
@@ -181,6 +191,7 @@ export function shotOverlay(
     paint();
   }
   function highlight(button?: HTMLButtonElement) {
+    revision++;
     cancelAnimationFrame(frame);
     selected?.classList.remove("previewing");
     selected = button;
@@ -203,6 +214,8 @@ export function shotOverlay(
     photo.removeEventListener("load", loaded);
     highlight();
     trace(false);
+    worker?.terminate();
+    worker = undefined;
     source = undefined;
     canvas.width = canvas.height = 0;
     layer.hidden = true;

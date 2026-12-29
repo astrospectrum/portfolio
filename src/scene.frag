@@ -103,11 +103,15 @@ vec3 landscape(vec2 uv,float grain){
   c*=1.-weather.w*.16;
   vec2 sun=vec2(.808,.238)+vec2(.04*day.z,0.);
   float bloom=length((p-sun)*vec2(1.7,1.));
-  float shafts=.6+.4*sin(atan(p.y-sun.y,p.x-sun.x)*13.+time*.15+haze);
-  c+=gold*exp(-bloom*6.)*shafts*(.12+day.x*.33+presence*.085)*air;
-  vec2 pin=uv*resolution/resolution.y*67.;
-  float grainStar=hash(floor(pin));
-  c+=vec3(.84,.9,1.)*day.y*air*step(.986,grainStar)*(1.-smoothstep(.02,.09,length(fract(pin)-.5)))*(.64+.32*sin(time+grainStar*600.));
+  if(air>0.){
+    float shafts=.6+.4*sin(atan(p.y-sun.y,p.x-sun.x)*13.+time*.15+haze);
+    c+=gold*exp(-bloom*6.)*shafts*(.12+day.x*.33+presence*.085)*air;
+  }
+  if(day.y>0. && air>0.){
+    vec2 pin=uv*resolution/resolution.y*67.;
+    float grainStar=hash(floor(pin));
+    c+=vec3(.84,.9,1.)*day.y*air*step(.986,grainStar)*(1.-smoothstep(.02,.09,length(fract(pin)-.5)))*(.64+.32*sin(time+grainStar*600.));
+  }
   if(frame.y<.5){
     float slopes=(1.-clearance)*(1.-smoothstep(.04,.3,fire))*frame.z;
     float grainRock=smoothstep(.11,.46,raw.b)*(1.-smoothstep(.26,.77,p.y));

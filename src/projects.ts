@@ -2,7 +2,15 @@ import { visit } from "./visit";
 import { reduced } from "./preferences";
 import { studies } from "./projects/cases";
 import { diagram } from "./projects/flow";
-import { preview } from "./projects/preview";
+import { canWarm } from "./performance";
+import type { CaseStudy } from "./projects/cases";
+
+const loadDemo = () => import("./projects/preview");
+async function preview(data: CaseStudy) {
+  const module = await loadDemo();
+  if (data === studies[current] && !document.querySelector("dialog[open]"))
+    module.preview(data);
+}
 
 const get = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
@@ -212,8 +220,15 @@ if (!reduced) {
     exhibit.removeAttribute("style");
   };
 }
-get(".preview-action").onclick = get(".open-exhibit").onclick = () =>
-  preview(studies[current]);
+for (const button of document.querySelectorAll<HTMLElement>(
+  ".preview-action, .open-exhibit, .review-demo",
+)) {
+  for (const event of ["pointerenter", "focus"])
+    button.addEventListener(event, () => {
+      if (canWarm()) void loadDemo();
+    });
+  button.onclick = () => void preview(studies[current]);
+}
 get<HTMLAnchorElement>(".cta a").onclick = (e) => {
   e.preventDefault();
   study.focus({ preventScroll: true });

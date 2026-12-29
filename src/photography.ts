@@ -179,6 +179,14 @@ async function gallery() {
   function appendPhoto(p: (typeof collection)[number], i: number) {
     const button = document.createElement("button");
     button.className = "proof-tile";
+    if (i < base) {
+      button.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse" && !print.open) ahead.warm(p.src, 180);
+      });
+      button.addEventListener("pointerleave", () => {
+        if (!print.open) ahead.clear();
+      });
+    }
     button.setAttribute("aria-haspopup", "dialog");
     const img = new Image();
     img.alt = p.alt;
@@ -257,6 +265,7 @@ async function gallery() {
       });
   };
   print.oncancel = (e) => {
+    if (e.defaultPrevented) return;
     e.preventDefault();
     close.click();
   };

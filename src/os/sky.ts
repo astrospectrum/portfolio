@@ -75,11 +75,12 @@ export function sky(canvas: HTMLCanvasElement) {
   };
   resize();
   window.addEventListener("resize", resize);
-  let last = 0;
+  let timer = 0;
   function paint(now: number) {
-    frame = requestAnimationFrame(paint);
-    if (now - last < 40) return;
-    last = now;
+    // Match the original 40ms minimum without polling on every refresh.
+    timer = window.setTimeout(() => {
+      frame = requestAnimationFrame(paint);
+    }, 38);
     const w = canvas.width,
       h = canvas.height,
       t = now / 1000;
@@ -115,6 +116,7 @@ export function sky(canvas: HTMLCanvasElement) {
   }
   let enabled = false;
   function sync() {
+    clearTimeout(timer);
     cancelAnimationFrame(frame);
     if (enabled && !document.hidden) frame = requestAnimationFrame(paint);
   }

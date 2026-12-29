@@ -66,7 +66,6 @@ export function preview(data: CaseStudy) {
 }
 
 // Local examples only. No uploads or live moderation requests.
-document.querySelector<HTMLButtonElement>(".review-demo")!.onclick = moderation;
 function moderation() {
   demo.querySelector("strong")!.textContent = "AstroSpectrum · Moderation demo";
   host.append(

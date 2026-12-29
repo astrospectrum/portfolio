@@ -31,6 +31,9 @@ try {
   );
   await page.tap("#opening [value=off]");
   await page.waitForSelector("#cinema");
+  assert(!requests.some(({ pathname }) => /^\/assets\/(galleries|gsap)-/.test(pathname)));
+  assert(!requests.some(({ pathname }) => pathname === "/solar.webp"));
+  assert(requests.some(({ pathname }) => pathname === "/preview/home/solar.avif"));
   await page.evaluate(() =>
     document
       .querySelector(".portraits")
@@ -47,6 +50,10 @@ try {
   await page.waitForFunction(
     () => document.querySelector(".world-screen img").naturalWidth,
   );
+
+  const selected = await page.locator(".portrait-frame img:first-child, .filmwall img:first-child")
+    .evaluateAll((images) => images.map((img) => new URL(img.currentSrc).pathname));
+  assert.deepEqual(selected, ["/preview/960/sardor-tree.webp", "/preview/288/posters/inception.webp"]);
 
   // Test responsive selection independently of any full-size copy cached during the homepage tour.
   const fresh = await browser.newPage({

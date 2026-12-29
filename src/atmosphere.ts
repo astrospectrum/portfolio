@@ -30,6 +30,7 @@ export function atmosphere(home: HTMLElement) {
     sky.veil = [0, 0.07, 0.46, 0.2, 0.21][mode];
     sky.wet = mode >= 3 ? 1 : 0;
     home.dataset.weather = labels[mode];
+    home.dispatchEvent(new Event("weatherchange"));
   }
   let busy = false;
   async function refresh() {
@@ -55,7 +56,8 @@ export function atmosphere(home: HTMLElement) {
     }
   }
   apply();
-  void refresh();
+  if (document.readyState === "complete") void refresh();
+  else window.addEventListener("load", refresh, { once: true });
   setInterval(refresh, 900000);
   document.addEventListener("visibilitychange", refresh);
   const heading = home.querySelector("h1")!;
@@ -74,6 +76,11 @@ export function atmosphere(home: HTMLElement) {
   home.prepend(canvas);
   const c = canvas.getContext("2d");
   if (!c) return;
+  new ResizeObserver(([entry]) => {
+    const { width, height } = entry.contentRect;
+    canvas.width = Math.round(width);
+    canvas.height = Math.round(height);
+  }).observe(canvas);
   const drops = Array.from({ length: 380 }, () => [
     Math.random(),
     Math.random(),
@@ -91,16 +98,16 @@ export function atmosphere(home: HTMLElement) {
       document.documentElement.classList.contains("eco")
     )
       return;
+    if (mode < 3 && document.body.dataset.light === "night") {
+      c?.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
     frame = requestAnimationFrame(draw);
     if (now - last < 32 || !c) return;
     last = now;
     const t = now / 1000,
-      w = canvas.clientWidth,
-      h = canvas.clientHeight;
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
+      w = canvas.width,
+      h = canvas.height;
     c.clearRect(0, 0, w, h);
     if (mode >= 3) {
       const rain = mode === 3;
@@ -143,6 +150,8 @@ export function atmosphere(home: HTMLElement) {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(draw);
   }
+  home.addEventListener("weatherchange", resume);
+  new MutationObserver(resume).observe(document.body, { attributeFilter: ["data-light"] });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     resume();

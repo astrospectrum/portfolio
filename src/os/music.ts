@@ -165,6 +165,7 @@ export function music(host: HTMLElement, os: System, index?: number) {
     toggle.setAttribute("aria-label", source ? "Pause" : "Play");
     seek.max = String(duration());
     seek.value = String(position());
+    syncMeter();
   }
   function select(i: number) {
     const playing = !!source;
@@ -189,8 +190,6 @@ export function music(host: HTMLElement, os: System, index?: number) {
     offset = Number(seek.value) % duration();
     if (playing) play();
   };
-  if (index !== undefined) select(index);
-  else update();
   const meter = host.querySelector("canvas")!.getContext("2d")!;
   const values = new Uint8Array(512);
   // Keep playback independent of the meter when the deck is minimized.
@@ -217,7 +216,7 @@ export function music(host: HTMLElement, os: System, index?: number) {
     clearInterval(timer);
     if (!visible || document.hidden) return;
     paintMeter();
-    timer = window.setInterval(paintMeter, 80);
+    if (source) timer = window.setInterval(paintMeter, 80);
   }
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -234,6 +233,8 @@ export function music(host: HTMLElement, os: System, index?: number) {
   panel.addEventListener("dispose", dispose);
   host.addEventListener("remount", dispose);
   document.addEventListener("visibilitychange", syncMeter);
+  if (index !== undefined) select(index);
+  else update();
   observer.observe(seek);
 }
 export function stopTape() {

@@ -561,6 +561,10 @@ export function posterWall(
     if (!(node.firstElementChild instanceof HTMLImageElement))
       setupTile(landing);
     requestCover(landing, true, target);
+    // The destination can still be outside the projection window at release.
+    // Decode it while the sheet carries momentum, before it becomes visible.
+    const image = node.firstElementChild as HTMLImageElement;
+    if (!image.complete) void image.decode().catch(() => {});
   }
   // The sheet carries fractional pan and zoom. Rebase occasionally so
   // the browser never needs a full-size layer for every poster at once.

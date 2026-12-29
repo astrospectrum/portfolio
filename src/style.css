@@ -298,15 +298,14 @@ h1 span {
   width: 1px;
   height: 8px;
   background: #ffffff80;
-  transition: 0.4s;
+  transition: transform 0.4s;
 }
 .ticks i:nth-child(5n + 1) {
   height: 13px;
 }
 .ticks i.active {
-  height: 23px;
+  transform: scale(2, 1.77);
   background: var(--orange);
-  width: 2px;
 }
 .chapter {
   padding: 8vw 6.1vw;

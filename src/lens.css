@@ -234,7 +234,17 @@
   padding: 3px;
   border-radius: 4px;
   border: 1px solid transparent;
-  transition: border-color 0.4s;
+  position: relative;
+}
+.proofs button::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid currentColor;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
 }
 .proofs img {
   width: 100%;
@@ -243,9 +253,12 @@
   border-radius: 1px;
   opacity: 0.72;
 }
-.proofs button[aria-current],
 .proofs button:hover {
-  border-color: currentColor;
+  border-color: transparent;
+}
+.proofs button[aria-current]::after,
+.proofs button:hover::after {
+  opacity: 1;
 }
 .proofs button[aria-current] img,
 .proofs button:hover img {

@@ -47,7 +47,7 @@ try {
   const delayed = new Promise((resolve) => {
     release = resolve;
   });
-  await page.route("**/solar.webp", async (route) => {
+  await page.route(/\/solar\.(avif|webp)$/, async (route) => {
     await delayed;
     await route.continue();
   });

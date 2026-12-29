@@ -1,8 +1,8 @@
 import { spriteSize, traveler, ground, bodyHeight } from "./traveler";
-import { program } from "../webgl";
+import { prepareProgram } from "../webgl";
 import shader from "./scene.frag?raw";
 
-export function renderer(
+export async function renderer(
   canvas: HTMLCanvasElement,
   images: HTMLImageElement[],
 ) {
@@ -12,7 +12,7 @@ export function renderer(
     depth: false,
   });
   if (!gl) return;
-  const scene = program(
+  const scene = await prepareProgram(
     gl,
     `#version 300 es
  out vec2 uv;
@@ -65,7 +65,7 @@ export function renderer(
     },
     { signal: events.signal },
   );
-  return (
+  const draw = (
     index: number,
     mix: number,
     travel: number,
@@ -149,4 +149,20 @@ export function renderer(
     gl.uniform1f(u("ratio"), w / h);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+  // Upload the next decoded painting before the first blended frame.
+  // Use a spare unit so the live scene and traveler stay bound.
+  return Object.assign(draw, {
+    warm(index: number) {
+      if (
+        events.signal.aborted ||
+        Math.abs(index - boundScene) !== 1 ||
+        textures.has(index)
+      )
+        return;
+      gl.activeTexture(gl.TEXTURE3);
+      texture(index);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE2);
+    },
+  });
 }

@@ -184,12 +184,13 @@ export function direction(menu: HTMLDialogElement, reduced: boolean) {
   let frame = 0;
   function draw() {
     frame = 0;
+    const y = scrollY;
     const h = innerHeight;
     const layout = homeLayout();
     let n = 0;
     for (let i = 1; i < chapters.length; i++)
-      if (layout.bounds.get(chapters[i].id)!.top < scrollY + h * 0.46) n = i;
-    if (scrollY + innerHeight >= layout.height - 3)
+      if (layout.bounds.get(chapters[i].id)!.top < y + h * 0.46) n = i;
+    if (y + h >= layout.height - 3)
       n = stops.length - 1;
     stops.forEach((a, i) => {
       if (a.hasAttribute("aria-current") === (i === n)) return;
@@ -197,12 +198,12 @@ export function direction(menu: HTMLDialogElement, reduced: boolean) {
       else a.removeAttribute("aria-current");
     });
     const progress = clamp(
-      scrollY / Math.max(1, layout.height - h),
+      y / Math.max(1, layout.height - h),
     );
     rail.style.setProperty("--rise", progress * 100 + "%");
     if (reduced) return;
 
-    home.style.setProperty("--travel", String(clamp(scrollY / h)));
+    home.style.setProperty("--travel", String(clamp(y / h)));
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -210,7 +211,6 @@ export function direction(menu: HTMLDialogElement, reduced: boolean) {
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule);
   new ResizeObserver(schedule).observe(document.body);
-  schedule();
   const m = moon(Date.now());
   const phase = document.createElement("span");
   phase.role = "img";

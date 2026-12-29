@@ -80,6 +80,7 @@ function prepare(i: number) {
     .decode()
     .then(() => {
       ready.add(i);
+      if (!minimal() && !paused && !document.hidden) draw?.warm(i);
       schedule();
     })
     .catch(() => {
@@ -89,24 +90,30 @@ function prepare(i: number) {
 }
 let previousPosition = -1,
   previousStill = false;
-let draw: ReturnType<typeof renderer>,
+let draw: Awaited<ReturnType<typeof renderer>>,
   frame = 0,
   last = 0;
 function schedule() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(render);
 }
+const finalSection = frames[frames.length - 1].section;
+let endTop = finalSection.offsetTop;
+let endHeight = document.documentElement.scrollHeight;
 let height = frames[0].section.getBoundingClientRect().height;
-new ResizeObserver(() => {
+const layout = new ResizeObserver(() => {
+  endTop = finalSection.offsetTop;
+  endHeight = document.documentElement.scrollHeight;
   height = frames[0].section.getBoundingClientRect().height;
   schedule();
-}).observe(frames[0].section);
+});
+layout.observe(frames[0].section);
+layout.observe(document.body);
 function render(now: number) {
   frame = 0;
   if (document.hidden || document.querySelector("dialog[open]")) return;
   if (!height) return;
   if (
-    now - last <
-      (Math.abs(scrollY - previousPosition * height) > 1 ? 14 : 30) &&
+    now - last < (Math.abs(scrollY - previousPosition * height) > 1 ? 0 : 30) &&
     draw &&
     !minimal() &&
     !paused
@@ -184,13 +191,10 @@ function render(now: number) {
     }
     previousPosition = pos;
     previousStill = still;
-    const lastSection = frames[frames.length - 1].section.offsetTop;
+    const lastSection = endTop;
     const endProgress =
       (scrollY - lastSection) /
-      Math.max(
-        1,
-        document.documentElement.scrollHeight - innerHeight - lastSection,
-      );
+      Math.max(1, endHeight - innerHeight - lastSection);
     frames.forEach(({ button, caption }, i) => {
       const value = i === frames.length - 1 ? endProgress : pos - i;
       button.style.setProperty(
@@ -224,7 +228,8 @@ if (resume && Number.isFinite(resume.progress))
 else if (initial >= 0)
   frames[initial].section.scrollIntoView({ behavior: "instant" });
 render(performance.now());
-let initialized = false;
+let initialized = false,
+  generation = 0;
 async function initialize() {
   if (document.getElementById("passage")) {
     requestAnimationFrame(initialize);
@@ -233,9 +238,12 @@ async function initialize() {
   schedule();
   if (initialized || minimal()) return;
   initialized = true;
+  const token = ++generation;
   try {
     prepare(active);
-    draw = renderer(canvas, trails);
+    const scene = await renderer(canvas, trails);
+    if (token !== generation) return;
+    draw = scene;
     schedule();
   } catch (error) {
     fallback = true;
@@ -245,6 +253,7 @@ async function initialize() {
 }
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
+  generation++;
   fallback = true;
   draw = undefined;
   schedule();

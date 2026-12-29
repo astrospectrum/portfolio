@@ -191,6 +191,17 @@ export default defineConfig({
       },
       apply: "build",
       async generateBundle() {
+        const sun = await sharp("public/solar.webp").avif({ quality: 63 }).toBuffer();
+        this.emitFile({ type: "asset", fileName: "preview/home/solar.avif", source: sun });
+        for (const file of ["art/night", "os/dusk", "lab/0", "sardor-tree"]) {
+          for (const width of [640, 960]) {
+            const source = await sharp("public/" + file + ".webp")
+              .resize({ width })
+              .webp({ quality: 86 })
+              .toBuffer();
+            this.emitFile({ type: "asset", fileName: `preview/${width}/${file}.webp`, source });
+          }
+        }
         for(const name of ["astrospectrum","astro-meet"]){
           const file="previews/"+name+".webp";
           const source=await sharp("public/"+file).resize({width:760}).webp({quality:87}).toBuffer();
@@ -211,6 +222,18 @@ export default defineConfig({
         }
       },
       transformIndexHtml(html, context) {
+        if (context.path === "/index.html") {
+          html = html.replace(/data-src="(\/(?:posters\/[^"]+|art\/night|os\/dusk|lab\/0|sardor-tree)\.webp)"/g,
+            (attribute, path: string) => {
+              if (path.startsWith("/posters/"))
+                return `${attribute} data-srcset="/preview/288${path} 288w, ${path} 500w" sizes="(max-width:850px) 28vw, 16vw"`;
+              const widths: Record<string, number> = {
+                "/art/night.webp": 1536, "/os/dusk.webp": 1672,
+                "/lab/0.webp": 1024, "/sardor-tree.webp": 1200,
+              };
+              return `${attribute} data-srcset="/preview/640${path} 640w, /preview/960${path} 960w, ${path} ${widths[path]}w" sizes="(max-width:850px) 90vw, 44vw"`;
+            });
+        }
         if (context.path==="/index.html") html=html.replace(/<img src="(\/previews\/(?:astrospectrum|astro-meet)\.webp)"/g,'<img srcset="/preview/760$1 760w, $1 1440w" sizes="(max-width:740px) 80vw, 45vw" src="$1"');
         if (context.path === "/photography/index.html") {
           return html.replace('<p id="photo-count" role="status"></p>',

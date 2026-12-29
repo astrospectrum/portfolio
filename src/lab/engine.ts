@@ -2,7 +2,8 @@ import { qualityController } from "../performance";
 import { lite } from "../preferences";
 import bloom from "./bloom.frag?raw";
 import { fluid, orbits } from "./physics";
-import { program } from "../webgl";
+import { count, gravity } from "./gravity";
+import { prepareProgram, type program } from "../webgl";
 import common from "./common.glsl?raw";
 import space from "./space.frag?raw";
 import ink from "./ink.frag?raw";
@@ -35,68 +36,10 @@ void main(){
  gl_Position=vec4(uv*2.-1.,0.,1.);
 }`;
 const head = "#version 300 es\n" + common;
-const count = 15500;
-function gravity() {
-  const data = new Float32Array(count * 2),
-    vel = new Float32Array(data.length),
-    packed = new Float32Array(count * 4);
-  let seedValue = 98765;
-  function random() {
-    seedValue = (Math.imul(seedValue, 1664525) + 1013904223) >>> 0;
-    return seedValue / 4294967296;
-  }
-  function seed(i: number) {
-    const a = random() * 2 * Math.PI,
-      r = 0.09 + 0.36 * random(),
-      speed = Math.sqrt((0.026 * r * r) / Math.pow(r * r + 0.001, 1.5));
-    data[i] = Math.cos(a) * r;
-    data[i + 1] = Math.sin(a) * r;
-    vel[i] = -Math.sin(a) * speed;
-    vel[i + 1] = Math.cos(a) * speed;
-  }
-  for (let i = 0; i < data.length; i += 2) seed(i);
-  let pending = 0;
-  return (elapsed: number, w: number, h: number) => {
-    pending += elapsed;
-    const dt = 1 / 120;
-    const t = Math.min(1, Math.max(0, (h / w - 0.65) / 0.67));
-    const unit =
-      Math.min(w * (0.58 + 0.36 * t * t * (3 - 2 * t)), h * 0.95) * state.zoom;
-    const mx = ((state.mouse[0] - 0.5) * w) / unit,
-      my = ((state.mouse[1] - 0.55 - 0.045 * t * t * (3 - 2 * t)) * h) / unit;
-    const [strength, friction, pull] = state.knobs;
-    const drag = Math.exp(-friction * friction * dt * 0.17);
-    // Fixed symplectic steps keep close passes stable on slower displays.
-    while (pending >= dt) {
-      pending -= dt;
-      for (let i = 0; i < data.length; i += 2) {
-        const x = data[i],
-          y = data[i + 1],
-          r2 = x * x + y * y + 0.001;
-        const k = (dt * (0.004 + strength * 0.044)) / (r2 * Math.sqrt(r2));
-        const dx = mx - x,
-          dy = my - y,
-          d = dx * dx + dy * dy + 0.005;
-        const f = state.down
-          ? ((state.mode ? -1 : 1) * dt * (0.02 + pull * 0.2)) /
-            (d * Math.sqrt(d))
-          : 0;
-
-        data[i] += dt * (vel[i] = (vel[i] - x * k + dx * f) * drag);
-        data[i + 1] += dt * (vel[i + 1] = (vel[i + 1] - y * k + dy * f) * drag);
-        if (r2 > 1.1 || r2 < 0.00108) seed(i);
-      }
-    }
-    for (let i = 0; i < data.length; i += 2) {
-      packed[2 * i] = data[i];
-      packed[2 * i + 1] = data[i + 1];
-      packed[2 * i + 2] = vel[i];
-      packed[2 * i + 3] = vel[i + 1];
-    }
-    return packed;
-  };
-}
-export function createEngine(canvas: HTMLCanvasElement) {
+export async function createEngine(
+  canvas: HTMLCanvasElement,
+  invalidate: () => void,
+) {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     depth: false,
@@ -105,18 +48,20 @@ export function createEngine(canvas: HTMLCanvasElement) {
   });
   if (!gl) throw Error("WebGL 2 unavailable");
   const gpu = gl;
-  const main = program(gl, quad, head + space);
-  const dye = program(gl, quad, head + ink);
-  const blur = program(gl, quad, head + bloom);
-  const final = program(gl, quad, head + composite);
-  const points = program(
-    gl,
-    head + cloud,
-    `#version 300 es
+  const [main, dye, blur, final, points] = await Promise.all([
+    prepareProgram(gl, quad, head + space),
+    prepareProgram(gl, quad, head + ink),
+    prepareProgram(gl, quad, head + bloom),
+    prepareProgram(gl, quad, head + composite),
+    prepareProgram(
+      gl,
+      head + cloud,
+      `#version 300 es
  precision highp float;
  in vec4 tint;out vec4 pixel;
  void main(){pixel=vec4(tint.rgb,tint.a*(1.-smoothstep(.15,.5,length(gl_PointCoord-.5))));}`,
-  );
+    ),
+  ]);
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
@@ -176,7 +121,62 @@ export function createEngine(canvas: HTMLCanvasElement) {
   const velocity = texture(4);
   let uploadedFrame = -1;
   let liquid: ReturnType<typeof fluid> | undefined;
-  let updateGravity: ReturnType<typeof gravity> | undefined;
+  // At most one simulation step is in flight. Reuse the transferred array
+  // and keep drawing the last GPU buffer while a slower device catches up.
+  let worker: Worker | undefined;
+  let local: ReturnType<typeof gravity> | undefined;
+  let packed: Float32Array<ArrayBuffer> | undefined;
+  let pending = 0;
+  function fallback() {
+    worker?.terminate();
+    worker = undefined;
+    local = gravity();
+    packed = new Float32Array(count * 4);
+    invalidate();
+  }
+  function advance(dt: number) {
+    if (!worker && !local) {
+      try {
+        const task = new Worker(
+          new URL("./gravity.worker.ts", import.meta.url),
+          {
+            type: "module",
+          },
+        );
+        worker = task;
+        task.onerror = (event) => {
+          event.preventDefault();
+          if (worker === task) fallback();
+        };
+        worker.onmessage = ({
+          data,
+        }: MessageEvent<Float32Array<ArrayBuffer>>) => {
+          if (worker !== task) return;
+          packed = data;
+          if (state.scene === 3 && state.paused) invalidate();
+        };
+        packed = gravity()(0, w, h, state, new Float32Array(count * 4));
+      } catch {
+        fallback();
+      }
+    }
+    pending = Math.min(0.16, pending + dt);
+    if (!packed) return;
+    if (local) local(pending, w, h, state, packed);
+    gpu.bufferSubData(gpu.ARRAY_BUFFER, 0, packed);
+    if (worker && pending > 0) {
+      const { zoom, mouse, knobs, down, mode } = state;
+      worker.postMessage(
+        { pending, w, h, input: { zoom, mouse, knobs, down, mode }, packed },
+        [packed.buffer],
+      );
+      packed = undefined;
+    }
+    pending = 0;
+  }
+  canvas.addEventListener("webglcontextlost", () => worker?.terminate(), {
+    once: true,
+  });
   main.use();
   gpu.uniform1i(main.u("video"), 3);
   gpu.uniform1i(main.u("alphabet"), 2);
@@ -351,9 +351,8 @@ export function createEngine(canvas: HTMLCanvasElement) {
     if ((n >= 1 && n <= 4) || n === 8) {
       use(points);
       if (n === 3) {
-        updateGravity ??= gravity();
         gpu.enableVertexAttribArray(0);
-        gpu.bufferSubData(gpu.ARRAY_BUFFER, 0, updateGravity(dt, w, h));
+        advance(dt);
       }
       gpu.enable(gpu.BLEND);
       gpu.blendFunc(gpu.SRC_ALPHA, gpu.ONE);
@@ -427,7 +426,9 @@ export function createEngine(canvas: HTMLCanvasElement) {
         );
         transition = 0;
       }
-      updateGravity = undefined;
+      worker?.terminate();
+      worker = local = packed = undefined;
+      pending = 0;
       fresh = true;
     },
   };

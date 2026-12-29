@@ -1,3 +1,4 @@
+import { homeLayout } from "./home-layout";
 export function nightSky(reduced: boolean) {
   const sky = document.querySelector<HTMLElement>(".night-view")!;
   const canvas = sky.querySelector("canvas")!;
@@ -76,12 +77,15 @@ export function nightSky(reduced: boolean) {
     c.fillRect(x - 0.45, y - r * 3, 0.9, r * 6);
     c.fillRect(x - r * 3, y - 0.45, r * 6, 0.9);
   }
+  // The sky starts at the top of the contact chapter. Reuse the shared
+  // layout snapshot for stars, taps and pointer tracking.
+  const skyTop = () => homeLayout().bounds.get("contact")!.top - scrollY;
   function draw(now: number) {
     const reveal = reduced
       ? 1
       : Math.min(
           1,
-          Math.max(0, 1 - sky.getBoundingClientRect().top / innerHeight),
+          Math.max(0, 1 - skyTop() / innerHeight),
         );
     const time = now * 0.001;
     if (touchUntil && now > touchUntil) {
@@ -225,7 +229,7 @@ export function nightSky(reduced: boolean) {
   };
   function track(e: PointerEvent) {
     target.x = e.clientX;
-    target.y = e.clientY - sky.getBoundingClientRect().top;
+    target.y = e.clientY - skyTop();
     if (pointer.x < 0) Object.assign(pointer, target);
     touchUntil = e.pointerType === "mouse" ? 0 : performance.now() + 1150;
   }
@@ -238,7 +242,7 @@ export function nightSky(reduced: boolean) {
     wished = performance.now();
     shoot(
       e.clientX,
-      Math.min(e.clientY - sky.getBoundingClientRect().top, h * 0.47),
+      Math.min(e.clientY - skyTop(), h * 0.47),
     );
   };
 }

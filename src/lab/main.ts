@@ -9,7 +9,6 @@ import {
   planets,
 } from "./scenes";
 import { soundtrack } from "./sound";
-import gsap from "gsap";
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 const canvas = $<HTMLCanvasElement>("#stage");
@@ -42,17 +41,23 @@ function notify(msg: string) {
   clearTimeout(timer);
   timer = window.setTimeout(() => ($("#message").textContent = ""), 3600);
 }
-let engine: ReturnType<typeof createEngine> | undefined;
-function startGraphics() {
+let engine: Awaited<ReturnType<typeof createEngine>> | undefined;
+let generation = 0;
+async function startGraphics() {
   if (document.getElementById("passage")) {
     requestAnimationFrame(startGraphics);
     return;
   }
+  const token = ++generation;
   try {
-    engine = createEngine(canvas);
+    const next = await createEngine(canvas, invalidate);
+    if (token !== generation) return;
+    engine = next;
+    document.body.classList.remove("stills");
     $("#hint").textContent = scenes[s.scene][1];
     invalidate();
   } catch (error) {
+    if (token !== generation) return;
     console.warn("Showing the still gallery", error);
     document.body.classList.add("stills");
     $("#hint").textContent =
@@ -62,6 +67,7 @@ function startGraphics() {
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.addEventListener("webglcontextlost", (e) => {
   e.preventDefault();
+  generation++;
   engine = undefined;
   notify("Graphics paused. Restoring…");
 });
@@ -498,19 +504,18 @@ function choose(n: number, initial = false) {
   camera.hidden = id !== 7;
   planet.hidden = id !== 6;
   if (!reduced && !lite) {
-    gsap.fromTo(
-      ".intro > *",
-      { y: 18, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.48,
-        delay: initial ? 0 : 0.06,
-        ease: "power3.out",
-        stagger: 0.045,
-        overwrite: true,
-      },
-    );
+    document.querySelectorAll(".intro > *").forEach((el, index) => {
+      el.getAnimations().forEach((animation) => animation.cancel());
+      el.animate(
+        { translate: ["0 18px", "0 0"], opacity: [0, 1] },
+        {
+          duration: 480,
+          delay: (initial ? 0 : 60) + index * 45,
+          easing: "cubic-bezier(.165,.84,.44,1)",
+          fill: "backwards",
+        },
+      );
+    });
   }
 }
 $(".prev").onclick = () => choose(s.scene - 1);

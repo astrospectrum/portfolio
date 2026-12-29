@@ -1,7 +1,8 @@
-import { homeLayout, invalidateHomeLayout } from "./home-layout";
+import { homeLayout } from "./home-layout";
 import { viewerHistory } from "./visit";
 import { darkroom } from "./darkroom";
 import { shotAnalyzer } from "./shot";
+import { step, roll, length } from "./camera/layout";
 import gsap from "gsap";
 import { projector } from "./camera/projector";
 import { cameraAudio } from "./camera/audio";
@@ -17,7 +18,7 @@ export function lens(reduced: boolean) {
   const canvas = holder.querySelector("canvas")!;
   const count = photos.length;
   let active = -1,
-    renderer: ReturnType<typeof projector>;
+    renderer: Awaited<ReturnType<typeof projector>>;
   const ui = stage.querySelector<HTMLElement>(".camera-ui")!;
   const sheet = stage.querySelector<HTMLElement>(".contact-sheet")!;
   const sheetToggle = ui.querySelector<HTMLButtonElement>(".show-sheet")!;
@@ -49,6 +50,8 @@ export function lens(reduced: boolean) {
     button.setAttribute("aria-label", "Show " + photo.title);
     const thumb = new Image();
     thumb.style.objectPosition = img.style.objectPosition;
+    thumb.width = photo.width;
+    thumb.height = photo.height;
     thumb.loading = "lazy";
     thumb.decoding = "async";
     thumb.fetchPriority = "low";
@@ -332,9 +335,6 @@ export function lens(reduced: boolean) {
   }
 
   // The last part of the pinned scroll pulls back into the contact sheet.
-  const step = 52;
-  const roll = (count - 1) * step;
-  const length = roll + 68;
   // Shrink the current frame to its actual tile, cropping as it travels.
   // Measure the live grid so the same move works with two rows on phones.
   const pullback = { amount: 0 };
@@ -475,9 +475,6 @@ export function lens(reduced: boolean) {
     show(0, 1);
     return;
   }
-  // Keep the distance per photo constant as a mobile browser hides its toolbar.
-  track.style.height = "calc(100dvh + " + length + "svh)";
-  invalidateHomeLayout();
   let entering = true;
   let offscreen = 0;
   function update() {
@@ -561,7 +558,7 @@ export function lens(reduced: boolean) {
             return image.decode();
           }),
         );
-        renderer = projector(canvas, images);
+        renderer = await projector(canvas, images);
         renderer?.show(active, 1, true);
         update();
       } catch (error) {

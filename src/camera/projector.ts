@@ -1,9 +1,9 @@
 import gsap from "gsap";
-import { program } from "../webgl";
+import { prepareProgram } from "../webgl";
 import fragment from "../lens.frag?raw";
 import { featured as photos } from "../photos";
 
-export function projector(
+export async function projector(
   canvas: HTMLCanvasElement,
   images: HTMLImageElement[],
 ) {
@@ -13,7 +13,7 @@ export function projector(
     antialias: false,
   });
   if (!gl) return;
-  const shader = program(
+  const shader = await prepareProgram(
     gl,
     `#version 300 es
  out vec2 uv;

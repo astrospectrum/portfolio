@@ -52,7 +52,9 @@ export function diagram(panel: HTMLElement) {
     nodes.append(button);
     return button;
   });
+  let visible = false;
   function connect() {
+    if (!visible) return;
     const rect = svg.getBoundingClientRect();
     const points = buttons.map((b) => {
       const box = b.getBoundingClientRect();
@@ -133,7 +135,9 @@ export function diagram(panel: HTMLElement) {
   };
   new ResizeObserver(connect).observe(nodes);
   new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) stop();
+    visible = entry.isIntersecting;
+    if (!visible) stop();
+    else connect();
     panel.classList.toggle("visible", entry.isIntersecting);
   }).observe(panel);
   document.addEventListener("visibilitychange", () => {
@@ -146,6 +150,6 @@ export function diagram(panel: HTMLElement) {
       b.querySelector("path")!.setAttribute("d", paths[data.id][i]),
     );
     choose(false);
-    connect();
+    if (visible) requestAnimationFrame(connect);
   };
 }

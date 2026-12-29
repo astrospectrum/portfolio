@@ -3,7 +3,6 @@ import { sky } from "./atmosphere";
 import { effect } from "./secrets/archive";
 import { light } from "./day";
 import { prepareProgram } from "./webgl";
-import gsap from "gsap";
 import fragment from "./scene.frag?raw";
 
 const get = (s: string) => document.querySelector<HTMLElement>(s)!;
@@ -23,6 +22,8 @@ export async function cinema(
   });
   if (!gl) throw Error("WebGL 2 unavailable");
   const gpu = gl;
+  // Let input and painting run between context creation and shader setup.
+  await new Promise(requestAnimationFrame);
   const compiling = prepareProgram(
     gl,
     `#version 300 es
@@ -44,6 +45,7 @@ export async function cinema(
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     return texture;
   }
+  await new Promise(requestAnimationFrame);
   const primary = upload(images[first], first);
   images.forEach((_, i) => {
     gl.activeTexture(gl.TEXTURE0 + i);
@@ -107,18 +109,14 @@ export async function cinema(
   }
   const mouse = { x: 0.5, y: 0.5 },
     target = { ...mouse };
+  let swapStart = -Infinity;
   const exposure = { from: first, to: first, mix: 1, reverse: 0 };
   const swap = (state: typeof exposure, to: number, step: number) => {
     state.from = state.mix > 0.5 ? state.to : state.from;
     state.to = to;
     state.mix = 0;
     state.reverse = +(step < 0);
-    gsap.to(state, {
-      mix: 1,
-      duration: 1.28,
-      overwrite: true,
-      ease: "power2.inOut",
-    });
+    swapStart = performance.now();
   };
   let lastAim = -Infinity;
   function aim(e: PointerEvent) {
@@ -205,9 +203,10 @@ export async function cinema(
     const time = now * 0.001;
     const delta = now - previous;
     const idle = document.body.classList.contains("idle-view");
+    const y = scrollY;
     const factor = quality(
       delta,
-      !idle && !!layout && scrollY < layout.homeHeight,
+      !idle && !!layout && y < layout.homeHeight,
     );
     let budget = 2200000 * factor * factor;
     const k = 1 - Math.exp(-Math.min(delta, 65) / 310);
@@ -217,11 +216,11 @@ export async function cinema(
     speed +=
       (Math.max(
         -1,
-        Math.min(1, (scrollY - position) / Math.max(1, delta) / 4),
+        Math.min(1, (y - position) / Math.max(1, delta) / 4),
       ) -
         speed) *
       Math.min(1, k * 3);
-    position = scrollY;
+    position = y;
     const follow = 1 - Math.exp(-Math.min(now - previous, 64) / 155);
     previous = now;
     mouse.x += (target.x - mouse.x) * follow;
@@ -238,13 +237,13 @@ export async function cinema(
       canvas.width = width;
       canvas.height = height;
     }
-    const dawn = dawnY - scrollY;
+    const dawn = dawnY - y;
     // The ink between the hero and the paper horizon is time independent.
-    const ink = scrollY >= homeHeight && dawn >= h * 1.14;
+    const ink = y >= homeHeight && dawn >= h * 1.14;
     if (ink && inkOnly && !resized) return;
     inkOnly = ink;
-    const dusk = duskY - scrollY;
-    if (scrollY < homeHeight) wake();
+    const dusk = duskY - y;
+    if (y < homeHeight) wake();
     if (dusk <= h && dusk + skyHeight > 0) {
       wake();
       // Keep scrolling at display speed. The slow clouds can idle at 30 fps.
@@ -283,7 +282,7 @@ export async function cinema(
     gpu.uniform2f(u("mouse"), mouse.x, mouse.y);
     gpu.uniform4f(
       u("sections"),
-      scrollY / homeHeight,
+      y / homeHeight,
       h / homeHeight,
       dawn / h,
       dusk / h,
@@ -306,7 +305,7 @@ export async function cinema(
       !document.querySelector(
         "[data-secret=blackhole],[data-secret=rewind],[data-secret='404']",
       );
-    const showType = spatial && scrollY < homeHeight;
+    const showType = spatial && y < homeHeight;
     document.body.classList.toggle("ridge-type", showType);
 
     gpu.uniform1f(u("settle"), Math.exp(-(now - firstRender) / 1400));
@@ -317,6 +316,9 @@ export async function cinema(
       +!document.body.classList.contains("no-lamp"),
       +document.body.classList.contains("wire"),
     );
+    // Drive the cubic crossfade from the existing rendering clock.
+    const t = Math.max(0, Math.min(1, (now - swapStart) / 1280));
+    exposure.mix = t < 0.5 ? 4 * t ** 3 : 1 - 4 * (1 - t) ** 3;
     gpu.uniform1i(u("typePlate"), refreshType ? 0 : 3);
     gpu.uniform1f(
       u("typeAlpha"),
@@ -341,7 +343,6 @@ export async function cinema(
     "webglcontextlost",
     (event) => {
       event.preventDefault();
-      gsap.killTweensOf(exposure);
       cancelAnimationFrame(request);
       typeObserver.disconnect();
       window.removeEventListener("resize", relayout);
@@ -355,11 +356,14 @@ export async function cinema(
     { once: true },
   );
   render(performance.now());
+  let uploadSlot = Promise.resolve();
   const ready = images.map(async (image, i) => {
     if (i === first) return true;
     try {
       await image.decode();
-      await new Promise(requestAnimationFrame);
+      // Serialize uploads even when both images arrive from HTTP cache.
+      uploadSlot = uploadSlot.then(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+      await uploadSlot;
       if (events.signal.aborted) return false;
       upload(image, i);
       wake();

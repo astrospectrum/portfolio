@@ -5,9 +5,9 @@ import "./night.css";
 import "./worlds.css";
 import { reduced } from "./preferences";
 import { opening, setupOpening, audioContext } from "./opening";
+
 import { cinema } from "./cinema";
-import gsap from "gsap";
-import "./shot.css";
+import { length as trackLength } from "./camera/layout";
 import "./lens.css";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
@@ -25,16 +25,14 @@ document.addEventListener(
 function startClock() {
   opening.removeEventListener("submit", startClock);
   opening.removeEventListener("close", startClock);
-  const clock = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Tashkent",
-    timeStyle: "medium",
-  });
+  // Tashkent shares the fixed UTC+5 offset used by the daylight model.
+  const clock = () => new Date(Date.now() + 5 * 3600000).toISOString().slice(11, 19);
   const clocks = new Set<Element>();
   let timer = 0;
   function tick() {
     clearTimeout(timer);
     if (document.hidden || !clocks.size) return;
-    const time = clock.format(new Date());
+    const time = clock();
     clocks.forEach((el) => (el.textContent = time));
     timer = window.setTimeout(tick, 1010 - Date.now() % 1000);
   }
@@ -45,13 +43,16 @@ function startClock() {
     }
     tick();
   }, { rootMargin: "100px" });
-  const initialTime = clock.format(new Date());
+  const initialTime = clock();
   document.querySelectorAll("time").forEach((el) => {
     el.textContent = initialTime;
     visible.observe(el);
   });
   document.addEventListener("visibilitychange", tick);
 }
+
+if (!reduced)
+  $(".lens-track").style.height = `calc(100dvh + ${trackLength}svh)`;
 
 const menu = $<HTMLDialogElement>("#navigation");
 const menuButton = $("#menu");
@@ -67,7 +68,7 @@ const links = document.querySelectorAll<HTMLAnchorElement>(
   'header a, #navigation a[href^="#"]',
 );
 let current = "";
-let directionOrigin = scrollY;
+let directionOrigin = 0;
 const shortcutBar = $(".shortcuts");
 function positionMarker() {
   const active = shortcuts.find((link) => link.hasAttribute("aria-current"));
@@ -79,21 +80,22 @@ new ResizeObserver(positionMarker).observe(shortcutBar);
 
 function updateNavigation() {
   const layout = homeLayout();
+  const y = scrollY;
   const distance = layout.height - innerHeight;
-  const progress = Math.max(0, Math.min(1, scrollY / Math.max(1, distance)));
+  const progress = Math.max(0, Math.min(1, y / Math.max(1, distance)));
   let id = "home";
   for (const chapter of chapters) {
-    if (layout.bounds.get(chapter.id)!.top <= scrollY + innerHeight * 0.38)
+    if (layout.bounds.get(chapter.id)!.top <= y + innerHeight * 0.38)
       id = chapter.id;
   }
-  if (distance > 0 && scrollY >= distance - 2) id = "contact";
+  if (distance > 0 && y >= distance - 2) id = "contact";
 
-  const compact = scrollY > Math.min(100, innerHeight * 0.12);
+  const compact = y > Math.min(100, innerHeight * 0.12);
   header.classList.toggle("compact", compact);
   // Ignore small changes in direction from touch momentum.
-  if (!compact || Math.abs(scrollY - directionOrigin) > 14) {
-    header.classList.toggle("returning", compact && scrollY < directionOrigin);
-    directionOrigin = scrollY;
+  if (!compact || Math.abs(y - directionOrigin) > 14) {
+    header.classList.toggle("returning", compact && y < directionOrigin);
+    directionOrigin = y;
   }
   header.style.setProperty("--remaining", String(1 - progress));
   if (current === id) return;
@@ -107,8 +109,8 @@ function updateNavigation() {
     if (a.hash === hash) a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
   }
-  positionMarker();
-  if (!reduced && previous && sectionName.offsetWidth) {
+  requestAnimationFrame(positionMarker);
+  if (!reduced && previous) {
     const from = chapters.findIndex((chapter) => chapter.id === previous);
     const to = chapters.findIndex((chapter) => chapter.id === id);
     sectionName.getAnimations().forEach((animation) => animation.cancel());
@@ -119,7 +121,7 @@ function updateNavigation() {
     );
   }
 }
-updateNavigation();
+// ResizeObserver supplies the initial measurement after the browser lays out the page.
 let scrollFrame = 0;
 const tasks = [updateNavigation];
 window.addEventListener(
@@ -211,14 +213,14 @@ menu.onclick = (event) => {
 };
 
 // Give the sound controls a frame before building the menu previews and sky.
-if (opening.open) requestAnimationFrame(() => direction(menu, reduced));
-else direction(menu, reduced);
+requestAnimationFrame(() => direction(menu, reduced));
 const plates = Array.from(document.querySelectorAll<HTMLElement>(".plate"));
 const home = $("#home");
 const ticks = Array.from({ length: 31 }, () =>
   $(".ticks").appendChild(document.createElement("i")),
 );
 ticks[0].className = "active";
+const easeOut = "cubic-bezier(.165,.84,.44,1)";
 let frame = 0;
 let transition: ((to: number, step: number) => void) | undefined;
 function change(step: number) {
@@ -229,18 +231,17 @@ function change(step: number) {
   save("landscape", String(frame));
   ticks.forEach((tick, i) => tick.classList.toggle("active", i === frame * 15));
   $("#count").textContent = "0" + (frame + 1);
-  gsap.to(old, { opacity: 0, duration: reduced ? 0 : 0.7, overwrite: true });
-  gsap.fromTo(
-    next,
-    { scale: reduced ? 1 : 1.055, opacity: 0 },
-    {
-      scale: 1,
-      opacity: 1,
-      duration: reduced ? 0 : 1.1,
-      overwrite: true,
-      ease: "power3.out",
-    },
-  );
+  old.getAnimations().forEach((animation) => animation.cancel());
+  next.getAnimations().forEach((animation) => animation.cancel());
+  old.style.opacity = "0";
+  next.style.opacity = "1";
+  if (!reduced) {
+    old.animate({ opacity: [1, 0] }, { duration: 700, easing: "ease-out" });
+    next.animate(
+      { opacity: [0, 1], transform: ["scale(1.055)", "scale(1)"] },
+      { duration: 1100, easing: easeOut },
+    );
+  }
   transition?.(frame, step);
   chime(frame);
 }
@@ -259,23 +260,23 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") change(-1);
 });
 if (!reduced) {
+  function rise(el: Element, y: number, duration: number, delay = 0) {
+    el.animate(
+      { opacity: [0, 1], translate: [`0 ${y}px`, "0 0"] },
+      { duration, delay, fill: "backwards", easing: easeOut },
+    );
+  }
   const enter = () =>
-    gsap.from(".intro > *,h1 span", {
-      opacity: 0,
-      y: 26,
-      duration: opening.returnValue ? 1 : 0.62,
-      stagger: 0.065,
-      ease: "power3.out",
-    });
+    document.querySelectorAll(".intro > *,h1 span").forEach((el, i) =>
+      rise(el, 26, opening.returnValue ? 1000 : 620, i * 65),
+    );
   if (opening.open) opening.addEventListener("close", enter, { once: true });
   else enter();
-  const move = gsap.quickTo(".landscape", "xPercent", {
-    duration: 1.3,
-    ease: "power3.out",
-  });
+  const landscape = $(".landscape");
+  landscape.style.transition = "translate 1.3s " + easeOut;
   home.onpointermove = (e) => {
     if (!transition && e.pointerType === "mouse")
-      move((0.5 - e.clientX / innerWidth) * 1.8);
+      landscape.style.translate = (0.5 - e.clientX / innerWidth) * 1.8 + "%";
   };
   const intro = $(".intro");
   const heroLinks = $(".hero-links");
@@ -312,19 +313,13 @@ if (!reduced) {
       title.style.opacity = String(p);
     }
   }
-  compose();
   tasks.push(compose);
   window.addEventListener("resize", compose);
-  document.fonts.ready.then(compose);
   new ResizeObserver(compose).observe(document.body);
   const reveal = new IntersectionObserver((entries) => {
     for (const entry of entries)
       if (entry.isIntersecting) {
-        gsap.fromTo(
-          entry.target,
-          { y: 28, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.85, ease: "power3.out" },
-        );
+        rise(entry.target, 28, 850);
         reveal.unobserve(entry.target);
       }
   });
@@ -498,6 +493,9 @@ function startCinema() {
         innerWidth <= 600 &&
         image.dataset.src.startsWith("/lens/");
       image.fetchPriority = image === images[frame] ? "high" : "low";
+      const source = image.previousElementSibling;
+      if (import.meta.env.PROD && source instanceof HTMLSourceElement)
+        source.srcset = source.dataset.srcset!;
       image.src = (small ? "/preview/960" : "") + image.dataset.src;
     }
   }
@@ -517,7 +515,11 @@ if (opening.open) {
   };
   opening.addEventListener("submit", start);
   opening.addEventListener("close", start);
-} else requestAnimationFrame(startCinema);
+} else requestAnimationFrame(() => {
+  if (window.requestIdleCallback)
+    window.requestIdleCallback(startCinema, { timeout: 400 });
+  else requestAnimationFrame(startCinema);
+});
 
 // Only fetch the lower galleries as their sections approach the viewport.
 const previews = new IntersectionObserver(
@@ -528,6 +530,7 @@ const previews = new IntersectionObserver(
       entry.target
         .querySelectorAll<HTMLImageElement>("img[data-src]")
         .forEach((image) => {
+          if (image.dataset.srcset) image.srcset = image.dataset.srcset;
           image.src = image.dataset.src!;
         });
     }
@@ -538,16 +541,23 @@ document
   .querySelectorAll(".portraits, .world-screen")
   .forEach((section) => previews.observe(section));
 
-// Keep section dimensions available for fragment navigation, but leave the
-// gallery code and proof images out of the opening dialog's critical path.
+// Start on scroll intent, including keyboard and touch. Direct section
+// links and restored scroll positions need working controls immediately.
+const intent = new AbortController();
 function prepareGalleries() {
-  opening.removeEventListener("submit", prepareGalleries);
-  opening.removeEventListener("close", prepareGalleries);
+  if (intent.signal.aborted) return;
+  intent.abort();
   void import("./galleries").then(({ setupGalleries }) =>
     setupGalleries(reduced, chime),
   );
 }
-if (opening.open) {
-  opening.addEventListener("submit", prepareGalleries);
-  opening.addEventListener("close", prepareGalleries);
-} else prepareGalleries();
+if ((location.hash && location.hash !== "#home") || history.state?.savedY)
+  prepareGalleries();
+else {
+  window.addEventListener("keydown", (event) => {
+    if (["Tab", "ArrowDown", "PageDown", "End", " "].includes(event.key))
+      prepareGalleries();
+  }, { signal: intent.signal });
+  for (const event of ["scroll", "wheel", "touchmove", "hashchange"])
+    window.addEventListener(event, prepareGalleries, { passive: true, signal: intent.signal });
+}
