@@ -71,11 +71,8 @@ export function lens(reduced: boolean) {
     return img;
   });
   const develop = darkroom();
-  const dark = document.createElement("button");
-  dark.textContent = "Darkroom";
-  dark.className = "develop";
-  dark.onclick = () => develop(Math.max(0, active));
-  ui.querySelector(".lens-caption")!.append(dark);
+  ui.querySelector<HTMLButtonElement>(".develop")!.onclick = () =>
+    develop(Math.max(0, active));
   const full = document.querySelector<HTMLDialogElement>(".full-photo")!;
   const print = full.querySelector("img")!;
   const data = full.querySelector<HTMLElement>("#photo-data")!;
@@ -310,7 +307,9 @@ export function lens(reduced: boolean) {
       if (i === index) proofs.children[i].setAttribute("aria-current", "true");
       else proofs.children[i].removeAttribute("aria-current");
     });
-    caption.querySelector("span")!.textContent = photo.location;
+    const frameLabel = caption.querySelector("span")!;
+    frameLabel.textContent = photo.location;
+    frameLabel.dataset.frame = number(index + 1) + " / " + number(count);
     caption.querySelector("h3")!.textContent = photo.title;
     caption.querySelector("p")!.textContent = photo.note;
     const visible = !sheetOpen && inFrame();
@@ -330,7 +329,7 @@ export function lens(reduced: boolean) {
     gsap.fromTo(
       caption,
       { opacity: 0, y: 16 },
-      { opacity: 1, y: 0, duration: 0.58, delay: 0.18, overwrite: true },
+      { opacity: 1, y: 0, duration: 0.48, delay: 0.12, ease: "power3.out", overwrite: true },
     );
   }
 

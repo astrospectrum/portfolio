@@ -79,7 +79,7 @@
   align-items: end;
   padding: calc(var(--top) + 2svh) var(--pad) var(--bottom);
   background:
-    linear-gradient(#05050487, transparent 45%, #09070410 58%, #060501d4),
+    linear-gradient(#05050499, transparent 43%, #09070410 53%, #060501e3),
     radial-gradient(ellipse at 0 15%, #0805016b, transparent 51%);
   text-shadow: 0 2px 22px #10070278;
   opacity: calc(var(--details) * (1 - var(--sheet) * 3));
@@ -92,9 +92,10 @@
 }
 #lens-heading,
 .sheet-title h2 {
-  font-size: clamp(34px, 4.3vw, 96px);
-  letter-spacing: -0.075em;
-  font-weight: 450;
+  font-size: clamp(32px, 3.1vw, 68px);
+  font-family: var(--display);
+  letter-spacing: -.035em;
+  font-weight: 400;
   margin: 0 0 0 -0.055em;
   line-height: 1.06;
 }
@@ -104,16 +105,19 @@
     serif;
   letter-spacing: -0.045em;
 }
-.lens-heading a {
+.lens-actions {
   min-height: 44px;
   font-size: clamp(13px, 1.06vw, 19px);
   font-weight: 460;
   letter-spacing: -0.018em;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.7vw, 30px);
+  margin-top: 4px;
 }
-.lens-heading a + a {
-  margin-left: 18px;
-}
-.lens-heading a:hover,
+.lens-actions a {min-height: 44px; gap: 4px}
+.lens-actions svg {width: 1.12em; height: 1.12em; rotate: -45deg}
+.lens-actions :is(button, a):hover,
 .sheet-foot a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -181,21 +185,20 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  letter-spacing: 0.085em;
+  letter-spacing: 0.065em;
 }
 .lens-caption .micro:before {
-  content: "";
-  background: var(--orange);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  content: attr(data-frame);
+  color: #ffb38b;
+  border-right: 1px solid #fff7;
+  padding-right: 10px;
 }
 .lens-caption h3 {
-  font-size: clamp(34px, 4.6vw, 105px);
+  font-size: clamp(40px, 5.65vw, 128px);
   font-weight: 460;
   letter-spacing: -0.065em;
   line-height: 1;
-  margin: 0.22em 0 0.15em;
+  margin: 0.16em 0 0.13em -.045em;
 }
 .lens-caption p {
   margin: 0;
@@ -215,6 +218,7 @@
   align-self: center;
   grid-row: 2;
   grid-column: 3;
+  position: relative;
 }
 .lens-controls .circle {
   width: 44px;
@@ -229,8 +233,8 @@
   gap: 3px;
 }
 .proofs button {
-  width: clamp(40px, 5vw, 104px);
-  height: clamp(44px, 4vw, 78px);
+  width: clamp(44px, 4.6vw, 90px);
+  height: clamp(44px, 3.5vw, 68px);
   padding: 3px;
   border-radius: 4px;
   border: 1px solid transparent;
@@ -251,7 +255,7 @@
   height: 100%;
   object-fit: cover;
   border-radius: 1px;
-  opacity: 0.72;
+  opacity: 0.67;
 }
 .proofs button:hover {
   border-color: transparent;
@@ -379,9 +383,10 @@
   position: absolute;
   left: 50%;
   translate: -50%;
-  width: min(18vw, 240px);
+  width: calc(100% - 112px);
   height: 12px;
-  bottom: calc(var(--bottom) + clamp(100px, 8.6vw, 156px));
+  bottom: calc(100% + 9px);
+  pointer-events: none;
   background:
     repeating-linear-gradient(90deg, #fff9 0 1px, transparent 1px 3.125%) left
       center / 100% 45% no-repeat,
@@ -389,6 +394,7 @@
       center / 100% 100% no-repeat;
   border-right: 1px solid white;
 }
+.camera-ui:has(.finder-guides[hidden]) .frame-meter { display: none }
 .frame-meter:after {
   content: "";
   position: absolute;
@@ -628,15 +634,13 @@ dialog.full-photo {
   #lens-heading {
     font-size: clamp(29px, 8.8vw, 62px);
   }
-  .lens-heading a {
-    font-size: clamp(13px, 3.36vw, 17px);
-  }
+  .lens-actions {font-size: clamp(14px, 3.4vw, 17px)}
   .camera-tools {
     grid-row: 1;
     grid-column: 1/-1;
     align-self: start;
-    justify-self: start;
-    margin-top: calc(clamp(29px, 8.8vw, 62px) * 1.1 + 56px);
+    justify-self: end;
+    margin-top: 0;
     gap: 0;
   }
   .camera-tools .shutter-sound {
@@ -656,7 +660,7 @@ dialog.full-photo {
     width: 100%;
     justify-content: space-between;
     gap: 4px;
-    margin-top: 3svh;
+    margin-top: max(32px, 3.5svh);
   }
   .proofs {
     flex: 1;
@@ -677,23 +681,16 @@ dialog.full-photo {
     font-size: clamp(10px, 2.6vw, 14px);
   }
   .lens-caption h3 {
-    font-size: clamp(29px, 8.6vw, 56px);
+    font-size: clamp(29px, 9.55vw, 64px);
   }
   .lens-caption p {
-    font-size: clamp(13px, 3.2vw, 17px);
+    font-size: clamp(14px, 3.6vw, 18px);
   }
   .frame-meter {
-    left: 6vw;
-    translate: 0;
-    bottom: calc(
-      var(--bottom) + clamp(44px, 12vw, 72px) + 3svh + clamp(120px, 24vw, 175px)
-    );
-    width: 32vw;
-    height: 9px;
+    width: min(calc(100% - 106px), 420px);
+    height: 8px;
   }
-  .frame-meter:after {
-    height: 13px;
-  }
+  .frame-meter:after {height: 12px}
   .finder-guides i {
     width: 15px;
   }
@@ -735,15 +732,8 @@ dialog.full-photo {
   .sheet-title h2 {
     font-size: clamp(32px, 10vw, 65px);
   }
-  .compact .current-section {
-    font-size: 13px;
-    letter-spacing: -0.04em;
-  }
 }
 @media (max-width: 350px) {
-  .compact .current-section {
-    font-size: 12px;
-  }
   .compact .actions {
     gap: 0;
   }
@@ -761,9 +751,6 @@ dialog.full-photo {
   }
 }
 @media (max-height: 670px) and (orientation: portrait) {
-  .camera-tools {
-    margin-top: 80px;
-  }
   .frame-meter {
     display: none;
   }
@@ -771,7 +758,7 @@ dialog.full-photo {
     margin-top: 14px;
   }
   .lens-caption p {
-    font-size: 12px;
+    font-size: 13px;
   }
   .focus-box {
     width: 48px;
@@ -794,10 +781,7 @@ dialog.full-photo {
   #lens-heading {
     font-size: clamp(21px, 4vw, 32px);
   }
-  .lens-heading a {
-    font-size: 12px;
-    min-height: 34px;
-  }
+  .lens-actions {font-size: 13px; margin-top: 0}
   .camera-tools {
     margin: 0;
     justify-self: end;
@@ -879,28 +863,8 @@ dialog.full-photo {
   .lens-controls .circle {
     display: none;
   }
-  .lens-heading a + a {
-    margin-left: 4px;
-  }
   .camera-tools button {
     min-width: 39px;
-  }
-}
-
-@media (max-width: 520px) {
-  .lens-heading a + a {
-    margin-left: 10px;
-  }
-  .lens-heading a {
-    font-size: clamp(12px, 3.4vw, 15px);
-  }
-}
-@media (max-width: 365px) {
-  .lens-heading a + a {
-    margin-left: 4px;
-  }
-  .lens-heading a {
-    letter-spacing: -0.04em;
   }
 }
 
@@ -913,7 +877,7 @@ dialog.full-photo {
   border: 0;
   border-radius: var(--corner);
   backdrop-filter: none;
-  background: #100e0cca;
+  background: #100e0c96;
   gap: 0;
 }
 .camera-tools button {
@@ -931,9 +895,7 @@ dialog.full-photo {
 .camera-tools .shutter-sound {
   white-space: nowrap;
 }
-.lens-caption .micro:before {
-  display: none;
-}
+
 .viewfinder.resting .camera-ui:not(:has(:focus-visible)) {
   opacity: 0;
   pointer-events: none;
@@ -955,7 +917,7 @@ dialog.full-photo {
     margin-top: 0;
   }
   #lens-heading {
-    font-size: clamp(20px, 5.95vw, 38px);
+    font-size: clamp(18px, 5.95vw, 38px);
     min-height: 44px;
     display: flex;
     align-items: center;
@@ -965,30 +927,14 @@ dialog.full-photo {
     margin: 0;
   }
 }
-@media (max-width: 370px) and (orientation: portrait) {
-  .camera-tools {
-    margin-top: 88px;
-    justify-self: start;
-  }
-  #settings-panel:not([hidden]) {
-    left: 0;
-    right: auto;
-  }
-  #lens-heading {
-    font-size: 28px;
-  }
+@media (max-width: 760px) {
+  #settings-panel:not([hidden]) {top: calc(100% + 52px)}
 }
-
-@media (min-width: 371px) and (max-width: 760px) and (orientation: portrait) {
-  #settings-panel:not([hidden]) {
-    top: calc(100% + 44px);
-  }
+@media (max-width: 370px) {
+  .lens-actions {gap: 12px; font-size: 13px; letter-spacing: -.03em}
 }
-@media (orientation: landscape) and (max-width: 740px) {
-  .lens-heading a {
-    font-size: 12px;
-  }
-  .lens-heading a + a {
-    margin-left: 8px;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) .proofs img {transition: opacity .28s ease-out}
+  html:not(.lite) #settings-panel:not([hidden]) {animation: settings-open .32s var(--ease)}
+  @keyframes settings-open {from {opacity: 0; transform: translateY(-8px)}}
 }

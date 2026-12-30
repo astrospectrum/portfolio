@@ -163,6 +163,7 @@ try {
   await click("Ambience off");
   await click("Ambience on");
   await page.keyboard.press("Escape");
+  await click("View options");
   await click("Contact sheet");
   await page.locator(".proof-tile").filter({ hasText: "Test photo" }).click();
   await page.waitForSelector("#print[open]");

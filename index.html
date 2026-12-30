@@ -35,9 +35,8 @@
   <span>Sardor Sunatullayev</span>
 </a>
 <div class="shortcuts" role="navigation" aria-label="Sections">
-  <a href="#light">Photography</a><a href="#about">About</a><a href="#contact">Contact</a>
+  <a href="/projects" class="work-shortcut" data-section="selected-work">Projects <svg aria-hidden="true"><use href="#arrow"/></svg></a><a href="#light">Photography</a><a href="#about">About</a><a href="#contact">Contact</a>
 </div>
-<span class="current-section" aria-hidden="true"></span>
 <div class="clock micro"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18M3 5h14M3 15h14"/></svg>Tashkent, UZ <time></time></div>
 <div class="actions"><button id="sound" aria-pressed="false"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span>Sound <b>off</b></span></button>
 <button id="menu" aria-haspopup="dialog" aria-controls="navigation" aria-expanded="false">Menu <span class="bars"></span></button></div>
@@ -45,7 +44,7 @@
 <script>
   // Start at the correct navbar width when returning to a lower chapter.
   (() => {
-    let compact = /^#(light|work|about|explore|contact)$/.test(location.hash);
+    let compact = /^#(light|work|about|selected-work|explore|contact)$/.test(location.hash);
     if (!location.hash) {
       compact = history.state?.savedY > 100;
       try {
@@ -111,13 +110,14 @@
         <div class="finder-guides" aria-hidden="true">
           <i></i><i></i><i></i><i></i>
           <div class="focus-box"><b></b></div>
-          <div class="frame-meter"></div>
         </div>
         <div class="lens-heading">
           <h2 id="lens-heading">Through My Lens</h2>
-          <a href="https://astrospectrum.uz/photos" target="_blank" rel="noopener">AstroSpectrum</a>
-          <a class="map-link" href="/photography">Full gallery</a>
-          <a href="#about" class="skip-lens">Skip to About ↓</a>
+          <div class="lens-actions">
+            <a class="map-link" href="/photography">Full gallery <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <button class="develop" aria-haspopup="dialog">Darkroom</button>
+            <a href="#about" class="skip-lens">Skip to About ↓</a>
+          </div>
         </div>
         <div class="camera-tools">
           <button class="settings-toggle" aria-label="Camera settings" aria-controls="settings-panel" aria-expanded="false" title="Camera settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
@@ -138,13 +138,12 @@
           </button>
         </div>
         <div class="lens-caption" aria-live="polite" aria-atomic="true">
-          <span class="micro"></span>
-          <h3></h3>
-          <p></p>
+          <!-- first-exposure -->
         </div>
         <button class="capture" aria-keyshortcuts="Space" aria-haspopup="dialog" title="Capture a print (Space)" aria-label="Capture a print"><span></span></button>
         <div class="lens-controls">
           <button class="circle prev" aria-label="Previous photograph"><svg><use href="#arrow"/></svg></button>
+          <div class="frame-meter" aria-hidden="true"></div>
           <div class="proofs"></div>
           <button class="circle next" aria-label="Next photograph"><svg><use href="#arrow"/></svg></button>
         </div>
@@ -152,7 +151,7 @@
       <div class="contact-sheet" id="contact-sheet" inert aria-hidden="true" aria-label="Contact sheet" role="group">
         <div class="sheet-title"><h2>Contact sheet</h2><button class="circle" aria-label="Return to photograph">×</button></div>
         <div class="sheet-frames"></div>
-        <div class="sheet-foot micro">Selected photographs <a href="/photography">Full gallery</a></div>
+        <div class="sheet-foot micro"><a href="/photography/rooms">Photography rooms</a> <a href="/photography">Full gallery</a></div>
       </div>
     </div>
   </div>
@@ -169,52 +168,90 @@
   </dialog>
 </section>
 <section id="about" class="chapter" aria-label="About">
-<div class="bio">
-<h2>Sardor<br>Sunatullayev</h2>
-<figure class="portraits" aria-label="Portraits of Sardor" aria-roledescription="carousel">
-  <div class="portrait-frame">
-    <img data-src="/sardor-tree.webp" width="1200" height="1600" loading="lazy" alt="Sardor leaning against a tree in a brown jacket">
-    <img src="/sardor-chair.webp" width="640" height="640" loading="lazy" hidden alt="Sardor seated outdoors looking to the side">
-    <img src="/sardor-lake.webp" width="640" height="640" loading="lazy" hidden alt="Sardor looking across a mountain lake">
-    <img src="/sardor-glasses.webp" width="1600" height="1210" loading="lazy" hidden style="object-position: 68% center" alt="Sardor wearing glasses in a close-up mirror portrait">
-    <img src="/sardor-mirror.webp" width="1600" height="1194" loading="lazy" hidden alt="Sardor making a peace sign in a mirror">
+  <div class="bio">
+    <div class="profile-title">
+      <div class="folio-label micro"><i aria-hidden="true"></i>About me<span>Tashkent, Uzbekistan</span></div>
+      <h2><span>Sardor</span> <span>Sunatullayev</span></h2>
+    </div>
+    <figure class="portraits" aria-label="Portraits of Sardor" aria-roledescription="carousel">
+      <div class="portrait-frame">
+        <img data-src="/sardor-tree.webp" width="1200" height="1600" loading="lazy" alt="Sardor leaning against a tree in a brown jacket">
+        <img src="/sardor-chair.webp" width="640" height="640" loading="lazy" hidden alt="Sardor seated outdoors looking to the side">
+        <img src="/sardor-lake.webp" width="640" height="640" loading="lazy" hidden alt="Sardor looking across a mountain lake">
+        <img src="/sardor-glasses.webp" width="1600" height="1210" loading="lazy" hidden style="object-position: 68% center" alt="Sardor wearing glasses in a close-up mirror portrait">
+        <img src="/sardor-mirror.webp" width="1600" height="1194" loading="lazy" hidden alt="Sardor making a peace sign in a mirror">
+      </div>
+      <figcaption>
+        <span aria-live="polite">Portrait 1 of 5</span>
+        <div class="portrait-strip">
+          <button aria-label="Show portrait 1" aria-current="true"><img data-src="/thumbs/sardor-tree.webp" alt="" width="112" height="126" decoding="async"></button>
+          <button aria-label="Show portrait 2"><img data-src="/thumbs/sardor-chair.webp" alt="" width="112" height="126" decoding="async"></button>
+          <button aria-label="Show portrait 3"><img data-src="/thumbs/sardor-lake.webp" alt="" width="112" height="126" decoding="async"></button>
+          <button aria-label="Show portrait 4"><img data-src="/thumbs/sardor-glasses.webp" alt="" width="112" height="126" decoding="async"></button>
+          <button aria-label="Show portrait 5"><img data-src="/thumbs/sardor-mirror.webp" alt="" width="112" height="126" decoding="async"></button>
+        </div>
+        <button class="circle prev" aria-label="Previous portrait"><svg><use href="#arrow"/></svg></button>
+        <button class="circle" aria-label="Next portrait"><svg><use href="#arrow"/></svg></button>
+      </figcaption>
+    </figure>
+    <div class="profile-copy" data-reveal>
+      <p class="profile-lead">I’m a software engineer and photographer.</p>
+      <p>When I look at a photograph, I wonder where the photographer stood and how long they waited for the light. I built <a href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum</a> to give those stories a home.</p>
+      <div class="today"><strong class="micro">Currently</strong><span>I’m interning at Unicon Soft, working on my English and building AstroSpectrum.</span><a href="/shelf#watching">What I’m watching ↗</a></div>
+      <div class="field-links">
+        <a class="resume" href="/Sardor-Sunatullayev.pdf" download>Résumé <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="/uses">My setup</a>
+        <a href="/credentials">Credentials</a>
+        <a href="/Sardor-Sunatullayev.vcf" download>Save contact <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
   </div>
-  <figcaption>
-    <span aria-live="polite">Portrait 1 of 5</span>
-    <button class="circle" aria-label="Previous portrait"><svg><use href="#arrow"/></svg></button>
-    <button class="circle" aria-label="Next portrait"><svg><use href="#arrow"/></svg></button>
-  </figcaption>
-</figure>
-<div class="split">
-  <p>I’m Sardor, a software engineer and photographer from Tashkent, Uzbekistan.</p>
-  <p class="bio-note">I built AstroSpectrum because I wanted to know what happened outside the frame. Where was the photographer standing? How long did they wait for the light?</p>
-  <p class="bio-note">I keep <a href="/shelf#watching">what I’m watching</a> on the Shelf.</p>
-  <div class="today"><strong>Currently</strong><span>I’m interning at Unicon Soft, working on my English and building AstroSpectrum.</span></div>
-  <div class="field-links"><a href="/photography/rooms">Photography rooms ↗</a><a href="/uses">My setup ↗</a><a href="/Sardor-Sunatullayev.vcf" download>Save contact ↓</a><a href="/credentials">Credentials ↗</a></div>
-  <div class="experience">
-    <h3 class="micro">Experience</h3>
-    <div class="row">Unicon Soft <small>Intern · Present</small></div>
-    <p>I worked on <a href="https://astro-meet.vercel.app/app" target="_blank" rel="noopener">Astro Meet ↗</a>, a video calling app for small groups.</p>
-    <a class="row project-link" href="https://astrospectrum.uz/" target="_blank" rel="noopener">AstroSpectrum <small>Creator ↗</small></a>
-    <p>I built the photo submission backend and integrated Sightengine for automated image moderation.</p>
-  </div>
-  <div class="resume-row">
-    <a class="resume" href="/Sardor-Sunatullayev.pdf" download>Download résumé <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
-  </div>
-</div>
-</div>
+
+  <section id="selected-work" class="selected-work" aria-labelledby="work-title">
+    <div class="high-pass" aria-hidden="true">
+      <img alt="" decoding="async" width="2172" height="724" data-src="/previews/alpenglow-2172.webp" data-srcset="/previews/alpenglow-1086.webp 1086w, /previews/alpenglow-2172.webp 2172w">
+    </div>
+    <h2 id="work-title"><span>Selected</span> <span>work</span></h2>
+    <a class="all-work" href="/projects">All projects <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <div data-reveal>
+      <a class="project-print spectrum-print" href="/projects#astrospectrum">
+        <div class="print-cover" aria-hidden="true">
+          <img class="print-landscape" data-src="/previews/lake.webp" width="980" height="735" alt="">
+          <img class="print-application" data-src="/previews/astrospectrum.webp" width="1440" height="940" alt="" decoding="async">
+        </div>
+        <div class="print-title"><h3>AstroSpectrum</h3><svg aria-hidden="true"><use href="#arrow"/></svg></div>
+        <div class="micro">Creator · Photography platform</div>
+      </a>
+      <p>I opened my gallery to other photographers and built a backend that checks each upload with Sightengine. <a href="https://astrospectrum.uz/" target="_blank" rel="noopener">Open AstroSpectrum ↗</a></p>
+    </div>
+    <div data-reveal>
+      <a class="project-print meet-print" href="/projects#astro-meet">
+        <div class="print-cover" aria-hidden="true">
+          <img class="print-landscape" data-src="/previews/orbit-sky.webp" width="1120" height="840" decoding="async" alt="">
+          <img class="print-application" data-src="/previews/astro-meet.webp" width="1440" height="882" decoding="async" alt="">
+          <img class="print-phone" data-src="/previews/astro-meet-mobile.webp" width="440" height="880" decoding="async" alt="">
+        </div>
+        <div class="print-title"><h3>Astro Meet</h3><svg aria-hidden="true"><use href="#arrow"/></svg></div>
+        <div class="micro">Intern · Unicon Soft</div>
+      </a>
+      <p>At Unicon Soft I worked on video calls for up to four people. A room link connects guests directly in their browsers. <a href="https://astro-meet.vercel.app/" target="_blank" rel="noopener">Open Astro Meet ↗</a></p>
+    </div>
+    <div class="waterline" aria-hidden="true">
+      <img data-src="/previews/lake.webp" alt="" width="980" height="735" decoding="async">
+    </div>
+  </section>
 </section>
 <section class="worlds chapter" id="explore" aria-labelledby="worlds-title">
   <div class="world-index">
-  <h2 id="worlds-title">Explore my world</h2>
-  <div class="world-screen">
+  <h2 id="worlds-title"><span>Explore</span> <span>my world</span></h2>
+  <div class="world-screen" data-reveal>
     <a href="/shelf" aria-label="Open The Shelf" class="current"><span class="filmwall"><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/inception.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/your-name.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/death-note.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/interstellar.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/the-prestige.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/ponyo.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/tenet.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/princess-mononoke.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/parasite.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/suzume.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/wall-e.webp" alt=""><img width="500" height="750" decoding="async" loading="lazy" data-src="/posters/oldboy.webp" alt=""></span></a>
     <a href="/art" aria-label="Open Art" class="world-art" inert><img width="1536" height="1024" decoding="async" loading="lazy" data-src="/art/night.webp" alt=""></a>
     <a href="/lab" aria-label="Open The Lab" class="world-lab" inert><img width="1024" height="720" decoding="async" loading="lazy" data-src="/lab/0.webp" alt=""><canvas aria-hidden="true"></canvas></a>
     <a href="/os" aria-label="Open SardorOS" inert><img width="1672" height="941" decoding="async" loading="lazy" data-src="/os/dusk.webp" alt=""><span class="desk" aria-hidden="true"><span>SardorOS <time></time></span><b>Terminal</b><code>~ $ whoami<br>sardor<br>~ $ <i></i></code></span></a>
     <span class="world-count micro" aria-live="polite">01 / 04</span>
   </div>
-  <div class="world-list">
+  <div class="world-list" data-reveal>
     <div class="world-item current">
       <button aria-pressed="true"><span class="micro">01</span>The Shelf<small>What I watch and play</small></button>
       <a href="/shelf" aria-label="Open The Shelf"><svg aria-hidden="true"><use href="#arrow"/></svg></a>

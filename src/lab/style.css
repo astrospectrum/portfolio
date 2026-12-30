@@ -100,7 +100,7 @@ footer {
   right: var(--pad);
 }
 header {
-  top: max(3.3dvh, env(safe-area-inset-top));
+  top: max(var(--masthead-inset), env(safe-area-inset-top));
   gap: 2.6vw;
   pointer-events: none;
 }
@@ -209,8 +209,9 @@ output {
 }
 h1,
 h2 {
-  font-weight: 480;
-  letter-spacing: -0.073em;
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -.035em;
   word-spacing: 0.045em;
   line-height: 1;
   margin: 0.16em 0 0.21em -0.05em;

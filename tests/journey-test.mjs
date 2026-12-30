@@ -67,6 +67,7 @@ try {
     await p.keyboard.press("Escape");
     await p.waitForSelector("#print", { state: "hidden" });
     await p.keyboard.press("Escape");
+    await p.getByRole("button", { name: "View options" }).click();
     await p.getByText("Film roll", { exact: true }).click();
     await p.getByText("Darkroom", { exact: true }).click();
     await p.locator(".proof-tile").first().click();

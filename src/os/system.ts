@@ -25,7 +25,7 @@ export const projects = [
   },
   {
     title: "Astro Meet",
-    url: "https://astro-meet.vercel.app/app",
+    url: "https://astro-meet.vercel.app/",
     image: "astro-meet",
     text: "A video calling app for small groups. I worked on it at Unicon Soft.",
   },

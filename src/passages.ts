@@ -25,7 +25,7 @@ export function passages(note: (frequency: number) => void) {
     layer.setAttribute("aria-hidden", "true");
     layer.dataset.start = String(performance.now());
     document.body.append(layer);
-    setTimeout(() => layer.remove(), 520);
+    setTimeout(() => layer.remove(), 460);
   }
   function begin() {
     const canvas = document.querySelector<HTMLCanvasElement>(
@@ -38,7 +38,7 @@ export function passages(note: (frequency: number) => void) {
         getComputedStyle(document.documentElement).getPropertyValue(
           "--passage-time",
         ),
-      ) || 840;
+      ) || 760;
     const start = Number(canvas.dataset.start);
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -459,20 +459,30 @@ function scene(
     },
     journal: pages,
   };
+  const horizon = c.createLinearGradient(0, y, w, y);
+  horizon.addColorStop(0, "#ff602800");
+  horizon.addColorStop(.5, "#ffce8c");
+  horizon.addColorStop(1, "#ff602800");
   const draw = Object.hasOwn(scenes, route) ? scenes[route] : pages;
   return (t: number) => {
     c.clearRect(0, 0, w, h);
     c.save();
     draw(t, ease(t / 0.43) * (1 - ease((t - 0.46) / 0.54)));
     c.restore();
-    const flare = Math.max(0, 1 - Math.abs(t - 0.45) * 7);
-    if (flare > 0) {
+    // A brief setting sun links the route-specific scenes. Reverse navigation
+    // plays the same exposure in reverse. No shadow blur or extra canvas.
+    const light = ease((t - .19) / .24) * (1 - ease((t - .49) / .31));
+    if (light > 0) {
       c.save();
-      c.globalAlpha = flare * flare;
-      c.fillStyle = "#ff763a";
-      c.shadowColor = "#ff5915";
-      c.shadowBlur = 14;
-      c.fillRect(w * 0.5 - 1, h * (1 - flare) * 0.5, 2, h * flare);
+      c.globalAlpha = light;
+      const radius = unit * .076;
+      const sunY = y + (t - .45) * radius * 4;
+      const reach = x * light;
+      rect(x - reach, y, reach * 2, 1.5, horizon);
+      c.beginPath();
+      c.rect(x - radius, 0, 2 * radius, y);
+      c.clip();
+      circle(x, sunY, radius, ember);
       c.restore();
     }
   };

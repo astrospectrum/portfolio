@@ -51,7 +51,7 @@ header,
   right: 4vw;
 }
 header {
-  top: max(3.5svh, env(safe-area-inset-top));
+  top: max(var(--masthead-inset), env(safe-area-inset-top));
 }
 .rail {
   bottom: max(3.5svh, env(safe-area-inset-bottom));
@@ -83,8 +83,8 @@ nav,
 }
 header a {
   margin-right: auto;
-  font-size: 24px;
-  gap: 15px;
+  font-size: 21px;
+  gap: 12px;
   letter-spacing: -0.06em;
 }
 header a svg {
@@ -155,10 +155,8 @@ button:disabled {
 }
 h1 {
   margin: 0 0 0 -0.05em;
-  font-weight: 425;
-  font-size: min(9vw, 13vh);
-  line-height: 1;
-  letter-spacing: -0.08em;
+  font: 400 min(10vw, 14vh)/1 var(--display);
+  letter-spacing: -.035em;
 }
 section {
   height: 160svh;

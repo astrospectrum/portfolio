@@ -508,8 +508,6 @@ dialog.full-photo > .shot-toggle {
     justify-content: space-between;
   }
 }
-.sheet-switch{font:500 15px Inter,sans-serif;border:1px solid currentColor;border-radius:30px;padding:12px 20px;margin-bottom:24px}
-.sheet-switch[aria-pressed=true]{background:#181817;color:white}
 .proofs-grid.film-sheet{grid-template-columns:repeat(auto-fill,minmax(min(145px,42%),1fr));gap:22px 10px;background:#191916;padding:16px;color:#fff;counter-reset:frame}
 .film-sheet .proof-tile:nth-child(n){grid-column:auto;align-self:start;display:block;counter-increment:frame}
 .film-sheet .proof-tile[hidden]{display:none}

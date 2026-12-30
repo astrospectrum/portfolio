@@ -10,6 +10,7 @@ export interface CaseStudy {
   repo: string;
   summary: string;
   headline: string;
+  action: string;
   problem: string;
   decision: string;
   stack: string[];
@@ -27,20 +28,19 @@ export interface CaseStudy {
 export const studies: CaseStudy[] = [
   {
     id: "astrospectrum",
-    result: "The demo shows how two submissions can take different paths. Still Water reaches the gallery. In Bloom triggers a simulated flag and stays out of the grid.",
-    proof: "What happens to a flagged photo?",
-    cost: "Calling Sightengine adds a network round trip to each upload. The flag is a signal for the backend. The demo uses sample responses so you can test both outcomes without uploading a photograph.",
+    result: "Each upload gets an automated moderation check. In the demo, try submitting Still Water and In Bloom to see how a flag changes the gallery.",
+    proof: "What does a flag mean?",
+    cost: "The backend waits for a response from Sightengine on each upload. A flag signals a potential issue. The demo uses sample responses and keeps flagged photos out of its example grid.",
     repo: "https://github.com/astrospectrum/astro-project",
     name: ["Astro", "Spectrum"],
     category: "Photography platform",
     role: "Creator · Backend development",
     summary:
       "A home for the photographs I take and the stories behind each exposure.",
-    headline: "How do I moderate photo submissions?",
-    problem:
-      "I wanted photographers to share the story behind a shot, from the location to the camera settings. Opening the gallery to submissions also meant finding a way to check incoming images.",
-    decision:
-      "I integrated Sightengine into the submission backend to automate image moderation. I use PostgreSQL to track submissions and keep each photograph connected to its location and camera settings.",
+    action: "Try moderation",
+    headline: "Opening my gallery to other photographers",
+    problem: "I started AstroSpectrum to share where a photograph was taken and how it was made. When I opened submissions, I needed a way to check images from people I’d never met.",
+    decision: "I built the submission backend and integrated Sightengine. It checks the image for potential content issues. PostgreSQL keeps the location and camera settings with the submission.",
     stack: ["Next.js", "TypeScript", "Kysely", "PostgreSQL", "Sightengine"],
     url: "https://astrospectrum.uz/photos",
     visit: "Visit AstroSpectrum",
@@ -74,22 +74,21 @@ export const studies: CaseStudy[] = [
   },
   {
     id: "astro-meet",
-    result: "Two people can join from the same link. Someone who arrives later starts with an empty chat, even while the first two can still read their exchange.",
-    proof: "What survives a call?",
-    cost: "The chat keeps up to 100 received messages in each tab. Keeping that history in the browser avoids a server archive, but someone joining late can’t read the earlier exchange.",
+    result: "The first person can join and wait. Add a guest in the room simulation to see the call connect without using your camera or microphone.",
+    proof: "What can a late arrival read?",
+    cost: "Each tab holds up to 100 received chat messages. This keeps the conversation off a central chat archive, so someone who joins halfway through starts with an empty chat.",
     repo: "https://github.com/astrospectrum/astro-meet",
     name: ["Astro", " Meet"],
     category: "Browser video calls",
     role: "Intern · Unicon Soft",
     summary:
-      "Small-group video calls that start with a room link and run in the browser.",
-    headline: "How do two browsers meet?",
-    problem:
-      "I worked on Astro Meet during my internship at Unicon Soft. Joining a room looks like one action, but the app has to answer two questions. Who can enter? How do the participants reach each other?",
-    decision:
-      "The server checks room access and coordinates the connection over Socket.IO. After that exchange, WebRTC carries audio and video between the browsers. The preview simulates room controls locally. It never opens a real call.",
+      "Private calls and live broadcasts in the browser. Join a room with a code or start your own.",
+    action: "Simulate a call",
+    headline: "From a room link to a live call",
+    problem: "During my internship at Unicon Soft, I worked on Astro Meet. A room link has to work for the first person through the door, even when there’s nobody to call yet.",
+    decision: "NestJS checks access to the room. Once a second person arrives, the browsers exchange connection details through Socket.IO. WebRTC then carries audio and video between them.",
     stack: ["Angular", "NestJS", "Socket.IO", "WebRTC"],
-    url: "https://astro-meet.vercel.app/app",
+    url: "https://astro-meet.vercel.app/",
     visit: "Open Astro Meet",
     preview: "Astro Meet · Room simulation",
     flow: "Joining a call",
@@ -123,28 +122,27 @@ export const studies: CaseStudy[] = [
     ],
     toggle: ["Remove peer", "Connect peer"],
     accent: "#c3f955",
-    cover: "/previews/astro-meet.webp",
+    cover: "/previews/orbit-sky.webp",
   },
   {
     id: "lab",
-    result: "At normal speed, a particle makes the same tight turn whether the screen draws 30 frames a second or 60.",
-    proof: "Two steps per frame at 60 fps",
-    cost: "At 60 frames per second, each frame spans two physics steps. At 30, it spans four. That costs more computation on a slow frame, but keeps the orbit from changing with the display refresh rate.",
+    result: "At normal speed the simulation takes 120 steps per second, even when a phone draws only 30 frames. The path through the bend stays consistent.",
+    proof: "What does a slower frame cost?",
+    cost: "At 60 frames per second there are two physics updates per frame. At 30 there are four. The extra work preserves the curve, but leaves less of each frame for drawing.",
     repo: "https://github.com/astrospectrum/portfolio/tree/main/src/lab",
     name: ["The", " Lab"],
     category: "Interactive simulations",
     role: "Design · Creative development",
     summary: "Eight browser experiments in gravity, light, motion and sound.",
-    headline: "What happens between frames?",
-    problem:
-      "In Gravity Well, a particle can swing past the center in a fraction of a second. If the physics takes one large step whenever the screen slows down, the particle can miss most of that turn.",
-    decision:
-      "I keep a running balance of elapsed time and advance the simulation in steps of 1/120 second. Each step updates velocity before position. The renderer draws the result once per frame, even when the simulation needs several steps to catch up.",
+    action: "Preview the simulation",
+    headline: "Keeping 15,500 particles in orbit",
+    problem: "In Gravity Well the sharpest turns happen close to the center. If I move a particle just once per frame, a slow frame can send it straight past that bend.",
+    decision: "I split elapsed time into steps of 1/120 second. Each step updates velocity before position. I carry any leftover time into the next frame and draw the particles only once.",
     stack: ["TypeScript", "WebGL 2", "Web Audio"],
     url: "/lab#gravity-well",
     visit: "Try Gravity Well",
-    preview: "The Lab · Event Horizon",
-    demo: "/lab#event-horizon",
+    preview: "The Lab · Gravity Well",
+    demo: "/lab#gravity-well",
     flow: "Gravity Well · Fixed time steps",
     steps: [
       [
@@ -180,20 +178,19 @@ export const studies: CaseStudy[] = [
   },
   {
     id: "shelf",
-    result: "Opening a title still works when the details service fails. After four seconds without a response, the viewer switches to a local copy.",
-    proof: "What if I change a synopsis?",
-    cost: "A title page and the fallback both use the catalog at build time. I can update the live service right away, but a correction only reaches those copies on the next build.",
+    result: "A visitor can still read the synopsis and see my score during a service outage. Playing the trailer still needs a connection.",
+    proof: "How fresh is the snapshot?",
+    cost: "A correction can go live in the API straight away. The snapshot and the static title pages catch up the next time I build the site.",
     repo: "https://github.com/astrospectrum/portfolio/blob/main/src/posters.ts",
     name: ["The", " Shelf"],
     category: "Personal media library",
     role: "Design · Full-stack development",
     summary:
       "My films, series and games, with personal ratings and a picker for indecisive evenings.",
-    headline: "What if the details service fails?",
-    problem:
-      "My rating for a film is personal. Its synopsis, release year and trailer come from a separate set of records. I wanted a visitor to be able to explore both even if the details request failed.",
-    decision:
-      "I keep the collection and my scores in one editable file. The browser requests the extra details through the API and can load a bundled copy if that request fails. Visitors’ reviews and lists stay in their own browser.",
+    action: "Preview the watchlist",
+    headline: "Keeping a film’s details within reach",
+    problem: "I revisit my ratings after a film has had time to settle. I wanted to edit a score in one place and still show the synopsis and release year if the details service went down.",
+    decision: "I keep my titles and ratings in a single file. The browser requests the rest from the API. If the request fails or takes longer than four seconds, it loads a snapshot shipped with the site.",
     stack: ["TypeScript", "Vite", "Node.js", "Local storage"],
     url: "/shelf",
     visit: "Browse The Shelf",

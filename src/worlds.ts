@@ -1,3 +1,4 @@
+import { changeFrame } from "./frame-motion";
 import {profile} from "./profile";
 
 export function worlds(reduced: boolean, chime: (index: number) => void) {
@@ -20,7 +21,7 @@ export function worlds(reduced: boolean, chime: (index: number) => void) {
       );
     }).observe(screen);
   let active = 0;
-  function show(index: number) {
+  function show(index: number, swipe = false) {
     const next = (index + frames.length) % frames.length;
     if (active === next) return;
     const previous = frames[active];
@@ -36,30 +37,7 @@ export function worlds(reduced: boolean, chime: (index: number) => void) {
     }
     count.textContent = "0" + (next + 1) + " / 0" + frames.length;
     if (!reduced) {
-      const forward = next > active;
-      const timing = { duration: 710, easing: "cubic-bezier(.19,.86,.23,1)" };
-      previous.animate(
-        [
-          { opacity: 1, transform: "scale(1)" },
-          { opacity: 0.3, transform: "scale(1.09)" },
-        ],
-        timing,
-      );
-      incoming.animate(
-        [
-          {
-            clipPath: forward ? "inset(100% 0 0)" : "inset(0 0 100%)",
-            filter: "brightness(1.35) blur(5px)",
-            transform: "scale(1.15)",
-          },
-          {
-            clipPath: "inset(0 0 0)",
-            filter: "brightness(1) blur(0px)",
-            transform: "scale(1)",
-          },
-        ],
-        timing,
-      );
+      changeFrame(previous, incoming, index - active, swipe);
       chime(next % 3);
     }
     active = next;
@@ -95,7 +73,7 @@ export function worlds(reduced: boolean, chime: (index: number) => void) {
     const dx = e.clientX - start.clientX;
     dragged =
       Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(e.clientY - start.clientY);
-    if (dragged) show(active - Math.sign(dx));
+    if (dragged) show(active - Math.sign(dx), true);
     start = undefined;
   };
   screen.onclick = (e) => {

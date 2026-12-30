@@ -56,15 +56,13 @@ header,
 .controls,
 .kicker,
 .label,
-.row,
 .wave {
   display: flex;
   align-items: center;
 }
 header,
 .rail,
-.label,
-.row {
+.label {
   justify-content: space-between;
 }
 header,
@@ -334,14 +332,6 @@ footer svg {
 #about {
   background: var(--paper);
   color: var(--ink);
-}
-.row {
-  border-top: 1px solid #8887;
-  font-size: clamp(18px, 1.5vw, 32px);
-  line-height: 1.55;
-  padding: 1em 0;
-  color: inherit;
-  cursor: auto;
 }
 small {
   font-size: 0.76em;
@@ -628,11 +618,8 @@ html.cursor-motion #navigation nav a { transition: color .22s; }
   visibility: hidden;
   animation: none;
 }
-.cinematic #about,
 .cinematic footer {
   padding-block: max(9svh, 8vw);
-}
-.cinematic footer {
   min-height: 68svh;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -673,8 +660,6 @@ html.cursor-motion #navigation nav a { transition: color .22s; }
     min-height: 55svh;
   }
 }
-.row.project-link { cursor: pointer; }
-.project-link:hover { color: #bd3800; }
 .contact-links {
   display: flex;
   flex-wrap: wrap;
@@ -695,42 +680,6 @@ html.cursor-motion #navigation nav a { transition: color .22s; }
   .contact-links { flex-direction: column; }
 }
 
-/* About — portrait sequence */
-.bio {
-  display:grid;
-  grid-template-columns:42% minmax(0,1fr);
-  column-gap:6vw;
-  grid-template-rows:auto 1fr;
-}
-.bio h2 {grid-column:2;font-size:min(5.6vw, 108px);margin:0 0 .45em -.05em}
-.bio .split{display:block;grid-column:2;margin:0}
-.bio .split p{font-size:clamp(18px,1.52vw,30px);line-height:1.38;letter-spacing:-.045em;margin:0 0 1.4em}
-.portraits{margin:0;grid-column:1;grid-row:1/3;align-self:start}
-.portrait-frame{position:relative;aspect-ratio:3/4;touch-action:pan-y pinch-zoom;background:#191816;overflow:hidden}
-.portrait-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;touch-action:inherit;user-select:none;-webkit-user-drag:none}
-.portrait-frame [hidden]{display:none}
-.portraits figcaption{display:flex;align-items:center;gap:9px;padding-top:16px}
-.portraits figcaption span{margin-right:auto;display:flex;align-items:center;gap:10px}
-.portraits figcaption {justify-content:flex-end}
-.portraits figcaption span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.portraits .circle {border:none;border-radius:0}
-.portraits button:first-of-type svg{rotate:180deg}
-.portraits button:hover{border-color:var(--orange)}
-@media(max-width:850px){
- .bio{display:flex;flex-direction:column}
- .bio h2{font-size:12vw;margin-bottom:.56em}
- .portraits{width:100%}
- .portrait-frame{aspect-ratio:4/5}
- .portraits figcaption{padding-top:12px}
- .bio .split{margin-top:6vw}
- .bio .split p{margin:0 0 1.3em;font-size:clamp(18px,4.6vw,24px)}
-}
-
-@media(max-width:370px){
-  .portraits figcaption{gap:5px}
-  .portraits figcaption span{gap:5px;font-size:10px}
-}
-
 /* The hero masthead contracts into a persistent chapter navigator. */
 header {
   position: fixed;
@@ -747,10 +696,10 @@ header {
     transform .5s cubic-bezier(.22,1,.36,1);
 }
 header .brand {position:relative;min-height:44px}
-.progress-ring, .shortcuts, .current-section {display:none}
+.progress-ring, .shortcuts {display:none}
 header.compact {
   top: max(16px, env(safe-area-inset-top));
-  width:min(528px,94vw);
+  width:min(612px,94vw);
   padding:7px 22px 7px 10px;
   font-size:14px;
   color:var(--paper);
@@ -777,6 +726,8 @@ header.compact {
 }
 .compact .shortcuts {display:flex;gap:24px;position:relative}
 .shortcuts a {min-height:44px;color:#c7c4bf;position:relative;transition:color .25s}
+.shortcuts .work-shortcut {gap:4px;color:var(--paper)}
+.work-shortcut svg {width:15px;height:15px;rotate:-45deg}
 .shortcuts a[aria-current], .shortcuts a:hover {color:white}
 .shortcuts::after {
   content:"";
@@ -812,8 +763,8 @@ header.compact {
     top:max(10px,env(safe-area-inset-top));
     padding:4px 17px 4px 6px;
   }
-  .compact .shortcuts {display:none}
-  .compact .current-section {display:block;margin-right:auto;margin-left:8px}
+  .compact .shortcuts {margin:0 auto 0 8px}
+  .compact .shortcuts a:not(.work-shortcut), .shortcuts::after {display:none}
   .compact .actions {gap:6px}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -821,16 +772,15 @@ header.compact {
     transition:opacity .25s .32s;
     @starting-style {opacity:0}
   }
-  .bio a small, footer h2 svg { transition: translate .35s ease-out; }
-  .bio a:is(:hover, :focus-visible) small { translate: -8px 0; }
+  footer h2 svg { transition: translate .35s ease-out; }
   footer a:is(:hover, :focus-visible) h2 svg { translate: .06em -.06em; }
   html:not(.lite) header.compact.returning {transform:translateY(7px)}
-  html:not(.lite) .compact .shortcuts a,
-  html:not(.lite) .compact .current-section {
+  html:not(.lite) .compact .shortcuts a {
     animation:chapter-in .42s .08s cubic-bezier(.22,1,.36,1) backwards;
   }
   html:not(.lite) .compact .shortcuts a:nth-child(2) {animation-delay:.13s}
-  html:not(.lite) .compact .shortcuts a:nth-child(3) {animation-delay:.18s}
+  html:not(.lite) .compact .shortcuts a:nth-child(3) {animation-delay:.16s}
+  html:not(.lite) .compact .shortcuts a:nth-child(4) {animation-delay:.19s}
   @keyframes chapter-in {
     from {opacity:0;transform:translateY(9px)}
   }
@@ -898,14 +848,6 @@ body:has(#cinema, .lens-track) :is(main, footer) :is(a, button, [tabindex]):focu
   .menu-tools, .menu-tools .lite-toggle { font-size: 13px; }
 }
 
-#about .split > .bio-note {
-  font-size: clamp(16px, 1.3vw, 23px);
-  line-height: 1.45;
-  font-weight: 430;
-  letter-spacing: -0.025em;
-  color: #50463f;
-  margin: 1.1em 0;
-}
 @media (prefers-reduced-motion: no-preference) {
   html:not(.lite) header .brand:is(:hover, :focus-visible) > svg:first-child {
     animation: mark-exposure 0.95s ease both;
@@ -924,20 +866,6 @@ body:has(#cinema, .lens-track) :is(main, footer) :is(a, button, [tabindex]):focu
     display: none;
   }
 }
-#about .bio-note + .bio-note {
-  margin-top: -0.4em;
-}
-#about .selected {
-  margin-top: 2em;
-}
-.bio h3.micro {
-  font:
-    550 16px Inter,
-    sans-serif;
-  letter-spacing: -0.025em;
-  text-transform: none;
-}
-
 .menu-head .replay {
   font-size: 14px;
   min-height: 44px;

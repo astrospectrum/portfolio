@@ -41,17 +41,17 @@ function select(index: number) {
     exhibit.append(old);
     old.animate(
       [
-        {},
+        { clipPath: "inset(-30%)" },
         {
           opacity: 0,
-          scale: 0.85,
-          translate: -dir * 20 + "% -6%",
-          rotate: -dir * 8 + "deg",
+          scale: 1.045,
+          translate: -dir * 6 + "% 0",
+          clipPath: dir > 0 ? "inset(-30% 130% -30% -30%)" : "inset(-30% -30% -30% 130%)",
         },
       ],
       {
-        duration: 360,
-        easing: "cubic-bezier(.4,0,.25,1)",
+        duration: 520,
+        easing: "cubic-bezier(.19,1,.22,1)",
         fill: "forwards",
       },
     ).onfinish = () => old.remove();
@@ -69,6 +69,11 @@ function select(index: number) {
   });
 
   get(".eyebrow span").textContent = data.category;
+  const live = get<HTMLAnchorElement>(".live-project");
+  live.hidden = !data.url.startsWith("https://");
+  live.href = data.url;
+  live.textContent = "Live site ↗";
+  live.ariaLabel = "Live site for " + data.name.join("") + " (opens in a new tab)";
   const heading = get(".pitch h2");
   if (heading.textContent?.trim() !== data.name.join(""))
     title(heading, data.name);
@@ -77,21 +82,21 @@ function select(index: number) {
     "aria-label",
     "Preview " + data.name.join(""),
   );
-  get(".byline span").textContent = data.name.join("") + " / 0" + (index + 1);
+  get(".byline span").textContent = "0" + (index + 1) + " / " + data.name.join("");
   get(".byline span:last-child").textContent = data.role;
   get(".story h2").textContent = data.headline;
-  get(".story p").textContent = data.problem;
-  get(".story p+p").textContent = data.decision;
+  get(".challenge").textContent = data.problem;
+  get(".approach").textContent = data.decision;
   const link = get<HTMLAnchorElement>(".visit");
   link.href = data.url;
   link.target = data.url.startsWith("/") ? "_self" : "_blank";
   link.rel = "noopener";
   link.textContent = data.visit + " ↗";
-  get(".review-demo").hidden = data.id !== "astrospectrum";
+  get(".review-demo").textContent = data.action;
   get<HTMLAnchorElement>(".code").href = data.repo;
   const engineering = get<HTMLDetailsElement>(".engineering");
   engineering.open = false;
-  get(".outcome span").textContent = data.result;
+  get(".outcome").textContent = data.result;
   get(".engineering summary").textContent = data.proof;
   get(".engineering p").textContent = data.cost;
   get(".stack div").replaceChildren(
@@ -106,19 +111,19 @@ function select(index: number) {
   title(get(".next-name"), following.name);
   next.style.setProperty("--next", 'url("' + following.cover + '")');
   if (reduced) return;
-  const easing = "cubic-bezier(.16,1,.3,1)";
-  const reveal = (el: Element, from: Keyframe, delay = 0, duration = 740) => {
+  const easing = "cubic-bezier(.19,1,.22,1)";
+  const reveal = (el: Element, from: Keyframe, delay = 0, duration = 620) => {
     el.getAnimations().forEach((a) => a.cancel());
     el.animate([from, {}], { duration, delay, easing, fill: "backwards" });
   };
-  reveal(get(".backdrop"), { opacity: 0, scale: 1.18 }, 0, 1050);
+  reveal(get(".backdrop"), { opacity: 0, scale: 1.09 }, 0, 840);
   Array.from(pitch.children).forEach((el, i) => {
     // The initial heading already animates from first paint in CSS.
     if (initial && el === heading) return;
     reveal(
       el,
       { opacity: 0, translate: "0 20px", clipPath: "inset(0 0 100% 0)" },
-      i * 48,
+      i * 40,
     );
   });
   Array.from(covers[index].children).forEach((el, i) =>
@@ -126,12 +131,11 @@ function select(index: number) {
       el,
       {
         opacity: 0,
-        translate: dir * 18 + "% 14%",
-        rotate: dir * 8 + "deg",
-        scale: 0.88,
+        translate: dir * 8 + "% 2%",
+        scale: 1.045,
       },
-      i * 65,
-      900,
+      i * 48,
+      720,
     ),
   );
   if (!initial)

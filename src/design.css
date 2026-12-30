@@ -1,5 +1,19 @@
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 @font-face {
+  font-family: "Instrument Serif";
+  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2")
+    format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+/* Keep the condensed headlines within their columns during font loading. */
+@font-face {
+  font-family: "Print fallback";
+  src: local("Georgia"), local("Times New Roman"), local("Noto Serif");
+  size-adjust: 73%;
+}
+@font-face {
   font-family: Inter;
   src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
     format("woff2");
@@ -10,11 +24,16 @@
   box-sizing: border-box;
 }
 :root {
+  --display: "Instrument Serif", "Print fallback", serif;
   --paper: #f3ebe2;
   --ink: #11110f;
   --orange: #ff4d0a;
   --fire: #ff6028;
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
   --corner: 4px;
+  --masthead-inset: clamp(14px, 2.6svh, 32px);
+  --brand-size: clamp(26px, 2.55vw, 38px);
+  --page-title: clamp(38px, 8vw, 130px);
+  --reading-size: clamp(16px, 1.27vw, 22px);
   --gutter: clamp(18px, 6vw, 124px);
 }

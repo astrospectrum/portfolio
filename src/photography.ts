@@ -109,7 +109,7 @@ async function gallery() {
       series === "All" || photo.series === series ? [i] : [],
     );
     tiles.forEach((tile, i) => (tile.hidden = !sequence.includes(i)));
-    count.textContent = sequence.length + " photographs";
+    count.textContent = sequence.length + (sequence.length === 1 ? " photograph" : " photographs");
     nav
       .querySelectorAll("button")
       .forEach((b) =>
@@ -233,16 +233,6 @@ async function gallery() {
   }
   addSeries("All");
   for (const p of collection) addSeries(p.series);
-  const sheet = document.createElement("button");
-  sheet.textContent = "Contact sheet";
-  sheet.setAttribute("aria-pressed", "false");
-  sheet.className = "sheet-switch";
-  nav.after(sheet);
-  sheet.onclick = () =>
-    sheet.setAttribute(
-      "aria-pressed",
-      String(grid.classList.toggle("film-sheet")),
-    );
   filter("All");
   prev.onclick = () => moveByPhoto(-1);
   next.onclick = () => moveByPhoto(1);
@@ -269,19 +259,23 @@ async function gallery() {
     e.preventDefault();
     close.click();
   };
-  const modes = document.createElement("div");
-  modes.className = "photo-modes";
-  modes.innerHTML =
-    '<button>Enter exhibition ↗</button><button aria-pressed="false">Film roll</button><button aria-pressed="false">Darkroom</button>';
-  nav.before(modes);
-  const [enter, roll, negative] = modes.querySelectorAll("button");
-  const rooms = document.createElement("a");
-  rooms.href = "/photography/rooms";
-  rooms.textContent = "Five rooms ↗";
-  modes.append(rooms);
-  const table = document.createElement("button");
-  table.textContent = "Light table";
-  modes.append(table);
+  const toggle = document.querySelector<HTMLButtonElement>(".modes-toggle")!;
+  const options = document.querySelector<HTMLElement>("#gallery-options")!;
+  function setOptions(open: boolean) {
+    options.hidden = !open;
+    toggle.ariaExpanded = String(open);
+  }
+  toggle.onclick = () => setOptions(!!options.hidden);
+  options.onkeydown = (event) => {
+    if (event.key !== "Escape") return;
+    setOptions(false);
+    toggle.focus();
+  };
+  const enter = document.querySelector<HTMLButtonElement>(".enter-exhibition")!;
+  const roll = options.querySelector<HTMLButtonElement>(".roll-switch")!;
+  const sheet = options.querySelector<HTMLButtonElement>(".sheet-switch")!;
+  const negative = options.querySelector<HTMLButtonElement>(".negative-switch")!;
+  const table = options.querySelector<HTMLButtonElement>(".open-table")!;
   const showTable = () => void import("./lighttable").then((m) => m.table());
   table.onclick = showTable;
   if (location.hash.startsWith("#table=")) showTable();
@@ -302,11 +296,15 @@ async function gallery() {
   save.onclick = () => wallpaper(image);
   print.querySelector(".print-caption")!.append(save);
   const strip = grid as HTMLElement;
-  roll.onclick = () => {
-    if (grid.classList.contains("film-sheet")) sheet.click();
-    roll.ariaPressed = String(grid.classList.toggle("roll"));
-    sheet.hidden = grid.classList.contains("roll");
-  };
+  function layout(mode: "roll" | "film-sheet") {
+    const enable = !grid.classList.contains(mode);
+    grid.classList.toggle("roll", enable && mode === "roll");
+    grid.classList.toggle("film-sheet", enable && mode === "film-sheet");
+    roll.ariaPressed = String(grid.classList.contains("roll"));
+    sheet.ariaPressed = String(grid.classList.contains("film-sheet"));
+  }
+  sheet.onclick = () => layout("film-sheet");
+  roll.onclick = () => layout("roll");
   const resume = visit("photography", () => ({
     series: nav.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
       ?.value,

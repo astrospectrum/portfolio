@@ -1,11 +1,11 @@
 import { browserCache } from "./scripts/browser-cache.ts";
-import { withReadingView } from "./scripts/readable-pages.ts";
+import { escapeHTML, withReadingView } from "./scripts/readable-pages.ts";
 import vercel from "./vercel.json" with {type:"json"};
 import contentApi from "./api/content.js";
 import analyzeShot from "./api/analyze-shot.js";
 import sharp from "sharp";
 import { wallPreviews } from "./scripts/wall-previews.ts";
-import { photos } from "./src/photos.ts";
+import { featured, photos } from "./src/photos.ts";
 import { length as trackLength } from "./src/camera/layout.ts";
 import admin from "./api/admin.js";
 import guestbook from "./api/guestbook.js";
@@ -203,11 +203,15 @@ export default defineConfig({
             this.emitFile({ type: "asset", fileName: `preview/${width}/${file}.webp`, source });
           }
         }
-        for(const name of ["astrospectrum","astro-meet"]){
-          const file="previews/"+name+".webp";
-          const source=await sharp("public/"+file).resize({width:760}).webp({quality:87}).toBuffer();
-          this.emitFile({type:"asset",fileName:"preview/760/"+file,source});
-        }
+        const preview = "previews/astrospectrum.webp";
+        this.emitFile({
+          type: "asset",
+          fileName: "preview/760/" + preview,
+          source: await sharp("public/" + preview)
+            .resize({width: 760})
+            .webp({quality: 87})
+            .toBuffer(),
+        });
         for (const photo of photos) {
           for (const width of [540, 960]) {
             const source = await sharp("public" + photo.src)
@@ -235,7 +239,7 @@ export default defineConfig({
               return `${attribute} data-srcset="/preview/640${path} 640w, /preview/960${path} 960w, ${path} ${widths[path]}w" sizes="(max-width:850px) 90vw, 44vw"`;
             });
         }
-        if (context.path==="/index.html") html=html.replace(/<img src="(\/previews\/(?:astrospectrum|astro-meet)\.webp)"/g,'<img srcset="/preview/760$1 760w, $1 1440w" sizes="(max-width:740px) 80vw, 45vw" src="$1"');
+        if (context.path==="/index.html") html=html.replace(/data-src="(\/previews\/astrospectrum\.webp)"/g,'data-srcset="/preview/760$1 760w, $1 1440w" sizes="(max-width:760px) 72vw, 34vw" data-src="$1"');
         if (context.path === "/photography/index.html") {
           return html.replace('<p id="photo-count" role="status"></p>',
             `<p id="photo-count" role="status">${photos.length} photographs</p>`,
@@ -282,8 +286,16 @@ export default defineConfig({
             .filter(Boolean)
             .filter((part) => part !== "index.html")
             .join("/");
-          if (context.path === "/index.html")
-            html = html.replace("<!-- lens-distance -->", `<style>.pinned-lens .lens-track{height:calc(100dvh + ${trackLength}svh)}</style>`);
+          if (context.path === "/index.html") {
+            const first = featured[0];
+            html = html
+              .replace("<!-- lens-distance -->", `<style>.pinned-lens .lens-track{height:calc(100dvh + ${trackLength}svh)}</style>`)
+              .replace("<!-- first-exposure -->", () =>
+                `<span class="micro">${escapeHTML(first.location)}</span>
+                <h3>${escapeHTML(first.title)}</h3>
+                <p>${escapeHTML(first.note)}</p>`,
+              );
+          }
           html = withReadingView(html, slug);
           const share =
             (
@@ -329,10 +341,14 @@ export default defineConfig({
               transition.ready.catch(() => {});
               transition.skipTransition();
             }
-            let entryPoint=[.5,.5];
+            let entryPoint=[.5,.5], preview;
             addEventListener("click",e=>{
               const a=e.target.closest?.("a[href]");
-              if(a && e.detail && !e.metaKey && !e.ctrlKey) entryPoint=[e.clientX/innerWidth,e.clientY/innerHeight];
+              if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              entryPoint=e.detail?[e.clientX/innerWidth,e.clientY/innerHeight]:[.5,.5];
+              preview=a.querySelector(".print-cover") || a.closest(".world-screen");
+              if(a.closest(".world-item.current"))preview=a.closest(".world-index")?.querySelector(".world-screen");
+              if(preview) preview.dataset.expand=a.href;
             },true);
             addEventListener("pageswap", ({viewTransition,activation}) => {
               if (!viewTransition) return;
@@ -343,7 +359,7 @@ export default defineConfig({
                 if(!back)sessionStorage.setItem(id,JSON.stringify(entryPoint));
                 sessionStorage.setItem("passage-point",JSON.stringify({point:JSON.parse(sessionStorage.getItem(id)||"[0.5,0.5]"),back,url:activation.entry.url}));
               }catch{}
-              const screen=document.querySelector(".portal-preview[data-expand],.product[data-expand],.window[data-expand]");
+              const screen=preview || document.querySelector(".portal-preview[data-expand],.product[data-expand],.window[data-expand]");
               if(screen?.dataset.expand && activation?.entry.url===screen.dataset.expand){
                 try{
                   sessionStorage.setItem("world-arrival",JSON.stringify({url:activation.entry.url,time:Date.now()}));

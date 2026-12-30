@@ -72,9 +72,65 @@ html.lite *::after {
 header [data-search] {
   margin-left: 12px;
 }
-.work header .brand,
-#shelf header .brand {
+/* Keep the portfolio signature and return target consistent across sections. */
+:is(.work, .place, .projects, [id="shelf"]) > header .brand {
+  font-size: clamp(15px, 1.18vw, 20px);
+  font-weight: 560;
+  letter-spacing: -.05em;
+  gap: 10px;
   margin-right: auto;
+}
+:is(.work, .place, .projects, [id="shelf"]) > header .brand :is(img,svg),
+main > header .folio-mark svg {
+  width: var(--brand-size);
+  height: auto;
+  flex: none;
+  color: var(--orange);
+}
+:is(.work, .place, .projects, [id="shelf"]) > header > a:not(.brand) {
+  min-height: 44px;
+  font-size: clamp(14px, 1.08vw, 18px);
+  position: relative;
+  white-space: nowrap;
+  letter-spacing: -.035em;
+}
+:is(.work, .place, .projects, [id="shelf"]) > header > a:not(.brand)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 1px;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+:is(.work, .place, .projects, [id="shelf"]) > header > a:not(.brand):is(:hover,:focus-visible)::after {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) :is(.work, .place, .projects, [id="shelf"]) > header > a::after {
+    transition: transform .32s var(--ease);
+  }
+  html:not(.lite) :is(main > header .folio-mark, :is(.work,.place,.projects,#shelf) > header .brand, #bar .brand) :is(img,svg) {
+    transition: transform .4s var(--ease);
+    animation: mark-exposure .74s cubic-bezier(.19,1,.22,1) backwards;
+  }
+  @keyframes mark-exposure {
+    from { clip-path: inset(48% 0); translate: 0 12%; }
+    to { clip-path: inset(0); translate: 0; }
+  }
+  :is(main > header .folio-mark, :is(.work,.place,.projects,#shelf) > header .brand, #bar .brand):is(:hover,:focus-visible) :is(img,svg) {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .projects > header a.brand {margin-right: 10px}
+}
+@media (max-width: 560px) {
+  :is(.work, .place, [id="shelf"]) > header .brand {font-size: 14px; gap: 6px}
+}
+@media (max-width: 360px) {
+  :is(.work, .place, [id="shelf"]) > header .brand {font-size: 13px; gap: 4px}
+  :is(.work, .place, [id="shelf"]) > header [data-search] {margin-right: -8px}
 }
 #site-search {
   inset: 0;
@@ -164,12 +220,6 @@ header [data-search] {
   color: #9b370c;
 }
 @media (max-width: 560px) {
-  .work header .brand,
-  #shelf header .brand {
-    font-size: 14px;
-    gap: 4px;
-    max-width: 48%;
-  }
   header [data-search] {
     margin-left: 2px;
   }
@@ -217,9 +267,11 @@ header [data-search] {
   pointer-events: none;
   view-transition-name: passage;
 }
-html.arriving {
-  --passage-time: 840;
+:root {--passage-time: 760}
+@media (max-width: 760px) {
+  :root {--passage-time: 680}
 }
+html.world-arrival {--unfold-time: calc(var(--passage-time) * 1ms)}
 html.arriving::view-transition {
   pointer-events: none;
   background: #0c0b0a;
@@ -245,10 +297,10 @@ html.arriving::view-transition-new(root) {
 }
 @keyframes passage-depart {
   0% { opacity: 1; transform: scale(1) }
-  48%, 100% { opacity: 0; transform: translate(var(--shift-x,0px),var(--shift-y,0px)) scale(.92) }
+  48%, 100% { opacity: 0; transform: translate(var(--shift-x,0px),var(--shift-y,0px)) scale(.95) }
 }
 @keyframes passage-arrive {
-  0%, 32% { opacity: 0; transform: scale(1.095) }
+  0%, 32% { opacity: 0; transform: scale(1.055) }
   100% { opacity: 1; transform: scale(1) }
 }
 
@@ -305,17 +357,17 @@ main[aria-busy=true]::before{content:"";position:fixed;left:0;top:0;width:100%;h
 @keyframes studio-load{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 html.world-arrival::view-transition-group(world){
   z-index:4;
-  animation-duration:.78s;
+  animation-duration:var(--unfold-time);
   animation-timing-function:cubic-bezier(.22,.74,.18,1);
 }
 html.world-arrival::view-transition-old(world){
-  animation:world-unfold .78s ease both;
+  animation:world-unfold var(--unfold-time) ease both;
   object-fit:cover;
   height:100%;
   mix-blend-mode:normal;
 }
 html.world-arrival::view-transition-new(world){opacity:0}
-html.world-arrival::view-transition-new(root){animation:world-entry .78s ease both}
+html.world-arrival::view-transition-new(root){animation:world-entry var(--unfold-time) ease both}
 html.world-arrival::view-transition-old(root){animation:outgoing .4s both}
 @keyframes world-unfold{0%,42%{opacity:1}100%{opacity:0}}
 @keyframes world-entry{from{opacity:0;transform:scale(1.045)}to{opacity:1;transform:none}}
@@ -335,7 +387,7 @@ html.world-arrival::view-transition-old(root){animation:outgoing .4s both}
 html.arriving::view-transition-old(root),html.arriving::view-transition-new(root){transform-origin:var(--portal,50% 50%)}
 html.arriving.retracing::view-transition-old(root){animation-name:passage-arrive;animation-direction:reverse}
 html.arriving.retracing::view-transition-new(root){animation-name:passage-depart;animation-direction:reverse}
-html.eco.arriving{--passage-time:410}
+html.eco{--passage-time:410}
 html.eco .airborne{display:none}
 @media(max-width:600px){#home .frames{position:static;transform:none;translate:none}}
 
@@ -363,3 +415,37 @@ html.copper .booklet{background:#edc297}
  html:not(.lite) :is(.photo-modes,.strip-tools,.menu-tools,.controls) button:active{scale:.94}
 }
 
+
+/* The paper and darkroom editions share a small sunset at the right
+   of their mastheads. Leave the photographic cover full bleed. */
+:is(.work, .place) main > h1 {
+  position: relative;
+  isolation: isolate;
+  padding-block: .16em .28em;
+  padding-right: 19%;
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -.04em;
+  line-height: .96;
+}
+:is(.work, .place) main > h1::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  width: min(15%, 1.22em);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #df5019 url("/previews/alpenglow-1086.webp") 83% 50% / auto 110% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) :is(.work, .place) main > h1::before {
+    animation: horizon-rise 1.2s cubic-bezier(.2,.85,.23,1) backwards;
+  }
+  @keyframes horizon-rise {
+    from { translate: 0 24%; opacity: 0; }
+  }
+}

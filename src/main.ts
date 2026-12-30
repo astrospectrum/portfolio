@@ -52,12 +52,11 @@ const menu = $<HTMLDialogElement>("#navigation");
 const menuButton = $("#menu");
 const header = $("header");
 const chapters = Array.from(
-  document.querySelectorAll<HTMLElement>(".chapter"),
+  document.querySelectorAll<HTMLElement>(".chapter, #selected-work"),
 );
 const shortcuts = Array.from(
   header.querySelectorAll<HTMLAnchorElement>(".shortcuts a"),
 );
-const sectionName = $(".current-section");
 const links = document.querySelectorAll<HTMLAnchorElement>(
   'header a, #navigation a[href^="#"]',
 );
@@ -93,27 +92,14 @@ function updateNavigation() {
   }
   header.style.setProperty("--remaining", String(1 - progress));
   if (current === id) return;
-  const previous = current;
   current = id;
   const hash = "#" + id;
-  sectionName.textContent =
-    shortcuts.find((a) => a.hash === hash)?.textContent ??
-    (id === "explore" ? "Explore" : "Home");
   for (const a of links) {
-    if (a.hash === hash) a.setAttribute("aria-current", "location");
+    if (a.hash === hash || a.dataset.section === id)
+      a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
   }
   requestAnimationFrame(positionMarker);
-  if (!reduced && previous) {
-    const from = chapters.findIndex((chapter) => chapter.id === previous);
-    const to = chapters.findIndex((chapter) => chapter.id === id);
-    sectionName.getAnimations().forEach((animation) => animation.cancel());
-    sectionName.animate(
-      [{ opacity: 0, transform: `translateY(${to > from ? 9 : -9}px)` },
-       { opacity: 1, transform: "translateY(0)" }],
-      { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" },
-    );
-  }
 }
 // ResizeObserver supplies the initial measurement after the browser lays out the page.
 let scrollFrame = 0;
@@ -306,7 +292,7 @@ if (!reduced) {
         (h - top) /
           Math.min(h * 0.62, Math.max(220, aboutBox.height * 0.72)),
       );
-      title.style.translate = (p - 1) * 9 + "vw 0";
+      title.style.translate = "0 " + (1 - p) * 36 + "px";
       title.style.opacity = String(p);
     }
   }
@@ -316,12 +302,14 @@ if (!reduced) {
   const reveal = new IntersectionObserver((entries) => {
     for (const entry of entries)
       if (entry.isIntersecting) {
-        rise(entry.target, 28, 850);
+        const delay = entry.target.matches(".selected-work > div + div, .world-list") &&
+          matchMedia("(min-width: 851px)").matches ? 85 : 0;
+        rise(entry.target, 18, 620, delay);
         reveal.unobserve(entry.target);
       }
   });
   document
-    .querySelectorAll(".split p,.row")
+    .querySelectorAll("[data-reveal]")
     .forEach((el) => reveal.observe(el));
 }
 
@@ -535,7 +523,7 @@ const previews = new IntersectionObserver(
   { rootMargin: "800px 0px" },
 );
 document
-  .querySelectorAll(".portraits, .world-screen")
+  .querySelectorAll(".portraits, .selected-work, .world-screen")
   .forEach((section) => previews.observe(section));
 
 // Start on scroll intent, including keyboard and touch. Direct section

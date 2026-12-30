@@ -101,6 +101,7 @@ export const collection: Record<string, Entry[]> = {
     ["Re:Zero"],
     ["Code Geass"],
     ["Attack on Titan"],
+    ["Devil May Cry"],
     ["Paprika"],
     ["Ghost in the Shell"],
     ["Perfect Blue"],
@@ -164,6 +165,7 @@ export const watching: string[] = [
   "Re:Zero",
 ];
 export const watchlist: string[] = [
+  "Devil May Cry",
   "Paprika",
   "Flow",
   "The Iron Giant",

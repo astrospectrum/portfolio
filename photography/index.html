@@ -36,6 +36,17 @@
         <p id="photo-count" role="status"></p>
         <a href="#stories">Photo stories</a>
         <a id="gallery-map" href="/map">Photo map</a>
+        <div class="photo-modes">
+          <button class="enter-exhibition" aria-haspopup="dialog">Enter exhibition ↗</button>
+          <button class="modes-toggle" aria-expanded="false" aria-controls="gallery-options">View options</button>
+        </div>
+      </div>
+      <div id="gallery-options" hidden role="group" aria-label="View options">
+        <button class="roll-switch" aria-pressed="false">Film roll</button>
+        <button class="sheet-switch" aria-pressed="false">Contact sheet</button>
+        <button class="negative-switch" aria-pressed="false">Darkroom</button>
+        <button class="open-table" aria-haspopup="dialog">Light table ↗</button>
+        <a href="/photography/rooms">Five rooms ↗</a>
       </div>
       <div
         class="series-nav"

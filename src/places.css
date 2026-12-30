@@ -9,31 +9,28 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 0;
   inset: auto;
   width: auto;
-  padding: 18px 5vw;
+  padding: max(var(--masthead-inset), env(safe-area-inset-top)) var(--gutter);
+  border-radius: 0;
+  border-bottom: 1px solid #fff3;
   font-size: 15px;
   mix-blend-mode: normal;
 }
-.place .brand img {
-  width: 32px;
-  filter: none;
-  margin-right: 10px;
-}
 .place main {
-  width: min(90%, 1550px);
+  width: min(calc(100% - 2 * var(--gutter)), 1440px);
   margin: 4vh auto 10vh;
 }
 .place h1 {
   font:
-    500 clamp(46px, 7vw, 116px)/0.99 Inter,
+    490 var(--page-title)/0.99 Inter,
     sans-serif;
   letter-spacing: -0.075em;
   margin: 0 0 1rem;
 }
 .place p {
-  font-size: clamp(16px, 1.3vw, 22px);
+  font-size: var(--reading-size);
   line-height: 1.5;
   color: #d7d2c9;
   max-width: 70ch;

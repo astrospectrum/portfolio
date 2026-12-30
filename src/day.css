@@ -226,18 +226,6 @@ body.quiet-screen {
   transition: transform 0.08s linear;
 }
 
-.lens-caption .develop {
-  pointer-events: auto;
-  border-bottom: 1px solid #fff9;
-  min-height: 38px;
-  font-size: 14px;
-  display: inline-flex;
-  margin-top: 6px;
-}
-.lens-caption .develop:after {
-  content: " ↗";
-  margin-left: 10px;
-}
 .home-panel.darkroom {
   background: linear-gradient(
     145deg,
@@ -371,32 +359,6 @@ body.quiet-screen {
     height: 60px;
     flex-basis: 88px;
   }
-}
-.today {
-  border-left: 2px solid #d74d19;
-  padding-left: 18px;
-  font-size: clamp(16px, 1.2vw, 20px);
-  line-height: 1.48;
-}
-.today strong {
-  display: block;
-  width: fit-content;
-  font-size: 15px;
-  margin-bottom: 5px;
-  color: #a4360b;
-}
-.field-links {
-  display: flex;
-  gap: 0 20px;
-  flex-wrap: wrap;
-  margin-top: 9px;
-  font-size: 15px;
-}
-.field-links :is(a, button) {
-  min-height: 42px;
-}
-.field-links :is(a, button):hover {
-  color: #a4360b;
 }
 .workbench {
   position: relative;

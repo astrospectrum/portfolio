@@ -164,24 +164,6 @@ body .museum[open] {
   max-width: 75vw;
   max-height: 50dvh;
 }
-.photo-modes {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 22px 0;
-}
-.photo-modes button {
-  border: 1px solid #7778;
-  border-radius: 30px;
-  min-height: 44px;
-  padding: 0 16px;
-  font-size: 14px;
-}
-.photo-modes button[aria-pressed="true"],
-.photo-modes button:first-child {
-  background: #1a1917;
-  color: white;
-}
 .proofs-grid.roll {
   display: flex;
   overflow-x: auto;
@@ -287,12 +269,6 @@ body .museum[open] {
   }
 }
 
-.photo-modes a {
-  display: inline-flex;
-  align-items: center;
-  font-size: 14px;
-  padding: 8px 12px;
-}
 .museum[data-wing="0"] .gallery-wall {
   background: radial-gradient(ellipse at 50% 16%, #fffbdc, #ab784c 88%);
 }

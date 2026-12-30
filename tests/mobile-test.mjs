@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { watching } from "../src/collection.ts";
 
 const base = process.env.SITE_URL || "http://127.0.0.1:5174";
 const browser = await chromium.launch({
@@ -52,7 +53,7 @@ try {
   await page.goto(base+"/#about");
   await page.click('#about a[href="/shelf#watching"]');
   await page.waitForSelector("li[data-poster]");
-  assert.equal(await page.locator("li[data-poster]").count(),3);
+  assert.equal(await page.locator("li[data-poster]").count(), watching.length);
   assert.deepEqual(errors, []);
   console.log("Mobile navigation passed");
 } finally {

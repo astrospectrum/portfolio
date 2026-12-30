@@ -12,7 +12,7 @@
 }
 .projects header {
   position: absolute;
-  top: max(18px, 4svh);
+  top: max(var(--masthead-inset), env(safe-area-inset-top));
   width: calc(100% - 2 * var(--pad));
   color: var(--paper);
   justify-content: start;
@@ -138,7 +138,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.lite) .pitch h2 {
-    animation: pitch-title 740ms var(--ease) backwards;
+    animation: pitch-title 620ms var(--ease) backwards;
   }
   @keyframes pitch-title {
     from {
@@ -225,13 +225,13 @@
 .posters img:last-child {
   transform: translate(-1%, 2%) rotate(-3deg);
 }
-.exhibit:is(:hover, :focus-visible) img:first-child {
+.exhibit:is(:hover, :focus-visible) .posters img:first-child {
   transform: translate(-38%, 0) rotate(-19deg);
 }
-.exhibit:is(:hover, :focus-visible) img:nth-child(2) {
+.exhibit:is(:hover, :focus-visible) .posters img:nth-child(2) {
   transform: translate(39%, -6%) rotate(19deg);
 }
-.exhibit:is(:hover, :focus-visible) img:last-child {
+.exhibit:is(:hover, :focus-visible) .posters img:last-child {
   transform: scale(1.04);
 }
 .posters img {
@@ -239,35 +239,37 @@
   height: auto;
   border-radius: 5px;
 }
-.exhibit .meeting {
-  border-radius: 5%;
-  overflow: hidden;
-  transform: rotate(5deg);
-  background: #111745;
-  box-shadow: 0 22px 45px #01011e55;
+.stage[data-project="astro-meet"] .backdrop {
+  inset: 0;
+  filter: none;
+  background-position: 32% 50%;
 }
-.meeting img {
-  bottom: 18%;
-  height: 82%;
-  box-shadow: none;
+.eyebrow .live-project {
+  pointer-events: auto;
+  min-height: 44px;
+  margin-block: -9px;
+  text-decoration: underline;
+  text-decoration-color: var(--fire);
+  text-underline-offset: 5px;
 }
-.meeting b {
-  position: absolute;
-  bottom: 4%;
-  width: 7%;
-  aspect-ratio: 1;
-  border-radius: 100%;
-  background: #5961a0;
+.eyebrow .live-project:hover { color: #ffb58d }
+[data-project="astro-meet"] .open-exhibit {inset:4% -6% 5%}
+
+.exhibit .meeting img {
+  height: auto;
+  border-radius: 1.1% / 1.8%;
+  box-shadow: 0 18px 44px #0007;
 }
-.meeting b:nth-of-type(1) {
-  translate: -140%;
+.meeting img:first-child { width: 99%; left: -6%; top: 4% }
+.exhibit .meeting img:last-child {
+  width: 20%;
+  right: -6%;
+  bottom: 5%;
+  border: 3px solid #181715;
+  border-radius: 8% / 4%;
 }
-.meeting b:nth-of-type(2) {
-  background: #ff4e47;
-}
-.meeting b:nth-of-type(3) {
-  translate: 140%;
-}
+.exhibit:is(:hover,:focus-within) .meeting img:first-child {transform: translate(-2%, -2%)}
+.exhibit:is(:hover,:focus-within) .meeting img:last-child {transform: translate(4%, -3%)}
 .event img {
   width: 154%;
   height: auto;
@@ -360,6 +362,7 @@
 .story {
   display: grid;
   grid-template-columns: 46% 46%;
+  align-items: start;
   justify-content: space-between;
   padding: 5vw 0;
 }
@@ -730,6 +733,8 @@
   .pitch {
     width: 100%;
   }
+  [data-project="astro-meet"] .exhibit {width: min(76vw, 38svh)}
+  .eyebrow .live-project {margin-left: auto}
   .projects .pitch h2 {
     font-size: 14.45vw;
     margin: 0.2em 0;
@@ -1011,12 +1016,6 @@
   flex-wrap: wrap;
   gap: 10px 24px;
 }
-.review-demo {
-  border-bottom: 2px solid var(--orange);
-}
-.review-demo:hover {
-  color: #b93804;
-}
 .review {
   width: min(94%, 770px);
   margin: auto;
@@ -1076,12 +1075,43 @@
 }
 
 .projects .story .outcome {
-  border-inline-start: 2px solid currentColor;
-  padding-inline-start: 1em;
+  max-width: 42ch;
+  margin: 1.45em 0 0;
+  color: #4e4238;
+  font-size: clamp(18px, 1.62vw, 32px);
+  line-height: 1.38;
+  letter-spacing: -.038em;
+  text-wrap: pretty;
 }
-.projects .outcome strong {
-  display: block;
-  margin-bottom: 0.25em;
+.projects .study-label.micro {
+  font: 400 clamp(11px, .84vw, 15px)/1.35 "IBM Plex Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: #993308;
+  margin: .3em 0 .85em;
+}
+.projects .study-body p {text-wrap: pretty}
+.study-body .challenge + .study-label {margin-top: 2.4em}
+.projects .story .links {gap: 12px 22px}
+.story .review-demo {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 28px;
+  border: none;
+  background: var(--ink);
+  color: var(--paper);
+}
+.story .review-demo:hover {background: #973108}
+@media (max-width: 760px) {
+  .projects #study {padding-block: 40px}
+  .projects .byline {display: grid; gap: 8px; font-size: 11px; padding-bottom: 16px}
+  .byline span + span {text-align: left; color: #614e41}
+  .projects .story {padding: 28px 0 38px; gap: 32px}
+  .projects .story h2 {font-size: clamp(34px, 10.3vw, 62px); letter-spacing: -.068em}
+  .projects .story .outcome {margin-top: 18px}
+  .projects .study-body p {font-size: 16px; line-height: 1.5}
+  .projects .story .links {gap: 12px 20px}
+  .projects .review-demo {width: 100%; justify-content: center}
 }
 .engineering {
   border-block: 1px solid #17151042;
@@ -1110,7 +1140,7 @@
   content: "−";
 }
 
-.exhibit .product {
+.exhibit .product:not([hidden]) {
   display: block;
   inset: 5% -7%;
   text-align: left;
@@ -1209,8 +1239,8 @@
   text-underline-offset: 5px;
 }
 .projects .pitch h2 {
-  font-size: min(7.2vw, 14svh);
-  letter-spacing: -0.075em;
+  font: 400 min(8.2vw, 15svh)/1 var(--display);
+  letter-spacing: -.04em;
 }
 .projects .eyebrow {
   font:
@@ -1221,7 +1251,7 @@
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .projects .pitch h2 {
-    font-size: 12.65vw;
+    font-size: 14vw;
   }
 }
 
