@@ -16,12 +16,12 @@
 }
 .night-view {
   flex: 1 0 auto;
-  min-height: max(460px, 65svh);
+  min-height: 0;
   position: relative;
   display: flex;
   align-items: center;
   isolation: isolate;
-  padding: clamp(94px, 14svh, 180px) var(--edge) 6svh;
+  padding: max(88px, 10svh) var(--edge) 3svh;
   background:
     linear-gradient(0deg, var(--deep), transparent 27%),
     linear-gradient(#04091d 0%, #264475 51%, #d68767 80%),
@@ -179,18 +179,13 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
   }
-  .night-view {
-    min-height: max(400px, 56svh);
-  }
+
 }
 @media (max-width: 680px) {
   #contact {
     --edge: 5.6vw;
   }
-  .night-view {
-    min-height: max(365px, 53svh);
-    padding-block: 105px 36px;
-  }
+
   #contact h2 {
     font-size: 17.5vw;
     margin: 0.14em 0 0.24em -0.05em;
@@ -362,6 +357,10 @@
   background: none;
   backdrop-filter: none;
 }
+@media (max-width: 1000px), (max-height: 600px) {
+  .night-invite { width: 100%; }
+  #wish:not([hidden]) { right: 0; }
+}
 #wish span {
   position: absolute;
   top: 95%;
@@ -385,4 +384,11 @@
     sans-serif;
   letter-spacing: 0;
   text-transform: none;
+}
+
+@media(max-height: 780px) {
+  #contact .night-base {padding-block: 6px max(6px, env(safe-area-inset-bottom))}
+  #contact .contact-links {row-gap: 6px}
+  #contact .extras {margin-block: 4px; padding-top: 0}
+  #contact .contact-mail {margin-bottom: 6px; padding: 0}
 }

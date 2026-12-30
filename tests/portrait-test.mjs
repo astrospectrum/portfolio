@@ -8,7 +8,8 @@ try {
   for (const [width, height] of [
     [1440, 900],
     [390, 844],
-    [320, 650],
+    [320, 568],
+    [844, 390],
   ]) {
     const p = await browser.newPage({
       viewport: { width, height },
@@ -41,6 +42,13 @@ try {
       assert.equal(
         await img.evaluate((el) => getComputedStyle(el).filter),
         "none",
+      );
+      assert.deepEqual(
+        await img.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return [style.objectFit, style.objectPosition];
+        }),
+        ["contain", "50% 50%"],
       );
       assert(await img.isVisible());
     }

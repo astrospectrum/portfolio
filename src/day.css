@@ -74,12 +74,6 @@
     }
   }
 }
-@media (max-width: 800px) {
-  #contact .night-view {
-    min-height: max(490px, 64svh);
-    padding-top: 145px;
-  }
-}
 #home .landscape {
   translate: var(--pull, 0) 0;
   transition:

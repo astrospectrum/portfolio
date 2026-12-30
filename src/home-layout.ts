@@ -1,7 +1,7 @@
 // All scroll consumers share document coordinates. A scroll changes the
 // viewport offset, not the distance between sections.
 const sections = Array.from(
-  document.querySelectorAll<HTMLElement>("#home, .chapter, #selected-work, .lens-track"),
+  document.querySelectorAll<HTMLElement>("#home, .chapter, .lens-track"),
 );
 function measure() {
   const y = scrollY;

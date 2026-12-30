@@ -870,12 +870,5 @@ body:has(#cinema, .lens-track) :is(main, footer) :is(a, button, [tabindex]):focu
   font-size: 14px;
   min-height: 44px;
 }
-@media (max-width: 680px) {
-  #about.chapter {
-    padding-top: 84px;
-  }
-}
-
-@media(max-width:680px) { #about.chapter {scroll-margin-top:0} }
 .intro p strong{font-size:1.16em;font-weight:580}
 @media(max-width:370px){.hero-links{gap:6px}.hero-links a{font-size:14px;padding-inline:4px}}

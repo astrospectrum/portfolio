@@ -1,10 +1,18 @@
 /* The same paper, type measure and gutters carry the personal and project spreads. */
+#about.chapter,
+.selected-work.chapter {
+  --body-size: clamp(16px, min(1.22vw, 2svh), 22px);
+  min-height: 100svh;
+  scroll-margin: 0;
+}
 #about.chapter {
   --rule: 1px solid #34291f45;
-  --body-size: clamp(16px, 1.22vw, 22px);
-  --spread: clamp(44px, 5.4vw, 110px);
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 160svh);
+  justify-content: center;
   /* Reserve the WebGL horizon before cinema starts. */
-  padding: max(9svh, 8vw) 6.1vw 0;
+  padding: max(88px, 10svh) 6.1vw 3svh;
 }
 .bio {
   display: grid;
@@ -47,7 +55,7 @@
   display: flex;
   justify-content: space-between;
   white-space: nowrap;
-  font: 400 13.65vw/0.95 var(--display);
+  font: 400 min(13.65vw, 24.9svh)/0.95 var(--display);
   letter-spacing: -0.032em;
   margin: 0.08em 0 0.24em -0.02em;
 }
@@ -136,13 +144,27 @@
   margin: 0;
   grid-column: 1;
   grid-row: 2;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: min(36vw, 50svh);
 }
 .portrait-frame {
   position: relative;
-  aspect-ratio: 1.42;
+  height: 100%;
   touch-action: pan-y pinch-zoom;
   background: #271e17;
   overflow: hidden;
+}
+/* The existing thumbnail fills the margins around an uncropped portrait. */
+.portrait-frame::before {
+  content: "";
+  position: absolute;
+  inset: -32px;
+  background: var(--portrait-backdrop, none) center / cover;
+  filter: blur(24px);
+  opacity: .58;
 }
 .portrait-frame img {
   position: absolute;
@@ -150,12 +172,9 @@
   z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
-}
-.portrait-frame img:first-child {
-  object-position: 50% 27%;
 }
 .portraits figcaption {
   display: flex;
@@ -201,11 +220,10 @@
   opacity: 1;
 }
 
-.selected-work {
-  scroll-margin-top: 0;
+.selected-work.chapter {
+  grid-template-rows: minmax(31svh, auto) auto minmax(8svh, 1fr);
   color: var(--paper);
   background: #100f0e;
-  margin-inline: -6.1vw;
   padding: 0 6.1vw;
   position: relative;
   isolation: isolate;
@@ -214,15 +232,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   column-gap: clamp(18px, 2.4vw, 56px);
-  row-gap: clamp(26px, 3.3vw, 72px);
-  margin-top: var(--spread);
+  row-gap: 1.5svh;
 }
 #work-title {
   grid-area: 1 / 1 / 2 / -1;
   justify-self: start;
-  padding: max(100px, 8vw) 0 10vw;
+  padding: max(84px, 10svh) 0 5svh;
   color: var(--ink);
-  font: 400 10vw/0.84 var(--display);
+  font: 400 min(10vw, 10svh)/0.84 var(--display);
   letter-spacing: -0.045em;
   margin: 0 0 0 -0.055em;
 }
@@ -254,7 +271,8 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  aspect-ratio: 1.56;
+  height: min(30svh, 29vw);
+  container-type: size;
   background: #36332f;
 }
 .print-landscape {
@@ -266,23 +284,23 @@
   opacity: 0.88;
 }
 .print-application {
-  width: 74%;
+  width: min(74%, 126cqh);
   height: auto;
   border-radius: 4px;
   box-shadow: 0 8px 32px #18100652;
   position: relative;
 }
 .meet-print .print-application {
-  width: 74%;
+  width: min(74%, 126cqh);
   position: absolute;
   top: 9%;
-  left: 7%;
+  left: max(7%, 50% - 74cqh);
 }
 .print-phone {
   position: absolute;
-  right: 7%;
+  right: max(7%, 50% - 74cqh);
   bottom: 6%;
-  width: 15.6%;
+  width: min(15.6%, 36cqh);
   height: auto;
   border-radius: 8% / 4%;
   border: 3px solid #151411;
@@ -318,7 +336,7 @@
   height: 90%;
   top: 9%;
   object-fit: cover;
-  object-position: 60% 0;
+  object-position: 60% 28%;
 }
 .high-pass::after {
   content: "";
@@ -328,7 +346,7 @@
     linear-gradient(
       var(--paper) 0 10%,
       transparent 39%,
-      transparent 62%,
+      transparent 70%,
       #100f0e 97%
     ),
     radial-gradient(ellipse 55% 87% at 0 34%, var(--paper) 8%, transparent 98%);
@@ -337,8 +355,8 @@
    endpoint colors even before the photograph has decoded. */
 .waterline {
   grid-column: 1 / -1;
-  height: clamp(164px, 22vw, 470px);
-  margin: -1vw -6.1vw 0;
+  align-self: stretch;
+  margin: 0 -6.1vw;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -369,8 +387,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: clamp(16px, 1.5vw, 32px) 0 10px;
-  font-size: clamp(30px, 2.9vw, 66px);
+  margin: 1.4svh 0 0.6svh;
+  font-size: clamp(28px, min(2.9vw, 4.8svh), 60px);
 }
 .print-title h3 {
   margin: 0;
@@ -388,7 +406,7 @@
   letter-spacing: 0.045em;
 }
 .selected-work p {
-  margin: 0.8em 0 0;
+  margin: 0.45em 0 0;
   max-width: 49ch;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -437,7 +455,7 @@
     grid-template-columns: 1.1fr 1fr;
   }
   .portrait-frame {
-    aspect-ratio: 3/4;
+    min-height: min(330px, 42svh);
   }
   .field-links {
     display: grid;
@@ -450,39 +468,34 @@
     flex-direction: column;
   }
   .bio h2 {
-    margin-block: 0.24em 0.38em;
+    margin-block: 0.14em 0.25em;
   }
   .portraits {
     width: 100%;
+    display: block;
+    min-height: 0;
   }
   .portrait-frame {
-    aspect-ratio: 1.12;
-  }
-  .portrait-frame img:first-child {
-    object-position: center 25%;
+    height: clamp(126px, 100svh - max(552px, 72vw + 170px), 42svh);
   }
   .profile-copy {
-    margin-top: 20px;
+    margin-top: 14px;
     width: 100%;
     max-width: 54ch;
   }
   .profile-lead {
     font-size: clamp(26px, 7vw, 38px);
   }
-  .field-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
   .field-links a {
     width: fit-content;
   }
-  .selected-work {
+  .selected-work.chapter {
     grid-template-columns: 100%;
-    row-gap: 26px;
+    grid-template-rows: minmax(32svh, auto) auto auto minmax(7svh, 1fr);
   }
   #work-title {
-    font-size: 16vw;
-    padding-bottom: 32vw;
+    font-size: min(16vw, 8.6svh);
+    padding-bottom: 4svh;
   }
   .high-pass img {
     object-position: 63% 0;
@@ -500,9 +513,36 @@
       radial-gradient(ellipse 70% 65% at left 42%, var(--paper) 5%, transparent);
   }
   .selected-work .all-work {
-    grid-area: 4 / 1;
-    justify-self: start;
-    margin-top: -14px;
+    grid-area: 1 / 1;
+    margin-bottom: 0;
+    font-size: 14px;
+  }
+  .selected-work .project-print {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    column-gap: 4vw;
+    align-items: center;
+  }
+  .print-cover {
+    grid-row: 1 / 3;
+    height: min(13svh, 26vw);
+  }
+  .project-print .micro {
+    align-self: start;
+    letter-spacing: 0;
+  }
+  .selected-work .print-title {
+    font-size: clamp(19px, 5.5vw, 34px);
+    align-self: end;
+    margin-top: 0;
+  }
+  .selected-work > div[data-reveal] p {
+    margin-top: 5px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .selected-work p a {
+    min-height: 38px;
   }
   .print-title {
     margin-bottom: 6px;
@@ -512,9 +552,6 @@
   }
 }
 @media (max-width: 360px) {
-  .portrait-frame img:first-child {
-    object-position: 50% 27%;
-  }
   .portraits figcaption {
     gap: 1px;
   }
@@ -526,7 +563,7 @@
   }
 }
 
-/* The portrait opens into its crop as it crosses the viewport.
+/* Frames open as they enter the viewport.
    No pinned section or scroll listeners are needed. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -603,5 +640,98 @@
         translate: 0 5%;
       }
     }
+  }
+}
+
+@media (max-width: 760px) {
+  #about.chapter {
+    padding-block: 76px 1svh;
+    --body-size: 15px;
+  }
+  .profile-copy {
+    gap: 10px;
+    margin-top: 14px;
+    line-height: 1.35;
+  }
+  .today {
+    padding-top: 0;
+  }
+  .today strong.micro {
+    margin-bottom: 3px;
+  }
+  .field-links {
+    font-size: 13px;
+    gap: 0 6px;
+    padding: 0;
+  }
+  .field-links a {
+    gap: 2px;
+  }
+  .today a {
+    min-height: 36px;
+  }
+  .portraits figcaption {
+    margin-top: 6px;
+  }
+}
+@media (min-width: 761px) and (min-aspect-ratio: 17/10) {
+  .bio h2 {
+    margin-block: 0.04em 0.15em;
+  }
+  .profile-copy {
+    gap: 0.6em;
+  }
+  .today {
+    padding-top: 0.4em;
+  }
+  .profile-lead {
+    font-size: min(3.3vw, 6svh);
+  }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+  #about.chapter {
+    --body-size: 14px;
+    padding-top: 70px;
+  }
+  .profile-copy {
+    gap: 6px;
+    margin-top: 8px;
+    line-height: 1.27;
+  }
+  .profile-lead {
+    font-size: 22px;
+  }
+  .today strong.micro {
+    display: inline;
+    margin-right: 6px;
+  }
+  .portrait-strip img {
+    max-height: 36px;
+    object-fit: cover;
+  }
+  .portraits figcaption {
+    margin-top: 3px;
+  }
+}
+@media (max-width: 370px) {
+  .field-links svg {
+    display: none;
+  }
+  .field-links a {
+    min-height: 34px;
+  }
+  .today a {
+    min-height: 30px;
+  }
+  .field-links {
+    font-size: 12px;
+  }
+  .folio-label.micro {
+    letter-spacing: 0.03em;
+    font-size: 10px;
+  }
+  .selected-work .project-print {
+    grid-template-columns: 38% 1fr;
+    column-gap: 3vw;
   }
 }

@@ -161,11 +161,12 @@ export function direction(menu: HTMLDialogElement, reduced: boolean) {
   const rail = document.createElement("nav");
   rail.ariaLabel = "Journey";
   rail.className = "sun-track";
-  const list = ["home", "light", "about", "explore", "contact"];
+  const list = ["home", "light", "about", "selected-work", "explore", "contact"];
   const titles = [
     "Introduction",
     "Photography",
     "About",
+    "Selected work",
     "Explore",
     "Contact",
   ];

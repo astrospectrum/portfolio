@@ -11,6 +11,19 @@ export function portraits() {
   let index = 0;
   let wanted = 0;
 
+  function updateBackdrop() {
+    const thumb = strip[index].querySelector("img")!;
+    if (thumb.currentSrc)
+      area.style.setProperty(
+        "--portrait-backdrop",
+        `url("${thumb.currentSrc}")`,
+      );
+  }
+  strip.forEach((button) => {
+    button.querySelector("img")!.addEventListener("load", updateBackdrop);
+  });
+  updateBackdrop();
+
   function show(i: number, direction: number) {
     if (i === index) return;
     const old = photos[index];
@@ -19,6 +32,7 @@ export function portraits() {
     old.hidden = true;
     strip[index].removeAttribute("aria-current");
     index = i;
+    updateBackdrop();
     strip[index].setAttribute("aria-current", "true");
     const image = photos[index];
     image.hidden = false;
@@ -60,7 +74,7 @@ export function portraits() {
     const x = e.clientX - start.clientX;
     const drag = Math.tanh(x / 140);
     photos[index].style.transform =
-      `translateX(${drag * 4}%) scale(${1 + Math.abs(drag) * 0.085})`;
+      `translateX(${drag * 4}%) scale(${1 - Math.abs(drag) * 0.08})`;
   };
   function release(e: PointerEvent) {
     if (!start) return;

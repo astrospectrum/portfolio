@@ -52,7 +52,7 @@ const menu = $<HTMLDialogElement>("#navigation");
 const menuButton = $("#menu");
 const header = $("header");
 const chapters = Array.from(
-  document.querySelectorAll<HTMLElement>(".chapter, #selected-work"),
+  document.querySelectorAll<HTMLElement>(".chapter"),
 );
 const shortcuts = Array.from(
   header.querySelectorAll<HTMLAnchorElement>(".shortcuts a"),
