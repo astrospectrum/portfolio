@@ -73,6 +73,12 @@ export function database() {
 
 export function createStore(query) {
   let ready;
+  async function initDiary() {
+    await query(
+      `CREATE TABLE IF NOT EXISTS public.private_diary (
+        key text PRIMARY KEY, revision integer NOT NULL, data jsonb NOT NULL)`, [],
+    );
+  }
   async function init() {
     await query(
       `CREATE TABLE IF NOT EXISTS public.portfolio_guestbook (
@@ -123,7 +129,38 @@ export function createStore(query) {
       return query(text, values);
     }
   }
+  let diaryReady;
+  async function diaryQuery(text, values) {
+    try {
+      return await query(text, values);
+    } catch (error) {
+      if (error.code !== "42P01") throw error;
+      diaryReady ??= initDiary().finally(() => { diaryReady = undefined; });
+      await diaryReady;
+      return query(text, values);
+    }
+  }
   return {
+    async checkDiary() {
+      await diaryQuery("SELECT key, revision, data FROM public.private_diary LIMIT 0", []);
+      const [row] = await query(
+        `SELECT has_table_privilege('public.private_diary','INSERT')
+          AND has_table_privilege('public.private_diary','UPDATE') AS writable`, [],
+      );
+      return row.writable;
+    },
+    diaryRead(from, to) {
+      return diaryQuery(`SELECT key, revision, data FROM public.private_diary
+        WHERE key BETWEEN $1 AND $2 OR key='settings' ORDER BY key DESC`, [from, to]);
+    },
+    async diarySave(key, revision, data) {
+      const rows = revision === 0
+        ? await diaryQuery(`INSERT INTO public.private_diary(key,revision,data) VALUES($1,1,$2::jsonb)
+            ON CONFLICT DO NOTHING RETURNING revision`, [key, JSON.stringify(data)])
+        : await diaryQuery(`UPDATE public.private_diary SET data=$2::jsonb,revision=revision+1
+            WHERE key=$1 AND revision=$3 RETURNING revision`, [key, JSON.stringify(data), revision]);
+      return rows[0]?.revision;
+    },
     content(kind = null) {
       return run(
         "SELECT kind,id,value,updated FROM public.portfolio_content WHERE ($1::text IS NULL OR kind=$1) ORDER BY updated DESC",

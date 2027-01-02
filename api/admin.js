@@ -98,7 +98,7 @@ export default async function admin(req, res) {
       configured && validToken && isAllowed(await database().account(token));
     if (req.method === "GET") {
       if (params.has("code") || params.has("error")) {
-        const [state, nonce, verifier] = (get("login") || "").split(".");
+        const [state, nonce, verifier, destination] = (get("login") || "").split(".");
         set("login", "", 0);
         if (params.has("error")) return redirect("/admin");
         if (
@@ -126,14 +126,14 @@ export default async function admin(req, res) {
         } catch (error) {
           return redirect("/admin?retry=" + loginFailure(stage, error));
         }
-        return redirect("/admin#signed-in");
+        return redirect(destination === "diary" ? "/diary" : "/admin#signed-in");
       }
       if (params.get("login") === "1") {
         if (!configured) return redirect("/admin");
         const state = random(),
           nonce = random(),
           verifier = random();
-        set("login", [state, nonce, verifier].join("."), 600);
+        set("login", [state, nonce, verifier].join(".") + (params.get("next")==="diary" ? ".diary" : ""), 600);
         return redirect(authorization(callback, state, nonce, verifier));
       }
       // Opening the sign-in page is a normal signed-out state. The queue

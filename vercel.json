@@ -4,12 +4,14 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "crons": [{ "path": "/api/diary-reminder", "schedule": "0 16 * * *" }],
   "functions": {
     "api/analyze-shot.js": {
       "includeFiles": "public/lens/*.webp"
     }
   },
   "rewrites": [
+    { "source": "/diary", "destination": "/diary/index.html" },
     {
       "source": "/photography/rooms",
       "destination": "/photography/rooms/index.html"
@@ -76,6 +78,15 @@
     }
   ],
   "headers": [
+    {
+      "source": "/diary(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "private, no-store" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [

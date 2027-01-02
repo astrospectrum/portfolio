@@ -17,7 +17,7 @@ export function browserCache(): Plugin {
         if (
           entry.type !== "asset" ||
           !entry.fileName.endsWith("index.html") ||
-          entry.fileName.startsWith("admin/")
+          /^(admin|diary)\//.test(entry.fileName)
         )
           continue;
         const html = String(entry.source);

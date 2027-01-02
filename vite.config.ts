@@ -8,6 +8,7 @@ import { wallPreviews } from "./scripts/wall-previews.ts";
 import { featured, photos } from "./src/photos.ts";
 import { length as trackLength } from "./src/camera/layout.ts";
 import admin from "./api/admin.js";
+import diary from "./api/diary.js";
 import guestbook from "./api/guestbook.js";
 import {
   bySlug,
@@ -24,6 +25,7 @@ const pages = {
   "photography-rooms":"photography/rooms/index.html",
   "behind":"behind/index.html",
   admin: "admin/index.html",
+  diary: "diary/index.html",
   credits:"credits/index.html",updates:"updates/index.html",
   photography: "photography/index.html",
   uses: "uses/index.html",
@@ -50,7 +52,7 @@ const pageRoute = new RegExp("^/(" + routes.join("|") + ")/?(?=\\?|$)");
 function sitemap() {
   const paths = [
     "",
-    ...routes.filter((route) => route !== "admin" && !["credits","behind"].includes(route)),
+    ...routes.filter((route) => !["admin","diary","credits","behind"].includes(route)),
     ...Array.from(bySlug.keys(), (id) => "shelf/" + id),
   ];
   const entries = paths.map((path) => {
@@ -72,6 +74,7 @@ function serverEnv(mode: string) {
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
     "ADMIN_ORIGIN",
+    "JOURNAL_TO","JOURNAL_FROM","RESEND_API_KEY","CRON_SECRET",
   ];
   const env = loadEnv(mode, process.cwd(), keys);
   for (const key of keys) if (env[key]) process.env[key] ??= env[key];
@@ -88,6 +91,7 @@ const appRoutes =
     if (path === "/api/analyze-shot") return analyzeShot(req, res);
     if(path==="/api/content")return contentApi(req,res);
     if (path === "/api/admin") return admin(req, res);
+    if (path === "/api/diary") return diary(req, res);
     if (path === "/api/guestbook") {
       process.env.PORTFOLIO_LOCAL = "1";
       return guestbook(req, res);
@@ -277,6 +281,7 @@ export default defineConfig({
       transformIndexHtml: {
         order: "pre",
         handler(html, context) {
+          if (context.path === "/diary/index.html") return html;
           const title = html.match(/<title>(.*?)<\/title>/)?.[1];
           const description = html.match(
             /name="description"\s+content="([^"]+)"/,

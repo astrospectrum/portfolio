@@ -98,7 +98,7 @@ export const collection: Record<string, Entry[]> = {
   ],
   Anime: [
     ["Clannad"],
-    ["Re:Zero"],
+    ["Re:Zero", 10],
     ["Code Geass"],
     ["Attack on Titan"],
     ["Devil May Cry"],
@@ -162,7 +162,6 @@ export const watching: string[] = [
   "Clannad",
   "Code Geass",
   "Attack on Titan",
-  "Re:Zero",
 ];
 export const watchlist: string[] = [
   "Devil May Cry",

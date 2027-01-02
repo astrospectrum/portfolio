@@ -57,11 +57,14 @@ try {
   assert.equal(await p.locator("li").count(), favorites.size);
   await p.click(".collections summary");
   await p.click(".lists [value=masterpiece]");
-  assert.equal(await p.locator("li").count(), 1);
-  assert.equal(await p.locator("li").getAttribute("data-poster"), "Death Note");
+  const masterpieces = ["Death Note", "Re:Zero"];
+  assert.deepEqual(
+    await p.locator("li").evaluateAll((rows) => rows.map((row) => row.dataset.poster).sort()),
+    masterpieces,
+  );
   await p.click(".extras-menu summary");
   await p.click("#pick");
-  assert.match(await p.textContent("#caption"), /Death Note/);
+  assert.ok(masterpieces.includes(await p.textContent("#caption")));
   await p.keyboard.press("Escape");
   await p.click(".collections summary");
   await p.click(".lists [value=watching]");

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "diary:check": "node scripts/check-diary.js",
     "dev": "vite",
     "analyze:photos": "node scripts/analyze-photos.mjs",
     "build": "node scripts/analyze-photos.mjs --optional && tsc --noEmit && vite build",

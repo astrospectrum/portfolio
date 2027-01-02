@@ -35,6 +35,7 @@ jobs:
       - name: History, session and GPU recovery
         run: |
           node tests/server-test.mjs
+          node tests/diary-test.mjs
           node tests/reader-test.mjs
           node tests/return-test.mjs
           node tests/graphics-test.mjs

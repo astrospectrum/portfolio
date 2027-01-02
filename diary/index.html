@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f7f5ee" />
+    <title>Daybook · Private journal</title>
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <main id="app" aria-live="polite">Opening Daybook…</main>
+    <dialog>
+      <form>
+        <div id="fields"></div>
+        <p id="error" role="alert"></p>
+        <footer>
+          <button type="button" data-act="close">Cancel</button
+          ><button class="primary">Save</button>
+        </footer>
+      </form>
+    </dialog>
+    <div role="status" id="toast"></div>
+    <script type="module" src="/src/daybook.js"></script>
+  </body>
+</html>
